@@ -1,110 +1,206 @@
 import React, { useState } from 'react';
 import { SiteContent } from '../types';
-import { THEMES } from '../data/templates';
 import { ScienceBitLogo } from './ScienceBitLogo';
-import { 
-  Phone, 
-  Mail, 
-  MapPin, 
-  MessageCircle, 
-  ArrowRight, 
-  CheckCircle2, 
-  Star, 
-  ShieldCheck, 
-  Cloud, 
-  Layout, 
-  Cpu, 
-  TrendingUp, 
-  ShoppingBag, 
-  Calendar, 
-  Zap, 
-  Shield, 
-  Utensils, 
-  Fish, 
-  Flame, 
-  Coffee, 
-  Building, 
-  Calculator, 
-  Users,
+import type { Article } from '../lib/articles';
+import {
+  Phone,
+  Mail,
+  MapPin,
+  MessageCircle,
+  CheckCircle2,
+  Cloud,
+  TrendingUp,
   Send,
   Sparkles,
   ExternalLink,
-  Github,
-  Linkedin,
-  Layers,
-  Terminal,
-  Radio,
-  Wifi,
-  Database,
-  Server,
-  Lock,
-  Boxes,
-  Code2,
-  Globe,
   Instagram,
-  Activity,
-  DollarSign,
-  FileSpreadsheet,
-  Sprout,
-  Coins,
-  BarChart2,
-  CloudSun,
-  PlaySquare
+  Play,
+  Smartphone,
+  Share2,
+  Megaphone,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  Download,
+  BookOpen,
+  Calendar,
+  ArrowRight,
+  PenSquare,
 } from 'lucide-react';
 
 interface SitePreviewProps {
   content: SiteContent;
   deviceView: 'desktop' | 'tablet' | 'mobile';
+  articles?: Article[];
+  articlesLoading?: boolean;
+  onOpenArticle?: (article: Article) => void;
+  onOpenContentStudio?: () => void;
   onNavigateToGuide?: () => void;
   onNavigateToDns?: () => void;
   onOpenPrivacy?: () => void;
+  onOpenMarketing?: (appId?: string) => void;
 }
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  Layout,
-  Cloud,
-  Cpu,
-  ShieldCheck,
-  TrendingUp,
-  ShoppingBag,
-  Calendar,
-  Zap,
-  Star,
-  Shield,
-  Utensils,
-  Fish,
-  Flame,
-  Coffee,
-  Building,
-  Calculator,
-  Users,
-  Sparkles,
-  Radio,
-  Wifi,
-  Database,
-  Server,
-  Boxes,
-  Code2,
-  Globe,
-  Instagram,
-  Activity,
-  DollarSign,
-  FileSpreadsheet,
-  Sprout,
-  Coins,
-  BarChart2,
-  CloudSun,
-  PlaySquare,
-};
+interface PlayStoreAppDetail {
+  id: string;
+  marketingId: string;
+  name: string;
+  subtitle: string;
+  packageId: string;
+  category: string;
+  playUrl: string;
+  webUrl?: string;
+  iconUrl: string;
+  screenshots: string[];
+  description: string;
+  highlights: string[];
+  whatsappShareText: string;
+}
 
-export const SitePreview: React.FC<SitePreviewProps> = ({ 
-  content, 
-  deviceView, 
+const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
+  {
+    id: 'climaradarpro',
+    marketingId: 'clima',
+    name: 'Clima & Radar PRO',
+    subtitle: 'Central Meteorológica & Radar Doppler ao Vivo',
+    packageId: 'com.sciencebit.climaradarpro',
+    category: 'Clima & Meteorologia',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
+    iconUrl: '/playstore/climaradarpro-icon.png',
+    screenshots: [
+      '/playstore/climaradarpro-screen-1.jpg',
+      '/playstore/climaradarpro-screen-2.jpg',
+      '/playstore/climaradarpro-screen-3.jpg',
+      '/playstore/climaradarpro-screen-4.jpg',
+    ],
+    description:
+      'Previsão do tempo hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo, alertas de tempestade e boletins prontos para WhatsApp.',
+    highlights: [
+      'Radar Doppler de chuva ao vivo e satélite HD',
+      'Alertas inteligentes de tempestades e frentes frias',
+      'Gerador de boletins meteorológicos para WhatsApp',
+    ],
+    whatsappShareText:
+      '🌧️ *Clima & Radar PRO no Google Play!* Previsão hiperlocal, satélite HD, radar Doppler ao vivo e boletins para WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
+  },
+  {
+    id: 'meudinheiro',
+    marketingId: 'dinheiro',
+    name: 'Meu Dinheiro',
+    subtitle: 'Controle Financeiro Pessoal 100% Seguro (Offline-First)',
+    packageId: 'com.sciencebit.meudinheiro',
+    category: 'Finanças & Orçamento',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.meudinheiro',
+    iconUrl: '/playstore/meudinheiro-icon.png',
+    screenshots: [
+      '/playstore/meudinheiro-screen-1.jpg',
+      '/playstore/meudinheiro-screen-2.jpg',
+      '/playstore/meudinheiro-screen-3.jpg',
+      '/playstore/meudinheiro-screen-4.jpg',
+    ],
+    description:
+      'Controle financeiro pessoal simples e privado: seus dados ficam salvos diretamente no seu celular, com gestão de cartões, contas a vencer e extratos OFX/CSV.',
+    highlights: [
+      'Painel de receitas, despesas, saldo e patrimônio',
+      'Gestão completa de cartões de crédito e faturas',
+      'Importação de extratos OFX e CSV dos principais bancos',
+    ],
+    whatsappShareText:
+      '💰 *Meu Dinheiro no Google Play!* Controle financeiro pessoal 100% seguro, cartões de crédito, metas e importação OFX/CSV: https://play.google.com/store/apps/details?id=com.sciencebit.meudinheiro',
+  },
+  {
+    id: 'wallstreetscanner',
+    marketingId: 'wallstreet',
+    name: 'Wall Street Scanner Pro',
+    subtitle: 'Scanner Quantitativo S&P 500, Nasdaq 100 & Dow Jones',
+    packageId: 'com.sciencebit.wallstreetscanner',
+    category: 'Mercado EUA (US$)',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
+    iconUrl: '/playstore/wallstreetscanner-icon.png',
+    screenshots: [
+      '/playstore/wallstreetscanner-screen-1.jpg',
+      '/playstore/wallstreetscanner-screen-2.jpg',
+      '/playstore/wallstreetscanner-screen-3.jpg',
+      '/playstore/wallstreetscanner-screen-4.jpg',
+    ],
+    description:
+      'Escaneamento quantitativo de mais de 250 ações e ETFs norte-americanos em tempo real com RSI(14), Triple Screen de Alexander Elder e zonas de Fibonacci.',
+    highlights: [
+      'Scanner automático de sobrevenda (RSI 14 e Estocástico)',
+      'Estratégia Triple Screen de Alexander Elder',
+      'Retração de Fibonacci Golden Zone e stops técnicos',
+    ],
+    whatsappShareText:
+      '📈 *Wall Street Scanner Pro no Google Play!* Scanner quantitativo de +250 ações e ETFs dos EUA (S&P 500 e Nasdaq 100): https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
+  },
+  {
+    id: 'monitorb3',
+    marketingId: 'monitorb3',
+    name: 'Monitor Bolsa de Valores',
+    subtitle: 'Scanner B3, Análise Técnica & Sinais Quantitativos',
+    packageId: 'com.sciencebit.monitorbolsadevaloresswingtrade',
+    category: 'B3 · Ações Brasil',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.monitorbolsadevaloresswingtrade',
+    webUrl: 'https://monitor-b3.ai.studio/',
+    iconUrl: '/playstore/monitorb3-icon.png',
+    screenshots: [
+      '/playstore/monitorb3-screen-1.jpg',
+      '/playstore/monitorb3-screen-2.jpg',
+      '/playstore/monitorb3-screen-3.jpg',
+      '/playstore/monitorb3-screen-4.jpg',
+    ],
+    description:
+      'Identifica em tempo real ações da B3 em sobrevenda e oportunidades de repique usando IFR/RSI, Bandas de Bollinger, Alexander Elder, Mark Minervini e IA.',
+    highlights: [
+      'IFR/RSI (14 e 2 períodos), Bandas de Bollinger, SMA e EMA',
+      'Filtros Triple Screen (Elder) e Modelo de Mark Minervini',
+      'Disponível no Google Play e em versão Web no Cloud Run',
+    ],
+    whatsappShareText:
+      '📊 *Monitor Bolsa de Valores no Google Play!* Scanner de ações da B3 em tempo real com IFR/RSI, Bollinger, Elder e Minervini: https://play.google.com/store/apps/details?id=com.sciencebit.monitorbolsadevaloresswingtrade',
+  },
+  {
+    id: 'swingtradeai',
+    marketingId: 'swingtradeai',
+    name: 'Swing Trade AI',
+    subtitle: 'Inteligência Artificial & Probabilidades para Traders',
+    packageId: 'com.sciencebit.swingtradeai',
+    category: 'IA & Quantitativo',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.swingtradeai',
+    iconUrl: '/playstore/swingtradeai-icon.png',
+    screenshots: [
+      '/playstore/swingtradeai-screen-1.jpg',
+      '/playstore/swingtradeai-screen-2.jpg',
+      '/playstore/swingtradeai-screen-3.jpg',
+      '/playstore/swingtradeai-screen-4.jpg',
+    ],
+    description:
+      'Modelos preditivos com inteligência artificial aplicada ao Swing Trade: probabilidades de repique, zonas de suporte/resistência e gestão de risco automatizada.',
+    highlights: [
+      'Algoritmos preditivos de reversão e força relativa',
+      'Cálculo automatizado de Risco/Retorno e stops técnicos',
+      'Monitoramento de volume atípico em modo escuro',
+    ],
+    whatsappShareText:
+      '🤖 *Swing Trade AI no Google Play!* Modelos preditivos com IA, suportes, resistências e gestão de risco para traders: https://play.google.com/store/apps/details?id=com.sciencebit.swingtradeai',
+  },
+];
+
+export const SitePreview: React.FC<SitePreviewProps> = ({
+  content,
+  deviceView,
+  articles = [],
+  articlesLoading = false,
+  onOpenArticle,
+  onOpenContentStudio,
   onNavigateToGuide,
-  onNavigateToDns,
-  onOpenPrivacy 
+  onOpenPrivacy,
+  onOpenMarketing,
 }) => {
-  const theme = THEMES[content.theme] || THEMES.indigo;
+  const [selectedAppId, setSelectedAppId] = useState<string>(PLAY_STORE_APPS[0].id);
+  const [articleAppFilter, setArticleAppFilter] = useState<string>('all');
+  const [showAllArticles, setShowAllArticles] = useState<boolean>(false);
   const [formSent, setFormSent] = useState(false);
   const [formData, setFormData] = useState({
     nome: '',
@@ -112,6 +208,23 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     telefone: '',
     mensagem: '',
   });
+  const [lightboxData, setLightboxData] = useState<{
+    appTitle: string;
+    playUrl: string;
+    images: string[];
+    currentIndex: number;
+  } | null>(null);
+
+  const activeApp =
+    PLAY_STORE_APPS.find((a) => a.id === selectedAppId) || PLAY_STORE_APPS[0];
+
+  const filteredArticles =
+    articleAppFilter === 'all'
+      ? articles
+      : articles.filter((a) => a.appId === articleAppFilter);
+  const visibleArticles = showAllArticles
+    ? filteredArticles
+    : filteredArticles.slice(0, 3);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,888 +243,953 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     }
   };
 
-  const whatsappUrl = `https://wa.me/${content.contactWhatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-    `Olá! Vi o site ${content.brandName} (${content.domainName || 'sciencebit.com.br'}) e gostaria de conversar sobre seus projetos e soluções.`
+  const cleanWhatsappNumber = (content.contactWhatsapp || '5562999755774').replace(/\D/g, '');
+  const whatsappUrl = `https://wa.me/${cleanWhatsappNumber}?text=${encodeURIComponent(
+    `Olá Wilton! Vi os aplicativos da ScienceBit no site (${content.domainName || 'sciencebit.com.br'}) e no Google Play e gostaria de conversar.`
   )}`;
 
   return (
-    <div id="site-live-preview-container" className={`mx-auto bg-white text-slate-900 transition-all duration-300 font-sans ${getContainerWidth()}`}>
-      
-      {/* Main Header / Navigation */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <ScienceBitLogo variant="light" size="sm" showSubtitle={true} />
-            <span className="hidden sm:inline-block text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200 font-mono">
-              {content.domainName || 'sciencebit.com.br'}
-            </span>
-          </div>
+    <div
+      id="site-live-preview-container"
+      className={`mx-auto bg-white text-slate-900 transition-all duration-300 font-sans ${getContainerWidth()}`}
+    >
+      {/* Top Bar: Clean 3-Zone Contract with Official ScienceBit Logo */}
+      <header className="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-8">
+          <a href="#" className="shrink-0" aria-label="ScienceBit Computer">
+            <ScienceBitLogo variant="dark" size="sm" showSubtitle={true} />
+          </a>
 
-          {/* Desktop Nav Links */}
-          <nav className="flex items-center space-x-6 text-sm font-medium text-slate-600">
-            <a href="#apps" className="hover:text-blue-600 transition-colors">Aplicações Streamlit & Cloud</a>
-            <a href="#skills" className="hover:text-blue-600 transition-colors">Stack & Cloud</a>
-            <a href="#sobre" className="hover:text-blue-600 transition-colors">Formação UFG/Senac</a>
-            <a href="#contato" className="hover:text-blue-600 transition-colors font-semibold text-blue-600">Contato</a>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+            <a
+              href="#google-play"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Apps Google Play
+            </a>
+            <a
+              href="#artigos"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Artigos
+            </a>
+            <a
+              href="#sobre"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Sobre &amp; Formação
+            </a>
+            <a
+              href="#contato"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Contato
+            </a>
           </nav>
+
+          <div className="flex items-center shrink-0">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0"
+            >
+              <MessageCircle className="w-4 h-4 fill-current" />
+              <span>Falar no WhatsApp</span>
+            </a>
+          </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white py-16 sm:py-24 px-4 sm:px-6">
-        {/* Subtle glowing circuit background effect */}
-        <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none"></div>
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div className="max-w-5xl mx-auto relative z-10 text-center space-y-6">
-          
-          {/* Official Brand Logo Mark */}
-          <div className="flex justify-center mb-2">
-            <div className="p-4 sm:p-5 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md inline-flex flex-col items-center">
-              <ScienceBitLogo variant="dark" size="lg" showSubtitle={true} />
-            </div>
-          </div>
-
-          {/* Academic & Specialty Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-400/30 text-blue-300 text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">
-              <Code2 className="w-3.5 h-3.5 text-blue-400" />
-              Graduação na UFG (Univ. Federal de Goiás)
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">
-              <Cloud className="w-3.5 h-3.5 text-cyan-400" />
-              Pós-Graduação no EAD Senac
-            </span>
-            <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">
-              <Activity className="w-3.5 h-3.5 text-emerald-400" />
-              Streamlit Cloud & Google Cloud Run
-            </span>
-          </div>
-
-          {/* Main Title */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight">
-            {content.heroTitle}
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-sm sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed font-normal">
-            {content.heroSubtitle}
-          </p>
-
-          {/* Action CTAs */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <a
-              href="https://monitor-b3.ai.studio/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-blue-600/30"
-            >
-              <TrendingUp className="w-4 h-4 text-white" />
-              <span>Acessar Monitor B3 no Ar</span>
-              <ExternalLink className="w-3.5 h-3.5 text-blue-200" />
-            </a>
-
-            <a
-              href="#monitor-b3"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-sm sm:text-base transition-all"
-            >
-              <span>Ver Detalhes do Projeto B3</span>
-              <ArrowRight className="w-4 h-4 text-cyan-400" />
-            </a>
-          </div>
-
-          {/* Quick Metrics / Tech Pill highlights */}
-          <div className="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto text-left">
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 backdrop-blur-sm">
-              <div className="text-cyan-400 text-xs font-mono font-bold">DOMÍNIO PRÓPRIO</div>
-              <div className="text-white font-semibold text-sm mt-0.5">{content.domainName || 'sciencebit.com.br'}</div>
-              <div className="text-slate-400 text-[11px]">Registro.br Ativo</div>
-            </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 backdrop-blur-sm">
-              <div className="text-blue-400 text-xs font-mono font-bold">INFRAESTRUTURA</div>
-              <div className="text-white font-semibold text-sm mt-0.5">Google Cloud</div>
-              <div className="text-slate-400 text-[11px]">Cloud Run & Firebase</div>
-            </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 backdrop-blur-sm">
-              <div className="text-emerald-400 text-xs font-mono font-bold">STACK IoT</div>
-              <div className="text-white font-semibold text-sm mt-0.5">MQTT & ESP32</div>
-              <div className="text-slate-400 text-[11px]">Telemetria em Tempo Real</div>
-            </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 backdrop-blur-sm">
-              <div className="text-amber-400 text-xs font-mono font-bold">ENGENHARIA</div>
-              <div className="text-white font-semibold text-sm mt-0.5">React & Node.js</div>
-              <div className="text-slate-400 text-[11px]">Arquitetura de Software</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION: Projeto em Destaque Principal - Monitor B3 */}
-      <section id="monitor-b3" className="py-16 sm:py-24 px-4 sm:px-6 bg-slate-950 text-white border-b border-slate-800 relative overflow-hidden">
-        {/* Background glow effects */}
-        <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-0 right-10 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div className="max-w-6xl mx-auto space-y-12 relative z-10">
-          
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3.5 py-1.5 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Projeto em Destaque Principal • No Ar</span>
+      {/* Compact Hero Section */}
+      <section className="relative overflow-hidden bg-slate-950 text-white py-8 sm:py-10 px-4 sm:px-6 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Left Column */}
+          <div className="lg:col-span-7 flex flex-col justify-between gap-5">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400 font-medium">
+                <span>Wilton P. Soares Jr (Tuca)</span>
+                <span aria-hidden="true">·</span>
+                <span>Graduação UFG</span>
+                <span aria-hidden="true">·</span>
+                <span>Pós-Graduação EAD Senac</span>
+                <span aria-hidden="true">·</span>
+                <span>{content.domainName || 'sciencebit.com.br'}</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
-                Monitor B3 <span className="text-blue-500 text-2xl sm:text-3xl font-mono font-normal">/ Analytics Financeiro</span>
-              </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                Plataforma analítica profissional desenvolvida para monitoramento em tempo real do mercado de ações brasileiro (B3). Robusta, veloz e hospedada em infraestrutura Serverless no Google Cloud.
+
+              <h1
+                className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight max-w-2xl"
+                style={{ textWrap: 'balance' } as React.CSSProperties}
+              >
+                {content.heroTitle}
+              </h1>
+
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                {content.heroSubtitle}
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <a
-                href="https://monitor-b3.ai.studio/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-lg shadow-blue-600/30 transition-all hover:scale-105"
-              >
-                <TrendingUp className="w-4 h-4" />
-                <span>Abrir Aplicação Oficial</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-              <a
-                href="https://github.com/camera3tuca"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-sm px-4 py-3 rounded-xl transition-all"
-              >
-                <Github className="w-4 h-4" />
-                <span>GitHub</span>
-              </a>
+            {/* Compact Strip of Official Google Play App Icons */}
+            <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+              <div className="text-[11px] font-semibold text-slate-400">
+                Acesso rápido aos aplicativos oficiais publicados no Google Play:
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {PLAY_STORE_APPS.map((app) => (
+                  <a
+                    key={app.id}
+                    href={app.playUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 p-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800/90 transition-colors group"
+                  >
+                    <img
+                      src={app.iconUrl}
+                      alt={app.name}
+                      referrerPolicy="no-referrer"
+                      className="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-700"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-white truncate group-hover:text-blue-400 transition-colors">
+                        {app.name}
+                      </div>
+                      <div className="text-[10px] text-emerald-400 font-medium truncate">
+                        Google Play
+                      </div>
+                    </div>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Interactive Showcase Panel / Features Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            {/* Main Interactive Preview Card with Realistic UI Showcase & Screenshots */}
-            <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div className="w-3 h-3 rounded-full bg-amber-500"></div>
-                    <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
-                    <span className="text-xs font-mono text-slate-400 ml-2">https://monitor-b3.ai.studio/</span>
-                  </div>
-                  <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-800/40">
-                    Status: Operacional • Latência &lt; 50ms
-                  </span>
-                </div>
+          {/* Right Column: Compact Visual Showcase */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="relative h-full min-h-[220px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-xl flex flex-col justify-end">
+              <img
+                src="/assets/images/sciencebit_playstore_hero_showcase_1796913807036.jpg"
+                alt="Ecossistema de Aplicativos Android ScienceBit no Google Play"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent" />
 
-                <div className="space-y-3">
-                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-blue-400" />
-                    <span>Inteligência de Mercado & Visualização em Tempo Real</span>
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    O Monitor B3 foi arquitetado com padrões modulares para processar múltiplos fluxos de dados de cotações, variações diárias, análise técnica e categorização de ativos da bolsa brasileira (Ibovespa, Small Caps e Fundos Imobiliários).
-                  </p>
-                </div>
-
-                {/* Screenshot & Mockup Display Container */}
-                <div className="relative rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 shadow-inner group">
-                  <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
-                    <img
-                      src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80"
-                      alt="Interface do Monitor B3 - Gráficos e Telemetria em Tempo Real"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center opacity-85 group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
-                    
-                    {/* Floating Overlay Badge on Screenshot */}
-                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                      <div className="bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-mono text-white flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Feed B3 em Tempo Real: <strong>PETR4, VALE3, ITUB4</strong></span>
-                      </div>
-                      <span className="bg-blue-600/90 text-white text-[10px] font-bold px-2 py-1 rounded">
-                        Live Analytics
-                      </span>
+              <div className="relative z-10 p-4 sm:p-5 space-y-2">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/playstore/dev-avatar.png"
+                    alt="Science Bit Computer"
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-xl object-cover border border-white/20 shadow-md shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-emerald-300">
+                      Conta Oficial Google Play Store
+                    </div>
+                    <div className="text-sm font-black text-white truncate">
+                      ScienceBit Computer - Wilton P Soares Jr (Tuca)
                     </div>
                   </div>
                 </div>
-
-                {/* Demonstration Metrics Mockup */}
-                <div className="grid grid-cols-3 gap-3 pt-1">
-                  <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
-                    <div className="text-[11px] text-slate-400 font-mono uppercase">IBOVESPA</div>
-                    <div className="text-base sm:text-lg font-black text-emerald-400 font-mono mt-0.5">+1.42%</div>
-                    <div className="text-[10px] text-slate-500">Fluxo Comprador</div>
-                  </div>
-                  <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
-                    <div className="text-[11px] text-slate-400 font-mono uppercase">MÓDULOS</div>
-                    <div className="text-base sm:text-lg font-black text-blue-400 font-mono mt-0.5">100%</div>
-                    <div className="text-[10px] text-slate-500">Modularizado</div>
-                  </div>
-                  <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
-                    <div className="text-[11px] text-slate-400 font-mono uppercase">DEPLOY</div>
-                    <div className="text-base sm:text-lg font-black text-cyan-400 font-mono mt-0.5">Cloud Run</div>
-                    <div className="text-[10px] text-slate-500">Google Cloud</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 text-slate-400">
-                  <Server className="w-4 h-4 text-blue-400" />
-                  <span>Ambiente de Produção: <strong>Google AI Studio + Cloud Run</strong></span>
-                </div>
-                <a
-                  href="https://monitor-b3.ai.studio/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1.5 group"
-                >
-                  <span>Acessar Aplicação no Ar</span>
-                  <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </a>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  Clima com Radar Doppler, finanças pessoais Offline-First e scanners quantitativos para B3 e Wall Street.
+                </p>
               </div>
             </div>
-
-            {/* Architecture & Engineering Details */}
-            <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
-              
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2.5">
-                <div className="flex items-center gap-2 text-blue-400 font-bold text-xs uppercase tracking-wider">
-                  <Code2 className="w-4 h-4" />
-                  <span>Arquitetura de Software</span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Construído em TypeScript e React moderno, com gerenciamento de estado otimizado para evitar re-renderizações e garantir taxa de atualização fluida sem travamento de interface.
-                </p>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2.5">
-                <div className="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-wider">
-                  <Cloud className="w-4 h-4" />
-                  <span>Infraestrutura Serverless Cloud</span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Totalmente conteinerizado com Docker e hospedado no Google Cloud Run, usufruindo de auto-scaling automático de 0 a centenas de instâncias com custo otimizado no Free Tier.
-                </p>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 space-y-2.5">
-                <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Disponibilidade & SSL</span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Integrado ao domínio e ecossistema ScienceBit com certificado TLS/HTTPS gerenciado pelo Google e tolerância a falhas contínua.
-                </p>
-              </div>
-
-              {/* Technologies Badges */}
-              <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
-                <div className="text-[11px] font-mono text-slate-400 uppercase">Tecnologias Utilizadas</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {['React 18', 'TypeScript', 'Tailwind CSS', 'Google Cloud Run', 'Financial Data APIs', 'Docker', 'Google AI Studio'].map((t, i) => (
-                    <span key={i} className="text-[11px] font-mono bg-blue-950 text-blue-300 px-2 py-0.5 rounded border border-blue-800/40">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-
           </div>
-
         </div>
       </section>
 
-      {/* SECTION 1: Aplicativos Criados & No Ar */}
-      <section id="apps" className="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-6xl mx-auto space-y-12">
-          
-          <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-100/60 px-3 py-1 rounded-full">
-              <Boxes className="w-3.5 h-3.5" />
-              <span>Vitrine de Aplicações</span>
+      {/* SECTION 1: Aplicativos Oficiais no Google Play (Compact Interactive Showcase) */}
+      <section
+        id="google-play"
+        className="py-10 sm:py-12 px-4 sm:px-6 bg-slate-900 text-white border-b border-slate-800"
+      >
+        <div className="max-w-7xl mx-auto space-y-6">
+          {/* Header Row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-emerald-400">
+                Google Play Store · ID: 7167093111467129927
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                Aplicativos Android Publicados no Google Play
+              </h2>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              {content.projectsTitle || 'Aplicativos Criados'}
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600">
-              {content.projectsSubtitle || 'Sistemas desenvolvidos com foco em performance, escalabilidade na nuvem e usabilidade.'}
-            </p>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                onClick={() => onOpenMarketing?.('devpage')}
+                className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Megaphone className="w-3.5 h-3.5 text-emerald-400" />
+                <span>QR Codes &amp; Kit Play Console</span>
+              </button>
+
+              <a
+                href="https://play.google.com/store/apps/dev?id=7167093111467129927"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition-colors whitespace-nowrap shrink-0"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Página do Desenvolvedor</span>
+                <ExternalLink className="w-3.5 h-3.5 text-emerald-100" />
+              </a>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {(content.projects || []).map((project) => {
-              const IconComponent = ICON_MAP[project.icon] || Layout;
+          {/* Interactive App Selector Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            {PLAY_STORE_APPS.map((app) => {
+              const isSelected = app.id === activeApp.id;
               return (
-                <div
-                  key={project.id}
-                  id={`project-card-${project.id}`}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                <button
+                  key={app.id}
+                  onClick={() => setSelectedAppId(app.id)}
+                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-slate-950 border-emerald-500 ring-1 ring-emerald-500/40 shadow-md'
+                      : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-950'
+                  }`}
                 >
-                  <div className="space-y-4">
-                    {/* Project Image Preview Banner if available */}
-                    {project.imageUrl && (
-                      <div className="relative rounded-xl overflow-hidden aspect-[16/9] w-full border border-slate-200 bg-slate-900 group-hover:border-blue-300 transition-colors">
-                        <img
-                          src={project.imageUrl}
-                          alt={project.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
-                        <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-white">
-                          <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-slate-900/80 backdrop-blur-sm border border-slate-700">
-                            {project.category}
+                  <img
+                    src={app.iconUrl}
+                    alt={app.name}
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-700"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white truncate">{app.name}</div>
+                    <div className="text-[10px] text-slate-400 truncate">{app.category}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active App Spotlight Card (compact 2-column with 4 real clickable screenshots) */}
+          <div className="bg-slate-950 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Left 5 cols: Active App Info */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-start gap-3.5">
+                <img
+                  src={activeApp.iconUrl}
+                  alt={`Ícone oficial ${activeApp.name}`}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 rounded-2xl object-cover border border-slate-700 shadow-md shrink-0"
+                />
+                <div className="min-w-0 space-y-0.5">
+                  <div className="text-[11px] font-semibold text-emerald-400">
+                    {activeApp.category}
+                  </div>
+                  <h3 className="text-xl font-black text-white leading-snug">
+                    {activeApp.name}
+                  </h3>
+                  <p className="text-xs font-medium text-blue-300">{activeApp.subtitle}</p>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {activeApp.description}
+              </p>
+
+              <ul className="space-y-1.5">
+                {activeApp.highlights.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2 text-xs text-slate-300">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center gap-2">
+                <a
+                  href={activeApp.playUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Baixar no Google Play</span>
+                </a>
+
+                {activeApp.webUrl && (
+                  <a
+                    href={activeApp.webUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <TrendingUp className="w-3.5 h-3.5" />
+                    <span>Versão Web</span>
+                  </a>
+                )}
+
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(activeApp.whatsappShareText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 font-semibold text-xs px-3 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                  <span>Compartilhar</span>
+                </a>
+
+                <button
+                  onClick={() => onOpenMarketing?.(activeApp.marketingId)}
+                  className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-xs px-3 py-2.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Share2 className="w-3.5 h-3.5 text-blue-400" />
+                  <span>QR Code</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right 7 cols: 4 Real Screenshots from Play Store */}
+            <div className="lg:col-span-7 space-y-2.5">
+              <div className="flex items-center justify-between text-xs text-slate-400">
+                <span>Capturas de tela reais do aplicativo (clique para ampliar):</span>
+                <button
+                  onClick={() =>
+                    setLightboxData({
+                      appTitle: activeApp.name,
+                      playUrl: activeApp.playUrl,
+                      images: activeApp.screenshots,
+                      currentIndex: 0,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>Ampliar</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {activeApp.screenshots.map((screenUrl, sIdx) => (
+                  <button
+                    key={sIdx}
+                    onClick={() =>
+                      setLightboxData({
+                        appTitle: activeApp.name,
+                        playUrl: activeApp.playUrl,
+                        images: activeApp.screenshots,
+                        currentIndex: sIdx,
+                      })
+                    }
+                    className="group relative aspect-[9/16] rounded-xl overflow-hidden border border-slate-800 hover:border-blue-500 bg-slate-900 shadow-sm transition-all cursor-pointer"
+                    title={`Ampliar tela ${sIdx + 1} de ${activeApp.name}`}
+                  >
+                    <img
+                      src={screenUrl}
+                      alt={`${activeApp.name} - Tela ${sIdx + 1}`}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                      <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/90 text-white p-1.5 rounded-full border border-slate-700">
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Slim Official Developer Banner & Asset Download Bar */}
+          <div className="bg-slate-950 rounded-2xl p-4 sm:p-5 border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-4 flex items-center gap-3">
+              <div className="w-28 sm:w-32 aspect-[16/9] rounded-xl overflow-hidden border border-slate-800 shrink-0 bg-slate-900">
+                <img
+                  src="/cabecalho-desenvolvedor-4096x2304.jpg"
+                  alt="Capa Oficial 4096x2304 ScienceBit Computer"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <img
+                src="/icone-desenvolvedor-512x512.png"
+                alt="Ícone Oficial Desenvolvedor ScienceBit 512x512"
+                referrerPolicy="no-referrer"
+                className="w-12 h-12 rounded-xl object-cover border border-emerald-500/50 shrink-0"
+              />
+            </div>
+
+            <div className="lg:col-span-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-black text-white">
+                  Página Oficial do Desenvolvedor · ScienceBit Computer
+                </div>
+                <p className="text-xs text-slate-400">
+                  Verificação Google Play &amp; AdMob ativa em <code>sciencebit.com.br</code> (<code>app-ads.txt</code> e Privacidade).
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  onClick={() => onOpenMarketing?.('devpage')}
+                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Kit Play Console</span>
+                </button>
+                <a
+                  href="/icone-desenvolvedor-512x512.png"
+                  download="sciencebit-icone-desenvolvedor-512x512.png"
+                  className="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 font-semibold text-xs px-3 py-2 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Ícone 512px</span>
+                </a>
+                <a
+                  href="/cabecalho-desenvolvedor-4096x2304.jpg"
+                  download="sciencebit-cabecalho-4096x2304.jpg"
+                  className="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-blue-300 border border-slate-700 font-semibold text-xs px-3 py-2 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Capa 4K</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 1.5: Novidades & Artigos SEO dos Apps (Compact Hub) */}
+      <section
+        id="artigos"
+        className="py-9 sm:py-11 px-4 sm:px-6 bg-white border-b border-slate-200"
+      >
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-blue-600">
+                Novidades, Guias &amp; Divulgação SEO
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Artigos &amp; Conteúdos dos Apps
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {articles.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                  <button
+                    onClick={() => {
+                      setArticleAppFilter('all');
+                      setShowAllArticles(false);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      articleAppFilter === 'all'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Todos
+                  </button>
+                  {PLAY_STORE_APPS.filter((app) =>
+                    articles.some((a) => a.appId === app.id)
+                  ).map((app) => (
+                    <button
+                      key={app.id}
+                      onClick={() => {
+                        setArticleAppFilter(app.id);
+                        setShowAllArticles(false);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        articleAppFilter === app.id
+                          ? 'bg-blue-600 text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {app.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {onOpenContentStudio && (
+                <button
+                  onClick={onOpenContentStudio}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <PenSquare className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Publicar com IA</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {articlesLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-56 rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : visibleArticles.length === 0 ? (
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Central de Artigos pronta para publicar
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Use o Estúdio de IA para gerar guias de SEO, atualizações dos apps e mensagens prontas para WhatsApp e Instagram em um clique.
+                  </p>
+                </div>
+              </div>
+              {onOpenContentStudio && (
+                <button
+                  onClick={onOpenContentStudio}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Gerar &amp; Publicar Artigo</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {visibleArticles.map((art) => (
+                  <article
+                    key={art.id}
+                    className="group bg-slate-50 rounded-2xl border border-slate-200 hover:border-blue-400 overflow-hidden flex flex-col justify-between transition-all"
+                  >
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenArticle?.(art)}
+                        className="block w-full text-left cursor-pointer"
+                      >
+                        <div className="relative aspect-[16/9] bg-slate-950 overflow-hidden">
+                          <img
+                            src={art.coverImage}
+                            alt={art.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                          <div className="absolute bottom-2.5 left-3 right-3 text-[11px] font-bold text-emerald-300 truncate">
+                            {art.appName}
+                          </div>
+                        </div>
+                      </button>
+
+                      <div className="p-4 space-y-2">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                          <span className="font-semibold text-blue-600 truncate">
+                            {art.category}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded-full backdrop-blur-sm">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            {project.status === 'online' ? 'Online' : 'Ativo'}
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 shrink-0">
+                            <Calendar className="w-3 h-3" />
+                            {new Date(art.createdAtMs).toLocaleDateString('pt-BR')}
                           </span>
                         </div>
-                      </div>
-                    )}
 
-                    {/* Category & Status fallback if no image */}
-                    {!project.imageUrl && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-                          {project.category}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          {project.status === 'online' ? 'Online / Ativo' : 'Em Execução'}
-                        </span>
-                      </div>
-                    )}
+                        <button
+                          type="button"
+                          onClick={() => onOpenArticle?.(art)}
+                          className="block text-left cursor-pointer"
+                        >
+                          <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
+                            {art.title}
+                          </h3>
+                        </button>
 
-                    {/* Title and Icon */}
-                    <div className="flex items-start space-x-3.5">
-                      <div className={`w-10 h-10 rounded-xl ${theme.bgLight} ${theme.secondary} flex items-center justify-center shrink-0 border border-blue-100`}>
-                        <IconComponent className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-lg text-slate-900 group-hover:text-blue-600 transition-colors">
-                          {project.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                          {project.description}
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {art.excerpt}
                         </p>
                       </div>
                     </div>
 
-                    {/* Tech Stack Badges */}
-                    <div className="pt-2">
-                      <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tecnologias</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.techStack.map((tech, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[11px] font-mono bg-slate-100 text-slate-800 px-2 py-0.5 rounded border border-slate-200"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                    <div className="px-4 py-3 border-t border-slate-200/80 flex items-center justify-between gap-2 bg-white">
+                      <button
+                        type="button"
+                        onClick={() => onOpenArticle?.(art)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <span>Ler artigo</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
 
-                  {/* Links / Action Buttons */}
-                  <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      {project.demoUrl && (
-                        <a
-                          href={project.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Acessar Demo / App</span>
-                        </a>
-                      )}
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-all"
-                        >
-                          <Github className="w-3.5 h-3.5" />
-                          <span>Repositório</span>
-                        </a>
-                      )}
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          `${art.whatsappCopy || art.title}\n\nLeia completo: ${
+                            typeof window !== 'undefined' ? window.location.origin : 'https://sciencebit.com.br'
+                          }/?artigo=${art.slug}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap shrink-0"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                        <span>WhatsApp</span>
+                      </a>
                     </div>
+                  </article>
+                ))}
+              </div>
 
-                    <span className="text-[11px] text-slate-400 font-mono">
-                      GCP Cloud Run
+              {filteredArticles.length > 3 && (
+                <div className="text-center pt-1">
+                  <button
+                    onClick={() => setShowAllArticles((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {showAllArticles
+                        ? 'Mostrar menos artigos'
+                        : `Ver todos os ${filteredArticles.length} artigos`}
                     </span>
-                  </div>
+                  </button>
                 </div>
-              );
-            })}
-          </div>
+              )}
+            </>
+          )}
         </div>
       </section>
 
-      {/* SECTION 2: Hub de Aplicações Streamlit Cloud (Acessíveis e Operacionais) */}
-      <section id="apps-stream-list" className="py-16 sm:py-20 px-4 sm:px-6 bg-slate-900 text-white relative overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-80 h-80 bg-red-600/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="max-w-6xl mx-auto space-y-10 relative z-10">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-800 pb-8">
-            <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-400 bg-red-950/80 border border-red-800/60 px-3 py-1 rounded-full">
-                <Activity className="w-3.5 h-3.5" />
-                <span>Streamlit Cloud • Python Analytics</span>
+      {/* SECTION 2: Sobre, Especialidades & Formação (Unified Compact Section) */}
+      <section
+        id="sobre"
+        className="py-10 sm:py-12 px-4 sm:px-6 bg-slate-50 border-b border-slate-200"
+      >
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left 7 cols: Bio + 3 Compact Engineering Pillars */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-blue-600">
+                Formação Acadêmica &amp; Engenharia de Software
               </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                Hub de Monitores & Scanners Streamlit
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                {content.aboutTitle}
               </h2>
-              <p className="text-sm sm:text-base text-slate-300">
-                Aplicações em Python para finanças, commodities, análise técnica e scanners de mercado abertos para consulta pública no Streamlit Cloud.
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {content.aboutDescription}
               </p>
             </div>
 
-            <a
-              href="https://share.streamlit.io/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg shadow-red-900/30 transition-all hover:scale-105 shrink-0"
-            >
-              <ExternalLink className="w-4 h-4" />
-              <span>Explorar no Streamlit Cloud (share.streamlit.io)</span>
-            </a>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {[
-              { name: 'monitor-quedas-b3-modularizado', type: 'Finanças B3', icon: TrendingUp },
-              { name: 'monitor-quedas-bdr4-modularizado', type: 'BDRs B3', icon: Globe },
-              { name: 'monitor-quedas-nomad', type: 'Global Tech', icon: DollarSign },
-              { name: 'monitorbdrs_performance', type: 'Performance', icon: BarChart2 },
-              { name: 'analise_fundamentalista', type: 'Valuation', icon: FileSpreadsheet },
-              { name: 'analise_fundamentalista2', type: 'Indicadores', icon: Calculator },
-              { name: 'bdr-daily-scanner', type: 'Scanner Diário', icon: Activity },
-              { name: 'clima', type: 'Meteorologia', icon: CloudSun },
-              { name: 'monitor-agro1', type: 'Agro & Commodities', icon: Sprout },
-              { name: 'monitor-agro2', type: 'Séries Temporais', icon: Sprout },
-              { name: 'monitor-forex', type: 'Câmbio / Moedas', icon: Coins },
-              { name: 'canalyoutube', type: 'YouTube Metrics', icon: PlaySquare },
-            ].map((app, i) => {
-              const AppIcon = app.icon;
-              return (
-                <a
-                  key={i}
-                  href="https://share.streamlit.io/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-slate-950/80 border border-slate-800 hover:border-red-500/50 p-4 rounded-xl flex flex-col justify-between space-y-3 transition-all hover:bg-slate-950 group"
+            {/* Compact 3-Column Specialties */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(content.skills || []).map((skillGroup, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="w-8 h-8 rounded-lg bg-slate-900 text-red-400 flex items-center justify-center group-hover:bg-red-950/60 transition-colors">
-                      <AppIcon className="w-4 h-4" />
-                    </div>
-                    <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/40">
-                      Online
-                    </span>
+                  <div className="flex items-center gap-2 text-slate-900 font-bold text-xs">
+                    {idx === 0 ? (
+                      <Smartphone className="w-4 h-4 text-blue-600 shrink-0" />
+                    ) : idx === 1 ? (
+                      <Cloud className="w-4 h-4 text-blue-600 shrink-0" />
+                    ) : (
+                      <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
+                    )}
+                    <span>{skillGroup.category}</span>
                   </div>
-                  <div>
-                    <div className="font-mono text-xs font-bold text-slate-200 group-hover:text-red-300 transition-colors truncate">
-                      {app.name}
-                    </div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      {app.type} • main.app.py
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-900 text-[10px] text-slate-500">
-                    <span>Streamlit Cloud</span>
-                    <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-white" />
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-
-        </div>
-      </section>
-
-      {/* SECTION 3: Conhecimento Técnico & Stack de Engenharia */}
-      <section id="skills" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto space-y-12">
-          
-          <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full">
-              <Terminal className="w-3.5 h-3.5 text-blue-600" />
-              <span>Domínio Técnico & Competências</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Pilares de Especialização
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600">
-              Fundamentos de Ciência da Computação aplicados à Nuvem do Google e Dispositivos Conectados.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {(content.skills || []).map((skillGroup, idx) => (
-              <div
-                key={idx}
-                className="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4 hover:border-blue-300 transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <div className={`w-9 h-9 rounded-xl ${theme.bgLight} ${theme.secondary} flex items-center justify-center font-bold`}>
-                    {idx === 0 ? <Code2 className="w-5 h-5" /> : idx === 1 ? <Cloud className="w-5 h-5" /> : <Cpu className="w-5 h-5" />}
-                  </div>
-                  <h3 className="font-bold text-slate-900 text-base">
-                    {skillGroup.category}
-                  </h3>
-                </div>
-
-                <ul className="space-y-2.5 pt-2">
-                  {skillGroup.items.map((item, itemIdx) => (
-                    <li key={itemIdx} className="flex items-start text-xs sm:text-sm text-slate-700">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-2 shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: Sobre & Formação Acadêmica */}
-      <section id="sobre" className="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-100/70 px-3 py-1 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Formação & Trajetória</span>
-            </div>
-
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              {content.aboutTitle}
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-              {content.aboutDescription}
-            </p>
-
-            <div className="space-y-3 pt-2">
-              {content.aboutHighlights.map((highlight, index) => (
-                <div key={index} className="flex items-start space-x-3">
-                  <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="text-xs sm:text-sm text-slate-800 font-medium">
-                    {highlight}
-                  </span>
+                  <ul className="space-y-1">
+                    {skillGroup.items.slice(0, 3).map((item, itemIdx) => (
+                      <li key={itemIdx} className="text-[11px] text-slate-600 leading-snug">
+                        · {item}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
 
             {onNavigateToGuide && (
-              <div className="pt-4">
+              <div>
                 <button
                   onClick={onNavigateToGuide}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-blue-700 bg-blue-100/80 hover:bg-blue-200 px-4 py-2.5 rounded-xl transition-all"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-blue-700 bg-blue-100/80 hover:bg-blue-200 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
                 >
-                  <Cloud className="w-4 h-4" />
-                  <span>Ver Guia Completo de Hospedagem no Google Cloud</span>
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>Ver Guia de Hospedagem Google Cloud</span>
                 </button>
               </div>
             )}
           </div>
 
-          {/* Academic Profile Card */}
-          <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-            <div className="text-center space-y-3 pb-4 border-b border-slate-100">
-              <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-700 text-white flex items-center justify-center text-2xl font-black shadow-lg">
-                WJ
-              </div>
-              <div>
-                <h3 className="font-extrabold text-lg text-slate-900">Wilton de Paula Soares Junior</h3>
-                <p className="text-xs text-blue-600 font-semibold">{content.domainName || 'sciencebit.com.br'}</p>
+          {/* Right 5 cols: Compact Developer Profile Card */}
+          <div className="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center gap-3.5 pb-3 border-b border-slate-100">
+              <img
+                src="/playstore/dev-avatar.png"
+                alt="Wilton de Paula Soares Junior - Science Bit Computer"
+                referrerPolicy="no-referrer"
+                className="w-16 h-16 rounded-2xl object-cover shadow-sm border border-slate-200 shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-base text-slate-900 leading-tight">
+                  Wilton de Paula Soares Junior (Tuca)
+                </h3>
+                <p className="text-xs text-blue-600 font-semibold mt-0.5">
+                  ScienceBit Computer · {content.domainName || 'sciencebit.com.br'}
+                </p>
               </div>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Graduação:</span>
-                <span className="font-bold text-slate-900 text-right">Univ. Federal de Goiás (UFG)</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="text-[11px] text-slate-500">Graduação</div>
+                <div className="font-bold text-slate-900">Univ. Federal de Goiás (UFG)</div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Pós-Graduação:</span>
-                <span className="font-bold text-slate-900 text-right">EAD Senac</span>
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="text-[11px] text-slate-500">Pós-Graduação</div>
+                <div className="font-bold text-slate-900">EAD Senac</div>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Localização:</span>
-                <span className="font-bold text-slate-900 text-right">Goiânia - GO (CEP 74223-150)</span>
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="text-[11px] text-slate-500">WhatsApp Direto</div>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-emerald-700 hover:underline"
+                >
+                  +55 (62) 99975-5774
+                </a>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Instagram:</span>
-                <a 
-                  href="https://instagram.com/camera3.tuca" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="font-bold text-pink-600 hover:underline text-right"
+              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="text-[11px] text-slate-500">Instagram</div>
+                <a
+                  href="https://instagram.com/camera3.tuca"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-pink-600 hover:underline"
                 >
                   @camera3.tuca
                 </a>
               </div>
             </div>
 
-            <div className="flex items-center justify-center space-x-3 pt-2">
-              <a
-                href="https://instagram.com/camera3.tuca"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 transition-colors"
-                title="Instagram @camera3.tuca"
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-              {content.contactGithub && (
-                <a
-                  href={content.contactGithub}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-                  title="GitHub"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
-              )}
+            <div className="grid grid-cols-2 gap-2">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition-colors"
-                title="WhatsApp Direto"
+                className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href="https://play.google.com/store/apps/dev?id=7167093111467129927"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Play className="w-3.5 h-3.5 fill-current text-emerald-400" />
+                <span>Google Play</span>
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 5: Contato */}
-      <section id="contato" className="py-16 sm:py-20 px-4 sm:px-6 bg-white">
-        <div className="max-w-5xl mx-auto space-y-12">
-          
-          <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-100/60 px-3 py-1 rounded-full">
-              <Mail className="w-3.5 h-3.5" />
-              <span>Contato Direto</span>
+      {/* SECTION 3: Compact Contato & WhatsApp */}
+      <section id="contato" className="py-10 sm:py-12 px-4 sm:px-6 bg-white">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+          {/* Left 5 cols: Direct WhatsApp + Contact Channels */}
+          <div className="md:col-span-5 flex flex-col justify-between gap-3">
+            <div className="p-5 bg-emerald-950 text-white rounded-2xl border border-emerald-800 space-y-3 shadow-md">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                  <MessageCircle className="w-5 h-5 fill-current" />
+                </div>
+                <div>
+                  <div className="text-[11px] font-semibold text-emerald-300">
+                    Atendimento Direto
+                  </div>
+                  <h2 className="font-black text-base text-white">WhatsApp ScienceBit</h2>
+                </div>
+              </div>
+              <p className="text-xs text-emerald-100/90 leading-relaxed">
+                Dúvidas sobre os aplicativos do Google Play, sugestões ou projetos sob medida? Fale direto com Wilton Soares Jr.
+              </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 fill-current" />
+                <span>Chamar no WhatsApp · (62) 99975-5774</span>
+              </a>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              {content.contactTitle}
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600">
-              {content.contactSubtitle}
-            </p>
+
+            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                <Mail className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <a
+                  href={`mailto:${content.contactEmail}`}
+                  className="hover:text-blue-600 font-medium truncate"
+                >
+                  {content.contactEmail}
+                </a>
+              </div>
+              <div className="flex items-center gap-2 text-slate-700">
+                <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-emerald-700 font-semibold"
+                >
+                  (62) 99975-5774
+                </a>
+              </div>
+              <div className="flex items-center gap-2 text-slate-700">
+                <Instagram className="w-3.5 h-3.5 text-pink-600 shrink-0" />
+                <a
+                  href="https://instagram.com/camera3.tuca"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pink-600 font-medium"
+                >
+                  @camera3.tuca
+                </a>
+              </div>
+              <div className="flex items-center gap-2 text-slate-700">
+                <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Goiânia - GO, Brasil</span>
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-            
-            {/* Contact Details */}
-            <div className="md:col-span-5 space-y-4">
-              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
-                <h3 className="font-bold text-slate-900 text-base">Informações de Contato</h3>
-                
-                <div className="space-y-3 text-xs sm:text-sm">
-                  <div className="flex items-center space-x-3 text-slate-700">
-                    <Mail className="w-4 h-4 text-blue-600 shrink-0" />
-                    <a href={`mailto:${content.contactEmail}`} className="hover:text-blue-600 font-medium">
-                      {content.contactEmail}
-                    </a>
-                  </div>
-
-                  <div className="flex items-center space-x-3 text-slate-700">
-                    <Phone className="w-4 h-4 text-blue-600 shrink-0" />
-                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-700 font-medium">
-                      +55 (62) 99975-5774
-                    </a>
-                  </div>
-
-                  <div className="flex items-center space-x-3 text-slate-700">
-                    <Instagram className="w-4 h-4 text-pink-600 shrink-0" />
-                    <a href="https://instagram.com/camera3.tuca" target="_blank" rel="noopener noreferrer" className="hover:text-pink-600 font-medium">
-                      @camera3.tuca
-                    </a>
-                  </div>
-
-                  <div className="flex items-start space-x-3 text-slate-700">
-                    <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-medium">Goiânia - GO, Brasil</span>
-                      <span className="block text-slate-500 text-xs">CEP: 74223-150</span>
-                    </div>
-                  </div>
+          {/* Right 7 cols: Compact Contact Form */}
+          <div className="md:col-span-7 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200 flex flex-col justify-center">
+            {formSent ? (
+              <div className="py-6 text-center space-y-3">
+                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-5 h-5" />
                 </div>
-
-                <div className="pt-2">
+                <h4 className="font-bold text-slate-900 text-base">Mensagem Recebida!</h4>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                  Obrigado pelo contato. Se preferir resposta imediata, abra uma conversa no WhatsApp.
+                </p>
+                <div className="flex justify-center gap-3 pt-1">
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Chamar no WhatsApp (62 99975-5774)</span>
+                    <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                    <span>Abrir WhatsApp</span>
                   </a>
-                </div>
-              </div>
-
-              {/* Google Maps Interactive Embed Card */}
-              <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm bg-white">
-                <div className="p-3 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                    <span className="text-xs font-bold text-slate-800">Localização Google Maps</span>
-                  </div>
-                  <span className="text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded">
-                    CEP 74223-150
-                  </span>
-                </div>
-                <div className="aspect-video w-full">
-                  <iframe
-                    title="Google Maps Location - CEP 74223-150"
-                    src="https://maps.google.com/maps?q=74223-150,%20Goiania,%20GO,%20Brazil&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen={false}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
-                </div>
-                <div className="p-2.5 bg-slate-50 text-center">
-                  <a
-                    href="https://www.google.com/maps/search/?api=1&query=CEP+74223-150+Goiania+GO"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>Abrir rota no Google Maps</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="md:col-span-7 bg-slate-50 p-6 rounded-2xl border border-slate-200">
-              {formSent ? (
-                <div className="py-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <h4 className="font-bold text-slate-900 text-lg">Mensagem Enviada!</h4>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
-                    Obrigado pelo contato. Retornaremos sua mensagem o mais breve possível no email informado.
-                  </p>
                   <button
                     onClick={() => {
                       setFormSent(false);
                       setFormData({ nome: '', email: '', telefone: '', mensagem: '' });
                     }}
-                    className="text-xs text-blue-600 hover:underline font-semibold pt-2"
+                    className="text-xs text-slate-600 hover:underline font-semibold px-3 py-2 cursor-pointer"
                   >
-                    Enviar outra mensagem
+                    Enviar outra
                   </button>
                 </div>
-              ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Seu Nome *</label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.nome}
-                        onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                        placeholder="Ex: Carlos Silva"
-                        className="w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Seu E-mail *</label>
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="seu@email.com"
-                        className="w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                  </div>
+              </div>
+            ) : (
+              <form onSubmit={handleFormSubmit} className="space-y-3">
+                <h3 className="font-bold text-slate-900 text-sm">
+                  Envie uma Mensagem Rápida
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={formData.nome}
+                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                    placeholder="Seu Nome *"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="Seu E-mail *"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <input
+                    type="tel"
+                    value={formData.telefone}
+                    onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                    placeholder="WhatsApp / Telefone"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-                    <input
-                      type="tel"
-                      value={formData.telefone}
-                      onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                      placeholder="(11) 99999-9999"
-                      className="w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
+                <textarea
+                  rows={2}
+                  required
+                  value={formData.mensagem}
+                  onChange={(e) => setFormData({ ...formData, mensagem: e.target.value })}
+                  placeholder="Como podemos ajudar com nossos aplicativos ou projetos? *"
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
 
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Detalhes do Projeto / Mensagem *</label>
-                    <textarea
-                      rows={3}
-                      required
-                      value={formData.mensagem}
-                      onChange={(e) => setFormData({ ...formData, mensagem: e.target.value })}
-                      placeholder="Descreva a aplicação, projeto IoT ou demanda técnica que você deseja discutir..."
-                      className="w-full text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition-all shadow-md"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors shadow-sm cursor-pointer"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send className="w-3.5 h-3.5" />
                     <span>Enviar Mensagem</span>
                   </button>
-                </form>
-              )}
-            </div>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                    <span>Chamar no WhatsApp</span>
+                  </a>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-slate-950 text-slate-400 py-10 px-4 sm:px-6 border-t border-slate-800 text-xs">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <ScienceBitLogo variant="dark" size="sm" showSubtitle={true} />
-            <span className="hidden sm:inline text-slate-700">•</span>
-            <p className="text-slate-500">{content.academicTitle}</p>
+      {/* Quiet Compact Footer */}
+      <footer className="bg-slate-950 text-slate-400 py-6 px-4 sm:px-6 border-t border-slate-800 text-xs">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-2.5">
+            <ScienceBitLogo variant="dark" size="sm" showSubtitle={false} />
+            <span className="hidden sm:inline text-slate-700">·</span>
+            <p className="text-slate-400">{content.footerText}</p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 text-slate-500">
-            <span>{content.footerText}</span>
-            <span className="hidden sm:inline text-slate-700">•</span>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400">
+            <a
+              href="https://play.google.com/store/apps/dev?id=7167093111467129927"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+            >
+              Google Play Store
+            </a>
+            <span className="text-slate-700">·</span>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+            >
+              WhatsApp
+            </a>
+            <span className="text-slate-700">·</span>
             <a
               href="/politica-de-privacidade.html"
               onClick={(e) => {
@@ -1020,23 +1198,122 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   onOpenPrivacy();
                 }
               }}
-              className="text-slate-400 hover:text-blue-400 underline underline-offset-4 transition-colors font-medium cursor-pointer"
+              className="text-slate-300 hover:text-white underline underline-offset-4 transition-colors font-medium cursor-pointer"
             >
               Política de Privacidade
-            </a>
-            <span className="hidden sm:inline text-slate-700">•</span>
-            <a
-              href="/privacy.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-500 hover:text-slate-300 transition-colors text-xs"
-            >
-              Privacy Policy
             </a>
           </div>
         </div>
       </footer>
 
+      {/* Interactive Lightbox Modal for App Screenshots */}
+      {lightboxData && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setLightboxData(null)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <div className="text-xs text-emerald-400 font-semibold">
+                  Captura de Tela Oficial Google Play ({lightboxData.currentIndex + 1} de{' '}
+                  {lightboxData.images.length})
+                </div>
+                <h4 className="text-lg font-bold text-white">{lightboxData.appTitle}</h4>
+              </div>
+              <button
+                onClick={() => setLightboxData(null)}
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative flex items-center justify-center bg-slate-950 rounded-2xl p-4 border border-slate-800 max-h-[68vh] overflow-hidden">
+              <button
+                onClick={() =>
+                  setLightboxData((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          currentIndex:
+                            (prev.currentIndex - 1 + prev.images.length) % prev.images.length,
+                        }
+                      : null
+                  )
+                }
+                className="absolute left-3 z-10 p-2.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 shadow-lg cursor-pointer"
+                title="Tela anterior"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <img
+                src={lightboxData.images[lightboxData.currentIndex]}
+                alt={`${lightboxData.appTitle} tela ampliada`}
+                referrerPolicy="no-referrer"
+                className="max-h-[62vh] w-auto object-contain rounded-xl shadow-2xl"
+              />
+
+              <button
+                onClick={() =>
+                  setLightboxData((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          currentIndex: (prev.currentIndex + 1) % prev.images.length,
+                        }
+                      : null
+                  )
+                }
+                className="absolute right-3 z-10 p-2.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 shadow-lg cursor-pointer"
+                title="Próxima tela"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-2">
+                {lightboxData.images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() =>
+                      setLightboxData((prev) => (prev ? { ...prev, currentIndex: i } : null))
+                    }
+                    className={`w-10 h-14 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
+                      i === lightboxData.currentIndex
+                        ? 'border-emerald-400 scale-105'
+                        : 'border-slate-700 opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={img}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <a
+                href={lightboxData.playUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition-colors"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Ver no Google Play</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

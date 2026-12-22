@@ -24,14 +24,15 @@ export const REGISTRO_BR_DNS_GUIDE = {
         },
         {
           num: 3,
-          title: 'Adicionar Registro Tipo A (Domínio Raiz)',
-          action: 'Clique em "Modificar Zona" > "Nova Entrada" e crie:',
+          title: 'Adicionar os 4 Registros Tipo A do Google Cloud Run (e remover 199.36.158.100)',
+          action: 'Clique em "Editar Zona" e mantenha APENAS os 4 IPs oficiais do Google Cloud Run (exclua o IP 199.36.158.100 do Firebase para evitar erro de SSL no Google Play Console):',
           record: {
-            tipo: 'A',
-            nome: 'sciencebit.com.br (deixar em branco ou @)',
-            conteudo: '199.36.158.100 (IP fornecido pelo Google Cloud / Firebase)',
+            tipo: 'A (4 entradas) + AAAA (4 entradas)',
+            nome: 'sciencebit.com.br (deixar em branco)',
+            conteudo: '216.239.32.21 | 216.239.34.21 | 216.239.36.21 | 216.239.38.21 (REMOVER 199.36.158.100)',
             ttl: '3600 (padrão)',
           },
+          tip: 'ATENÇÃO: Nunca misture o IP 199.36.158.100 com os IPs 216.239.3x.21 na mesma zona DNS, pois isso causa falha intermitente de certificado SSL (ERR_TLS_CERT_ALTNAME_INVALID) no robô do Google Play Console.',
         },
         {
           num: 4,

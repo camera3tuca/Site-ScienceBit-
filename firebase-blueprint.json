@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "SEO-optimized article, tutorial, or launch announcement promoting a ScienceBit Google Play app.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Public headline of the article.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly unique slug.",
+          "minLength": 3,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Short summary displayed in article cards.",
+          "minLength": 10,
+          "maxLength": 320
+        },
+        "content": {
+          "type": "string",
+          "description": "Full body content of the article in structured plain/markdown paragraphs.",
+          "minLength": 40,
+          "maxLength": 20000
+        },
+        "appId": {
+          "type": "string",
+          "description": "Identifier of the featured ScienceBit app.",
+          "enum": [
+            "climaradarpro",
+            "meudinheiro",
+            "wallstreetscanner",
+            "monitorb3",
+            "swingtradeai",
+            "geral"
+          ],
+          "maxLength": 40
+        },
+        "appName": {
+          "type": "string",
+          "description": "Display name of the featured app.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "appPlayUrl": {
+          "type": "string",
+          "description": "Official Google Play URL for the app or developer page.",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https://play\\.google\\.com/store/apps/.*$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Editorial category of the post.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 8 SEO keyword tags."
+        },
+        "seoTitle": {
+          "type": "string",
+          "description": "SEO meta title for search engines.",
+          "minLength": 5,
+          "maxLength": 90
+        },
+        "seoDescription": {
+          "type": "string",
+          "description": "SEO meta description for search snippets.",
+          "minLength": 10,
+          "maxLength": 180
+        },
+        "whatsappCopy": {
+          "type": "string",
+          "description": "Ready-to-send promotional copy formatted for WhatsApp.",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "instagramCopy": {
+          "type": "string",
+          "description": "Ready-to-post caption and hashtags for Instagram/social media.",
+          "minLength": 10,
+          "maxLength": 1800
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Path or URL of the article cover visual.",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^(/[a-zA-Z0-9_./-]+|https://.*)$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Publication visibility state.",
+          "enum": ["draft", "published"]
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the publisher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public author attribution.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "excerpt",
+        "content",
+        "appId",
+        "appName",
+        "appPlayUrl",
+        "category",
+        "tags",
+        "seoTitle",
+        "seoDescription",
+        "whatsappCopy",
+        "instagramCopy",
+        "coverImage",
+        "status",
+        "authorId",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": {
+        "$ref": "#/entities/Article"
+      },
+      "description": "Published and draft articles promoting ScienceBit Google Play apps."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Allowlist of verified administrators permitted to publish and manage site content."
+    }
+  }
+}

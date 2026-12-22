@@ -33,10 +33,20 @@ export const DeployConfigGenerator: React.FC = () => {
 $ORIGIN sciencebit.com.br.
 $TTL 3600
 
-; 1. Entrada Raiz apontando para IP Anycast do Google Cloud / Firebase
-@               IN  A      199.36.158.100
+; 1. Entradas Raiz (IPv4 Tipo A) oficiais do Google Cloud Run Custom Domains
+; IMPORTANTE: Exclua qualquer entrada A apontando para 199.36.158.100!
+@               IN  A      216.239.32.21
+@               IN  A      216.239.34.21
+@               IN  A      216.239.36.21
+@               IN  A      216.239.38.21
 
-; 2. Subdomínio WWW principal
+; 2. Entradas Raiz (IPv6 Tipo AAAA) oficiais do Google Cloud Run
+@               IN  AAAA   2001:4860:4802:32::15
+@               IN  AAAA   2001:4860:4802:34::15
+@               IN  AAAA   2001:4860:4802:36::15
+@               IN  AAAA   2001:4860:4802:38::15
+
+; 3. Subdomínio WWW principal
 www             IN  CNAME  ghs.googlehosted.com.
 
 ; 3. Subdomínio Monitor B3 (Mercado Financeiro)

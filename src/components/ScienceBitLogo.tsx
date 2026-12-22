@@ -13,35 +13,38 @@ export const ScienceBitLogo: React.FC<ScienceBitLogoProps> = ({
   showSubtitle = true,
   className = '',
 }) => {
-  // Sizing definitions
   const sizeConfig = {
     sm: {
-      mainText: 'text-base sm:text-lg',
-      subText: 'text-[9px]',
-      lineLength: 'w-4 sm:w-6',
-      lineWidth: 'h-[1.5px]',
-      tracking: 'tracking-[0.25em]',
+      mainText: 'text-lg sm:text-xl',
+      subText: 'text-[8px] sm:text-[9px]',
+      lineWidth: 'h-[2px]',
+      tracking: 'tracking-[0.34em]',
+      gap: 'gap-2',
+      marginTop: 'mt-1',
     },
     md: {
-      mainText: 'text-xl sm:text-2xl',
+      mainText: 'text-2xl sm:text-3xl',
       subText: 'text-[10px] sm:text-[11px]',
-      lineLength: 'w-6 sm:w-8',
-      lineWidth: 'h-[2px]',
-      tracking: 'tracking-[0.3em]',
+      lineWidth: 'h-[2.5px]',
+      tracking: 'tracking-[0.36em]',
+      gap: 'gap-2.5',
+      marginTop: 'mt-1.5',
     },
     lg: {
       mainText: 'text-3xl sm:text-4xl',
       subText: 'text-xs sm:text-sm',
-      lineLength: 'w-8 sm:w-12',
-      lineWidth: 'h-[2.5px]',
-      tracking: 'tracking-[0.35em]',
+      lineWidth: 'h-[3px]',
+      tracking: 'tracking-[0.38em]',
+      gap: 'gap-3',
+      marginTop: 'mt-2',
     },
     xl: {
       mainText: 'text-4xl sm:text-6xl',
       subText: 'text-sm sm:text-base',
-      lineLength: 'w-12 sm:w-16',
-      lineWidth: 'h-[3px]',
+      lineWidth: 'h-[3.5px]',
       tracking: 'tracking-[0.4em]',
+      gap: 'gap-4',
+      marginTop: 'mt-2.5',
     },
   }[size];
 
@@ -52,27 +55,29 @@ export const ScienceBitLogo: React.FC<ScienceBitLogoProps> = ({
   }[variant];
 
   const subTextColor = {
-    dark: 'text-slate-300',
-    light: 'text-slate-800',
-    auto: 'text-slate-700 dark:text-slate-300',
+    dark: 'text-slate-200',
+    light: 'text-slate-600',
+    auto: 'text-slate-600 dark:text-slate-200',
   }[variant];
 
   return (
-    <div className={`inline-flex flex-col items-center select-none font-sans ${className}`}>
-      {/* Main Brand Title: Science Bit */}
-      <div className={`font-black tracking-tight leading-none ${sizeConfig.mainText} flex items-center`}>
+    <div className={`inline-flex flex-col items-stretch select-none font-sans ${className}`}>
+      {/* Official Brand Wordmark: ScienceBit (no space) */}
+      <div className={`font-black tracking-tight leading-none ${sizeConfig.mainText} flex items-baseline justify-center whitespace-nowrap`}>
         <span className={textColor}>Science</span>
-        <span className="text-blue-600 ml-1.5">Bit</span>
+        <span className="text-[#0066FF]">Bit</span>
       </div>
 
-      {/* Subtitle: — C O M P U T E R — */}
+      {/* Official Subtitle: ——— C O M P U T E R ——— */}
       {showSubtitle && (
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 mt-1 sm:mt-1.5 w-full">
-          <span className={`bg-blue-600 rounded-full ${sizeConfig.lineLength} ${sizeConfig.lineWidth} shrink-0`} />
-          <span className={`font-bold uppercase ${sizeConfig.subText} ${sizeConfig.tracking} ${subTextColor} whitespace-nowrap`}>
+        <div className={`flex items-center justify-center ${sizeConfig.gap} ${sizeConfig.marginTop} w-full`}>
+          <span className={`bg-[#0066FF] rounded-full flex-1 min-w-4 ${sizeConfig.lineWidth}`} />
+          <span
+            className={`font-bold uppercase ${sizeConfig.subText} ${sizeConfig.tracking} ${subTextColor} whitespace-nowrap pl-[0.34em]`}
+          >
             COMPUTER
           </span>
-          <span className={`bg-blue-600 rounded-full ${sizeConfig.lineLength} ${sizeConfig.lineWidth} shrink-0`} />
+          <span className={`bg-[#0066FF] rounded-full flex-1 min-w-4 ${sizeConfig.lineWidth}`} />
         </div>
       )}
     </div>

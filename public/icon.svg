@@ -9,9 +9,9 @@
   <rect width="512" height="512" fill="#080D1A"/>
   <circle cx="256" cy="256" r="240" fill="url(#iconGlow)"/>
 
-  <!-- Science Bit -->
+  <!-- ScienceBit -->
   <text x="256" y="238" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="62" font-weight="bold" text-anchor="middle">
-    <tspan fill="#FFFFFF">Science </tspan><tspan fill="#0066FF">Bit</tspan>
+    <tspan fill="#FFFFFF">Science</tspan><tspan fill="#0066FF">Bit</tspan>
   </text>
 
   <!-- — COMPUTER — -->

@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'camera3.tuca@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTags(tags) {
+      return tags is list
+        && tags.size() <= 8
+        && (tags.size() == 0 || (tags[0] is string && tags[0].size() >= 1 && tags[0].size() <= 40));
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'excerpt', 'content', 'appId', 'appName',
+          'appPlayUrl', 'category', 'tags', 'seoTitle', 'seoDescription',
+          'whatsappCopy', 'instagramCopy', 'coverImage', 'status',
+          'authorId', 'authorName', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'excerpt', 'content', 'appId', 'appName',
+          'appPlayUrl', 'category', 'tags', 'seoTitle', 'seoDescription',
+          'whatsappCopy', 'instagramCopy', 'coverImage', 'status',
+          'authorId', 'authorName', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 160
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 140 && data.slug.matches('^[a-z0-9-]+$')
+        && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 320
+        && data.content is string && data.content.size() >= 40 && data.content.size() <= 20000
+        && data.appId is string && data.appId.size() <= 40
+        && data.appId in ['climaradarpro', 'meudinheiro', 'wallstreetscanner', 'monitorb3', 'swingtradeai', 'geral']
+        && data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 80
+        && data.appPlayUrl is string && data.appPlayUrl.size() >= 10 && data.appPlayUrl.size() <= 300
+        && data.appPlayUrl.matches('^https://play\\.google\\.com/store/apps/.*$')
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && isValidTags(data.tags)
+        && data.seoTitle is string && data.seoTitle.size() >= 5 && data.seoTitle.size() <= 90
+        && data.seoDescription is string && data.seoDescription.size() >= 10 && data.seoDescription.size() <= 180
+        && data.whatsappCopy is string && data.whatsappCopy.size() >= 10 && data.whatsappCopy.size() <= 1200
+        && data.instagramCopy is string && data.instagramCopy.size() >= 10 && data.instagramCopy.size() <= 1800
+        && data.coverImage is string && data.coverImage.size() >= 1 && data.coverImage.size() <= 300
+        && data.coverImage.matches('^(/[a-zA-Z0-9_./-]+|https://.*)$')
+        && data.status is string && data.status in ['draft', 'published']
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['role', 'createdAt'])
+        && data.keys().hasOnly(['role', 'createdAt'])
+        && data.role is string && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /articles/{articleId}
+    match /articles/{articleId} {
+      // Public can read published articles; verified admin can read drafts and published
+      allow get: if isValidId(articleId) && (
+        existing().status == 'published' || isAdmin()
+      );
+
+      // Query Enforcer: public list queries MUST filter status == 'published'; admins can list all
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      // Order: Auth -> Static Validation -> Relational/Admin check
+      allow create: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit content or publish/unpublish article (Admin only)
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'slug', 'excerpt', 'content', 'appId', 'appName',
+            'appPlayUrl', 'category', 'tags', 'seoTitle', 'seoDescription',
+            'whatsappCopy', 'instagramCopy', 'coverImage', 'status', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
+    }
+
+    // Collection: /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (
+        request.auth.uid == adminId || isBootstrappedAdmin()
+      );
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+  }
+}

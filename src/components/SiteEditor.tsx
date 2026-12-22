@@ -16,7 +16,6 @@ import {
   GraduationCap,
   Boxes,
   Cpu,
-  Github,
   Linkedin,
   ExternalLink,
   Code2,
@@ -60,7 +59,7 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({
       techStack: ['React', 'TypeScript', 'Google Cloud Run', 'Node.js'],
       status: 'online',
       demoUrl: 'https://app.sciencebit.com.br',
-      githubUrl: 'https://github.com/sciencebit/novo-app',
+      playStoreUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
       icon: 'Layout',
     };
     setContent(prev => ({
@@ -414,12 +413,12 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Repositório GitHub (Opcional)</label>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Link Google Play Store (Opcional)</label>
                     <input
                       type="text"
-                      value={project.githubUrl || ''}
-                      onChange={(e) => handleProjectChange(project.id, 'githubUrl', e.target.value)}
-                      placeholder="https://github.com/sciencebit/..."
+                      value={project.playStoreUrl || ''}
+                      onChange={(e) => handleProjectChange(project.id, 'playStoreUrl', e.target.value)}
+                      placeholder="https://play.google.com/store/apps/details?id=com.sciencebit..."
                       className="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono"
                     />
                   </div>
@@ -606,12 +605,12 @@ export const SiteEditor: React.FC<SiteEditorProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Perfil GitHub</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Perfil Google Play Store</label>
               <input
                 type="text"
-                value={content.contactGithub || ''}
-                onChange={(e) => setContent({ ...content, contactGithub: e.target.value })}
-                placeholder="https://github.com/sciencebit"
+                value={content.contactPlayStore || ''}
+                onChange={(e) => setContent({ ...content, contactPlayStore: e.target.value })}
+                placeholder="https://play.google.com/store/apps/dev?id=7167093111467129927"
                 className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono"
               />
             </div>

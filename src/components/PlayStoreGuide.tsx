@@ -80,13 +80,13 @@ export const PlayStoreGuide: React.FC<PlayStoreGuideProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mb-2">
               <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Arquivos Prontos para Envio no Google Play Console</span>
+              <span>Novos Arquivos &amp; Textos Prontos para o Google Play Console</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-              Página do Desenvolvedor • Ícone &amp; Imagem de Cabeçalho
+              Página Oficial do Desenvolvedor • Novo Ícone (512px), Capa 4K (4096px) &amp; Textos
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Arquivos gerados nas dimensões e formatos exatos solicitados no seu Google Play Console (24-bit não transparente, &lt; 1 MB):
+              Arquivos gerados nas dimensões e formatos exatos exigidos pelo Google Play Console (RGB 24-bit não transparente, abaixo de 1 MB):
             </p>
           </div>
 
@@ -110,76 +110,73 @@ export const PlayStoreGuide: React.FC<PlayStoreGuideProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <span className="font-bold text-sm text-slate-900 flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-blue-600" />
-                  <span>Ícone do desenvolvedor *</span>
+                  <span>1. Ícone Oficial do desenvolvedor *</span>
                 </span>
                 <span className="text-[10px] font-mono font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">
-                  512 x 512 px • PNG
+                  512 × 512 px • PNG (31 KB)
                 </span>
               </div>
               <p className="text-xs text-slate-500 mb-4">
-                JPEG ou PNG de 24 bits (não transparente) • Até 1 MB
+                Logomarca oficial <strong>ScienceBit — COMPUTER —</strong> em fundo azul-escuro radial de alto contraste (24-bit RGB • &lt; 1 MB).
               </p>
 
               {/* Previews do Ícone */}
-              <div className="flex items-center justify-center gap-4 py-2">
+              <div className="flex items-center justify-center gap-6 py-2">
                 <div className="text-center">
-                  <div className="w-24 h-24 rounded-2xl overflow-hidden shadow-lg border border-slate-700 bg-slate-950 p-1 mx-auto">
+                  <div className="w-28 h-28 rounded-3xl overflow-hidden shadow-lg border-2 border-blue-500 bg-slate-950 mx-auto">
                     <img 
                       src="/icone-desenvolvedor-512x512.png" 
-                      alt="Ícone ScienceBit Escuro" 
-                      className="w-full h-full object-contain"
+                      alt="Ícone Oficial ScienceBit 512x512" 
+                      className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className="text-[10px] text-slate-600 font-medium mt-1 block">Fundo Dark Tech</span>
+                  <span className="text-[11px] text-blue-700 font-bold mt-1.5 block">Logomarca Oficial</span>
                 </div>
 
                 <div className="text-center">
-                  <div className="w-24 h-24 rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-white p-1 mx-auto">
+                  <div className="w-24 h-24 rounded-2xl overflow-hidden shadow-md border border-slate-300 bg-white p-1 mx-auto">
                     <img 
                       src="/icone-desenvolvedor-512x512-white.png" 
-                      alt="Ícone ScienceBit Fundo Branco" 
+                      alt="Ícone ScienceBit Fundo Claro" 
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <span className="text-[10px] text-slate-600 font-medium mt-1 block">Fundo Branco</span>
+                  <span className="text-[10px] text-slate-600 font-medium mt-1 block">Fundo Claro</span>
                 </div>
               </div>
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-center gap-2">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-center gap-2 mt-2">
                 <span>📱</span>
-                <span><strong>No celular:</strong> Pressione e segure o dedo na imagem acima e escolha <em>"Fazer download da imagem"</em>.</span>
+                <span><strong>No celular:</strong> Clique no botão de download abaixo ou segure o dedo na imagem e escolha <em>"Fazer download da imagem"</em>.</span>
               </div>
             </div>
 
             {/* Ações de Download */}
             <div className="space-y-2 pt-2 border-t border-slate-200">
               <button
-                onClick={() => handleDownload('/icone-desenvolvedor-512x512.png', 'icone-desenvolvedor-512x512.png')}
-                disabled={downloadingFile === 'icone-desenvolvedor-512x512.png'}
+                onClick={() => handleDownload('/icone-desenvolvedor-512x512.png', 'sciencebit-icone-desenvolvedor-512x512.png')}
+                disabled={downloadingFile === 'sciencebit-icone-desenvolvedor-512x512.png'}
                 className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-98 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                <span>{downloadingFile === 'icone-desenvolvedor-512x512.png' ? 'Baixando...' : 'Baixar Ícone 512x512 (Fundo Dark - Recomendado)'}</span>
+                <span>{downloadingFile === 'sciencebit-icone-desenvolvedor-512x512.png' ? 'Baixando...' : 'Baixar Ícone Oficial 512 × 512 px (PNG • 31 KB)'}</span>
               </button>
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => handleDownload('/icone-desenvolvedor-512x512-white.png', 'icone-desenvolvedor-512x512-white.png')}
+                  onClick={() => handleDownload('/icone-desenvolvedor-512x512.jpg', 'sciencebit-icone-desenvolvedor-512x512.jpg')}
                   className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Fundo Branco</span>
+                  <span>Em JPG (29 KB)</span>
                 </button>
 
-                <a
-                  href="/icone-desenvolvedor-512x512.png"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all"
-                  title="Abrir imagem direta"
+                <button
+                  onClick={() => handleDownload('/icone-desenvolvedor-512x512-white.png', 'sciencebit-icone-claro-512x512.png')}
+                  className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Abrir</span>
-                </a>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Fundo Claro</span>
+                </button>
               </div>
             </div>
           </div>
@@ -190,52 +187,52 @@ export const PlayStoreGuide: React.FC<PlayStoreGuideProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <span className="font-bold text-sm text-slate-900 flex items-center gap-2">
                   <Globe className="w-4 h-4 text-blue-600" />
-                  <span>Imagem de cabeçalho *</span>
+                  <span>2. Imagem de cabeçalho Oficial *</span>
                 </span>
                 <span className="text-[10px] font-mono font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">
-                  4.096 x 2.304 px • JPG
+                  4.096 × 2.304 px • JPG (128 KB)
                 </span>
               </div>
               <p className="text-xs text-slate-500 mb-3">
-                Aparece na parte superior da página do desenvolvedor • Até 1 MB
+                Banner widescreen 16:9 com a logomarca oficial <strong>ScienceBit — COMPUTER —</strong> centralizada na área segura (&lt; 1 MB).
               </p>
 
               {/* Preview do Banner */}
               <div className="rounded-xl overflow-hidden shadow-md border border-slate-800 bg-slate-950 aspect-[16/9] relative group">
                 <img 
                   src="/cabecalho-desenvolvedor-4096x2304.jpg" 
-                  alt="Cabeçalho ScienceBit Desenvolvedor" 
+                  alt="Cabeçalho Oficial ScienceBit Desenvolvedor 4096x2304" 
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
-                  Resolução 4.096 x 2.304 px (255 KB)
+                  Resolução Exata 4.096 × 2.304 px (128 KB)
                 </div>
               </div>
 
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-center gap-2 mt-3">
                 <span>📱</span>
-                <span><strong>No celular:</strong> Pressione e segure o dedo na imagem acima e escolha <em>"Fazer download da imagem"</em>.</span>
+                <span><strong>No celular:</strong> Clique no botão abaixo ou pressione e segure o dedo na imagem acima e escolha <em>"Fazer download da imagem"</em>.</span>
               </div>
             </div>
 
             {/* Ações de Download */}
             <div className="space-y-2 pt-2 border-t border-slate-200">
               <button
-                onClick={() => handleDownload('/cabecalho-desenvolvedor-4096x2304.jpg', 'cabecalho-desenvolvedor-4096x2304.jpg')}
-                disabled={downloadingFile === 'cabecalho-desenvolvedor-4096x2304.jpg'}
+                onClick={() => handleDownload('/cabecalho-desenvolvedor-4096x2304.jpg', 'sciencebit-cabecalho-4096x2304.jpg')}
+                disabled={downloadingFile === 'sciencebit-cabecalho-4096x2304.jpg'}
                 className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-98 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                <span>{downloadingFile === 'cabecalho-desenvolvedor-4096x2304.jpg' ? 'Baixando...' : 'Baixar Cabeçalho 4.096 x 2.304 px (JPG • 255 KB)'}</span>
+                <span>{downloadingFile === 'sciencebit-cabecalho-4096x2304.jpg' ? 'Baixando...' : 'Baixar Capa Oficial 4.096 × 2.304 px (JPG • 128 KB)'}</span>
               </button>
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => handleDownload('/cabecalho-desenvolvedor-4096x2304.png', 'cabecalho-desenvolvedor-4096x2304.png')}
+                  onClick={() => handleDownload('/cabecalho-desenvolvedor-4096x2304.png', 'sciencebit-cabecalho-4096x2304.png')}
                   className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Em PNG (779 KB)</span>
+                  <span>Versão PNG (553 KB)</span>
                 </button>
 
                 <a
@@ -254,17 +251,53 @@ export const PlayStoreGuide: React.FC<PlayStoreGuideProps> = ({
 
         </div>
 
+        {/* Textos Prontos para a Página do Desenvolvedor (Texto Promocional de 140 caracteres) */}
+        <div className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                3. Novo Texto Promocional da Página do Desenvolvedor (Até 140 Caracteres)
+              </span>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Substitua o texto atual <em>"Desenvolvimento de aplicativos."</em> no Google Play Console por este texto completo e otimizado:
+              </p>
+            </div>
+            <span className="text-[11px] font-mono bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+              138 / 140 caracteres
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+            <p className="text-xs sm:text-sm font-mono text-emerald-300 select-all">
+              Apps Android de inteligência financeira para B3 e Wall Street (Swing Trade e IA), controle financeiro 100% seguro e radar Doppler ao vivo.
+            </p>
+            <button
+              onClick={() =>
+                copyToClipboard(
+                  'Apps Android de inteligência financeira para B3 e Wall Street (Swing Trade e IA), controle financeiro 100% seguro e radar Doppler ao vivo.',
+                  'dev-promo-140'
+                )
+              }
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              {copiedSection === 'dev-promo-140' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedSection === 'dev-promo-140' ? 'Texto Copiado!' : 'Copiar Texto (138 car.)'}</span>
+            </button>
+          </div>
+        </div>
+
         {/* Guia visual de como subir no Play Console */}
         <div className="bg-blue-50 border border-blue-200 p-4 rounded-2xl text-xs text-blue-950 space-y-2">
           <div className="font-bold flex items-center gap-1.5 text-blue-900">
             <CheckCircle2 className="w-4 h-4 text-blue-600" />
-            <span>Passo a passo no Google Play Console (tela do seu print):</span>
+            <span>Passo a passo para atualizar sua Página do Desenvolvedor no Google Play Console:</span>
           </div>
           <ol className="list-decimal list-inside space-y-1 text-slate-700 pl-1">
-            <li>Abra a tela <strong>Conta de desenvolvedor &gt; Página do desenvolvedor</strong>.</li>
-            <li>No campo <strong>Ícone do desenvolvedor *</strong>, clique em <strong>Substituir</strong> e selecione o arquivo baixado <code>icone-desenvolvedor-512x512.png</code>.</li>
-            <li>No campo <strong>Imagem de cabeçalho *</strong>, clique em <strong>Substituir</strong> e selecione <code>cabecalho-desenvolvedor-4096x2304.jpg</code>.</li>
-            <li>Role até o final da página e clique no botão azul <strong>Salvar alterações</strong> no canto inferior direito.</li>
+            <li>Abra o Google Play Console e vá em <strong>Conta de desenvolvedor &gt; Página do desenvolvedor</strong>.</li>
+            <li>No campo <strong>Texto promocional *</strong>, cole o novo texto de 138 caracteres acima.</li>
+            <li>No campo <strong>Ícone do desenvolvedor *</strong>, clique em <strong>Substituir</strong> e envie o novo <code>sciencebit-icone-desenvolvedor-512x512.png</code>.</li>
+            <li>No campo <strong>Imagem de cabeçalho *</strong>, clique em <strong>Substituir</strong> e envie a nova capa <code>sciencebit-cabecalho-4096x2304.jpg</code>.</li>
+            <li>No campo <strong>Endereço do site</strong>, confirme <code>https://sciencebit.com.br</code> e clique em <strong>Salvar alterações</strong>.</li>
           </ol>
         </div>
       </div>
@@ -460,6 +493,66 @@ export const PlayStoreGuide: React.FC<PlayStoreGuideProps> = ({
 
         <div className="space-y-4">
           
+          {/* Item 0: Erro de Certificado SSL da Política de Privacidade (DNS Conflitante 199.36.158.100) */}
+          <div className="p-5 bg-rose-50/90 rounded-2xl border-2 border-rose-300 space-y-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-black text-rose-950 text-sm sm:text-base flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
+                URGENTE: "Falha ao validar o certificado SSL da página da sua Política de Privacidade"
+              </h4>
+              <span className="text-[11px] bg-rose-600 text-white font-bold px-2.5 py-0.5 rounded-full">
+                Causa Encontrada no DNS • Solução Definitiva
+              </span>
+            </div>
+
+            <p className="text-xs text-rose-900 leading-relaxed">
+              <strong>Por que esse erro acontece em <code>https://{domainName}/politica-de-privacidade</code>?</strong><br />
+              No painel de DNS do <strong>Registro.br</strong>, o seu domínio está com <strong>5 registros do Tipo A</strong> ao mesmo tempo: os 4 IPs corretos do Google Cloud Run (<code>216.239.32.21</code>, <code>216.239.34.21</code>, <code>216.239.36.21</code> e <code>216.239.38.21</code>) + <strong>1 IP antigo do Firebase Hosting (<code>199.36.158.100</code>)</strong>. Quando o robô verificador do Google Play cai no IP <code>199.36.158.100</code>, ele recebe um certificado genérico <code>*.firebaseapp.com</code> (erro <code>ERR_TLS_CERT_ALTNAME_INVALID</code>) e reprova a validação do SSL!
+            </p>
+
+            <div className="bg-white p-4 rounded-xl border border-rose-200 space-y-3 text-xs text-slate-700">
+              <div className="font-bold text-slate-900 text-sm">
+                Passo a passo exato para resolver agora (leva 2 minutos):
+              </div>
+              <ol className="list-decimal pl-5 space-y-2">
+                <li>
+                  Acesse <a href="https://registro.br" target="_blank" rel="noopener noreferrer" className="text-blue-600 font-bold underline">registro.br</a>, faça login na sua conta e clique no domínio <strong>sciencebit.com.br</strong>.
+                </li>
+                <li>
+                  Role a página até a seção <strong>DNS</strong> e clique no botão <strong>"Editar Zona"</strong> (ou <em>Configurar Endereçamento</em>).
+                </li>
+                <li>
+                  Procure na lista de registros a linha <code className="bg-rose-100 text-rose-800 font-bold px-1.5 py-0.5 rounded">A &nbsp; 199.36.158.100</code> e clique no ícone de <strong>Excluir (X ou lixeira)</strong> ao lado dela.
+                </li>
+                <li>
+                  <strong>Mantenha intactos</strong> apenas os 4 registros <code>A</code> do Google Cloud Run e os 4 registros <code>AAAA</code>:
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                    <div className="bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg font-mono text-[11px] text-emerald-950">
+                      <div className="font-sans font-bold text-emerald-800 mb-1">✅ Manter estes 4 registros A:</div>
+                      <div>A &rarr; 216.239.32.21</div>
+                      <div>A &rarr; 216.239.34.21</div>
+                      <div>A &rarr; 216.239.36.21</div>
+                      <div>A &rarr; 216.239.38.21</div>
+                    </div>
+                    <div className="bg-rose-50 border border-rose-200 p-2.5 rounded-lg font-mono text-[11px] text-rose-950 flex flex-col justify-center">
+                      <div className="font-sans font-bold text-rose-800 mb-1">❌ Excluir apenas este registro:</div>
+                      <div className="line-through font-bold text-rose-700">A &rarr; 199.36.158.100</div>
+                      <div className="font-sans text-[10px] text-rose-700 mt-1">
+                        (IP do Firebase sem certificado para sciencebit.com.br)
+                      </div>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  Clique em <strong>"Salvar"</strong> no Registro.br e aguarde cerca de <strong>15 a 30 minutos</strong> para atualizar o cache de DNS do Google.
+                </li>
+                <li>
+                  Volte para essa mesma tela do seu print no <strong>Google Play Console</strong> e clique no link azul <strong>"Marcar problema como corrigido"</strong> (e depois envie as alterações para revisão).
+                </li>
+              </ol>
+            </div>
+          </div>
+
           {/* Item 1 */}
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
@@ -477,8 +570,8 @@ export const PlayStoreGuide: React.FC<PlayStoreGuideProps> = ({
             <ol className="list-decimal pl-5 text-xs text-slate-600 space-y-1">
               <li>Role até a seção <strong>"Política e programas"</strong> e clique em <strong>"Conteúdo do app"</strong>.</li>
               <li>Procure o item <strong>"Política de privacidade"</strong> e clique em <em>Iniciar</em> ou <em>Gerenciar</em>.</li>
-              <li>Cole a URL direta oficial: <code className="bg-white px-2 py-0.5 rounded border border-blue-300 font-semibold text-blue-600">https://{domainName}/politica-de-privacidade.html</code></li>
-              <li><em>(Importante: não use links com #, pois o robô do Google rejeita. Esta página .html estática foi feita especialmente para ser aceita de primeira).</em></li>
+              <li>Cole a URL direta oficial: <code className="bg-white px-2 py-0.5 rounded border border-blue-300 font-semibold text-blue-600">https://{domainName}/politica-de-privacidade</code> (ou <code className="bg-white px-2 py-0.5 rounded border border-blue-300 font-semibold text-blue-600">https://{domainName}/politica-de-privacidade.html</code> — ambas funcionam!)</li>
+              <li><em>(Importante: não use links com #, pois o robô do Google rejeita. Esta página estática foi feita especialmente para ser aceita de primeira).</em></li>
               <li>Clique em <strong>Salvar</strong>. Pronto! O aviso vermelho desaparecerá imediatamente.</li>
             </ol>
           </div>

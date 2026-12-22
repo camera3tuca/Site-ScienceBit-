@@ -10,9 +10,11 @@ export interface AppProjectItem {
   techStack: string[];
   status: 'online' | 'beta' | 'planned';
   demoUrl?: string;
-  githubUrl?: string;
+  playStoreUrl?: string;
   icon: string;
   imageUrl?: string;
+  iconUrl?: string;
+  screenshots?: string[];
 }
 
 export interface SiteContent {
@@ -57,7 +59,7 @@ export interface SiteContent {
   contactAddress: string;
   contactCep?: string;
   contactInstagram?: string;
-  contactGithub?: string;
+  contactPlayStore?: string;
   contactLinkedin?: string;
   contactMapsQuery?: string;
   footerText: string;

@@ -113,19 +113,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, conte
     </div>
   </section>
 
-  <!-- Serviços & Competências -->
+  <!-- Aplicativos & Projetos -->
   <section id="projetos" class="py-16 sm:py-24 bg-white border-b border-slate-100">
     <div class="max-w-6xl mx-auto px-4">
       <div class="text-center max-w-2xl mx-auto mb-12">
-        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3">${content.servicesTitle}</h2>
-        <p class="text-slate-600 text-sm sm:text-base">${content.servicesSubtitle}</p>
+        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3">${content.projectsTitle}</h2>
+        <p class="text-slate-600 text-sm sm:text-base">${content.projectsSubtitle}</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        ${content.services.map(s => `
-          <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="text-lg font-bold text-slate-900 mb-2">${s.title}</h3>
-            <p class="text-slate-600 text-sm leading-relaxed mb-4">${s.description}</p>
-            ${s.price ? `<div class="font-bold text-sm text-blue-600">${s.price}</div>` : ''}
+        ${(content.projects || []).map(p => `
+          <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">${p.title}</h3>
+              <p class="text-slate-600 text-sm leading-relaxed mb-4">${p.description}</p>
+            </div>
+            ${p.demoUrl ? `<a href="${p.demoUrl}" target="_blank" class="font-bold text-sm text-emerald-600 hover:underline">Abrir no Google Play / Web &rarr;</a>` : ''}
           </div>
         `).join('')}
       </div>
