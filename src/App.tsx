@@ -17,7 +17,11 @@ import { ContentStudioModal } from './components/ContentStudioModal';
 import { ArticleReaderModal } from './components/ArticleReaderModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { auth } from './lib/firebase';
-import { fetchPublishedArticles, type Article } from './lib/articles';
+import {
+  fetchPublishedArticleBySlug,
+  fetchPublishedArticles,
+  type Article,
+} from './lib/articles';
 import {
   Cloud,
   Settings,
@@ -89,7 +93,9 @@ function AppInner() {
         const params = new URLSearchParams(window.location.search);
         const slugParam = params.get('artigo');
         if (slugParam) {
-          const match = items.find((a) => a.slug === slugParam);
+          const match =
+            items.find((a) => a.slug === slugParam) ??
+            (await fetchPublishedArticleBySlug(slugParam));
           if (match) {
             setReadingArticle(match);
           }

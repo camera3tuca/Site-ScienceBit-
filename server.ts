@@ -84,10 +84,24 @@ async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMet
         structuredQuery: {
           from: [{ collectionId: 'articles' }],
           where: {
-            fieldFilter: {
-              field: { fieldPath: 'status' },
-              op: 'EQUAL',
-              value: { stringValue: 'published' },
+            compositeFilter: {
+              op: 'AND',
+              filters: [
+                {
+                  fieldFilter: {
+                    field: { fieldPath: 'status' },
+                    op: 'EQUAL',
+                    value: { stringValue: 'published' },
+                  },
+                },
+                {
+                  fieldFilter: {
+                    field: { fieldPath: 'slug' },
+                    op: 'EQUAL',
+                    value: { stringValue: slug },
+                  },
+                },
+              ],
             },
           },
           select: {
@@ -101,7 +115,7 @@ async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMet
               { fieldPath: 'status' },
             ],
           },
-          limit: 50,
+          limit: 1,
         },
       }),
     });

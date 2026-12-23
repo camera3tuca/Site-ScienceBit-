@@ -4,6 +4,7 @@ import {
   doc,
   getDocs,
   limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -306,10 +307,15 @@ function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
   };
 }
 
-export async function fetchPublishedArticles(): Promise<Article[]> {
+export async function fetchPublishedArticles(maxItems = 100): Promise<Article[]> {
   const path = 'articles';
   try {
-    const q = query(collection(db, path), where('status', '==', 'published'), limit(24));
+    const q = query(
+      collection(db, path),
+      where('status', '==', 'published'),
+      orderBy('createdAt', 'desc'),
+      limit(maxItems)
+    );
     const snapshot = await getDocs(q);
     return snapshot.docs
       .map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>))
@@ -319,10 +325,33 @@ export async function fetchPublishedArticles(): Promise<Article[]> {
   }
 }
 
-export async function fetchAllArticlesForAdmin(): Promise<Article[]> {
+export async function fetchPublishedArticleBySlug(slug: string): Promise<Article | null> {
+  const cleanSlug = slug.trim().toLowerCase();
+  if (!SLUG_REGEX.test(cleanSlug)) return null;
   const path = 'articles';
   try {
-    const q = query(collection(db, path), limit(50));
+    const q = query(
+      collection(db, path),
+      where('status', '==', 'published'),
+      where('slug', '==', cleanSlug),
+      limit(1)
+    );
+    const snapshot = await getDocs(q);
+    const first = snapshot.docs[0];
+    return first ? mapDocToArticle(first.id, first.data() as Record<string, unknown>) : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchAllArticlesForAdmin(maxItems = 200): Promise<Article[]> {
+  const path = 'articles';
+  try {
+    const q = query(
+      collection(db, path),
+      orderBy('updatedAt', 'desc'),
+      limit(maxItems)
+    );
     const snapshot = await getDocs(q);
     return snapshot.docs
       .map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>))

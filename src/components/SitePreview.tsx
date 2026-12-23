@@ -200,7 +200,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
 }) => {
   const [selectedAppId, setSelectedAppId] = useState<string>(PLAY_STORE_APPS[0].id);
   const [articleAppFilter, setArticleAppFilter] = useState<string>('all');
-  const [showAllArticles, setShowAllArticles] = useState<boolean>(false);
+  const [visibleArticleCount, setVisibleArticleCount] = useState<number>(3);
   const [formSent, setFormSent] = useState(false);
   const [formData, setFormData] = useState({
     nome: '',
@@ -222,9 +222,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     articleAppFilter === 'all'
       ? articles
       : articles.filter((a) => a.appId === articleAppFilter);
-  const visibleArticles = showAllArticles
-    ? filteredArticles
-    : filteredArticles.slice(0, 3);
+  const visibleArticles = filteredArticles.slice(0, visibleArticleCount);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -679,7 +677,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   <button
                     onClick={() => {
                       setArticleAppFilter('all');
-                      setShowAllArticles(false);
+                      setVisibleArticleCount(3);
                     }}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       articleAppFilter === 'all'
@@ -696,7 +694,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                       key={app.id}
                       onClick={() => {
                         setArticleAppFilter(app.id);
-                        setShowAllArticles(false);
+                        setVisibleArticleCount(3);
                       }}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         articleAppFilter === app.id
@@ -774,6 +772,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                           <img
                             src={art.coverImage}
                             alt={art.title}
+                            loading="lazy"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
@@ -841,17 +840,25 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               </div>
 
               {filteredArticles.length > 3 && (
-                <div className="text-center pt-1">
-                  <button
-                    onClick={() => setShowAllArticles((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
-                  >
-                    <span>
-                      {showAllArticles
-                        ? 'Mostrar menos artigos'
-                        : `Ver todos os ${filteredArticles.length} artigos`}
-                    </span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  {visibleArticleCount < filteredArticles.length && (
+                    <button
+                      onClick={() => setVisibleArticleCount((prev) => prev + 9)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
+                    >
+                      <span>
+                        Carregar mais artigos ({visibleArticles.length} de {filteredArticles.length})
+                      </span>
+                    </button>
+                  )}
+                  {visibleArticleCount > 3 && (
+                    <button
+                      onClick={() => setVisibleArticleCount(3)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-colors cursor-pointer"
+                    >
+                      <span>Mostrar menos</span>
+                    </button>
+                  )}
                 </div>
               )}
             </>
