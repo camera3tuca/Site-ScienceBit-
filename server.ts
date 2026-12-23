@@ -62,20 +62,290 @@ function resolveRequestOrigin(req: express.Request): string {
   return `${proto}://${rawHost}`;
 }
 
-async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMetadata | null> {
-  if (!/^[a-z0-9-]{2,140}$/.test(slug)) return null;
+interface FirestoreRestValue {
+  stringValue?: string;
+  timestampValue?: string;
+  arrayValue?: { values?: Array<{ stringValue?: string }> };
+}
+
+interface CachedPublishedArticle {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  appId: string;
+  appName: string;
+  appPlayUrl: string;
+  category: string;
+  tags: string[];
+  seoTitle: string;
+  seoDescription: string;
+  whatsappCopy: string;
+  instagramCopy: string;
+  coverImage: string;
+  videoUrl: string;
+  status: 'published';
+  authorId: string;
+  authorName: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+const VALID_APP_IDS = new Set([
+  'climaradarpro',
+  'meudinheiro',
+  'wallstreetscanner',
+  'monitorb3',
+  'swingtradeai',
+  'geral',
+]);
+const ARTICLE_CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_SLUG_CACHE_ENTRIES = 300;
+
+let publishedListCache: { expiresAt: number; articles: CachedPublishedArticle[] } | null = null;
+let inFlightPublishedList: Promise<CachedPublishedArticle[]> | null = null;
+const slugArticleCache = new Map<string, { expiresAt: number; article: CachedPublishedArticle | null }>();
+const ogMetaCache = new Map<string, { expiresAt: number; meta: ArticleOgMetadata | null }>();
+
+function setBoundedCache<T>(map: Map<string, T>, key: string, value: T): void {
+  if (map.size >= MAX_SLUG_CACHE_ENTRIES) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey !== undefined) map.delete(oldestKey);
+  }
+  map.set(key, value);
+}
+
+function mapRestDocToArticle(
+  docName: string,
+  fields: Record<string, FirestoreRestValue>
+): CachedPublishedArticle {
+  const id = docName.split('/').pop() || '';
+  const createdMs = fields.createdAt?.timestampValue
+    ? Date.parse(fields.createdAt.timestampValue) || Date.now()
+    : Date.now();
+  const updatedMs = fields.updatedAt?.timestampValue
+    ? Date.parse(fields.updatedAt.timestampValue) || createdMs
+    : createdMs;
+  const rawAppId = fields.appId?.stringValue || 'geral';
+  const tags = Array.isArray(fields.tags?.arrayValue?.values)
+    ? fields.tags!.arrayValue!.values!
+        .map((v) => v.stringValue || '')
+        .filter((v) => v.length > 0)
+    : [];
+
+  return {
+    id,
+    title: fields.title?.stringValue || '',
+    slug: fields.slug?.stringValue || id,
+    excerpt: fields.excerpt?.stringValue || '',
+    content: fields.content?.stringValue || '',
+    appId: VALID_APP_IDS.has(rawAppId) ? rawAppId : 'geral',
+    appName: fields.appName?.stringValue || 'ScienceBit Computer',
+    appPlayUrl:
+      fields.appPlayUrl?.stringValue ||
+      'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    category: fields.category?.stringValue || 'Novidades',
+    tags,
+    seoTitle: fields.seoTitle?.stringValue || fields.title?.stringValue || '',
+    seoDescription: fields.seoDescription?.stringValue || fields.excerpt?.stringValue || '',
+    whatsappCopy: fields.whatsappCopy?.stringValue || '',
+    instagramCopy: fields.instagramCopy?.stringValue || '',
+    coverImage: fields.coverImage?.stringValue || '/cabecalho-desenvolvedor-4096x2304.jpg',
+    videoUrl: fields.videoUrl?.stringValue || '',
+    status: 'published',
+    authorId: fields.authorId?.stringValue || '',
+    authorName: fields.authorName?.stringValue || 'Wilton P. Soares Jr (Tuca)',
+    createdAtMs: createdMs,
+    updatedAtMs: updatedMs,
+  };
+}
+
+function getFirestoreRunQueryUrl(): string | null {
   const projectId = firebaseConfig.projectId;
   const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
   if (!projectId) return null;
+  return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    projectId
+  )}/databases/${encodeURIComponent(databaseId)}/documents:runQuery`;
+}
+
+async function fetchCachedPublishedArticles(maxItems = 100): Promise<CachedPublishedArticle[]> {
+  const now = Date.now();
+  if (publishedListCache && now < publishedListCache.expiresAt) {
+    return publishedListCache.articles.slice(0, maxItems);
+  }
+
+  if (!inFlightPublishedList) {
+    inFlightPublishedList = (async () => {
+      const url = getFirestoreRunQueryUrl();
+      if (!url) return [];
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId: 'articles' }],
+              where: {
+                fieldFilter: {
+                  field: { fieldPath: 'status' },
+                  op: 'EQUAL',
+                  value: { stringValue: 'published' },
+                },
+              },
+              orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
+              limit: 100,
+            },
+          }),
+        });
+        if (!response.ok) {
+          throw new Error(`Firestore HTTP ${response.status}`);
+        }
+        const rows = (await response.json()) as Array<{
+          document?: { name?: string; fields?: Record<string, FirestoreRestValue> };
+        }>;
+        const articles: CachedPublishedArticle[] = [];
+        const expiresAt = Date.now() + ARTICLE_CACHE_TTL_MS;
+        for (const row of rows) {
+          if (!row?.document?.name || !row.document.fields) continue;
+          const art = mapRestDocToArticle(row.document.name, row.document.fields);
+          articles.push(art);
+          setBoundedCache(ogMetaCache, art.slug, {
+            expiresAt,
+            meta: {
+              slug: art.slug,
+              title: (art.seoTitle || art.title).slice(0, 160),
+              description: (art.seoDescription || art.excerpt).slice(0, 320),
+              coverImage: art.coverImage.slice(0, 1000),
+            },
+          });
+        }
+        articles.sort((a, b) => b.createdAtMs - a.createdAtMs);
+        publishedListCache = { expiresAt, articles };
+        return articles;
+      } finally {
+        clearTimeout(timeout);
+        inFlightPublishedList = null;
+      }
+    })();
+  }
+
+  const all = await inFlightPublishedList;
+  return all.slice(0, maxItems);
+}
+
+async function fetchCachedPublishedArticleBySlug(
+  slug: string
+): Promise<CachedPublishedArticle | null> {
+  if (!/^[a-z0-9-]{2,140}$/.test(slug)) return null;
+  const now = Date.now();
+
+  if (publishedListCache && now < publishedListCache.expiresAt) {
+    const inList = publishedListCache.articles.find((a) => a.slug === slug);
+    if (inList) return inList;
+  }
+
+  const cached = slugArticleCache.get(slug);
+  if (cached && now < cached.expiresAt) {
+    return cached.article;
+  }
+
+  const url = getFirestoreRunQueryUrl();
+  if (!url) return null;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'articles' }],
+          where: {
+            compositeFilter: {
+              op: 'AND',
+              filters: [
+                {
+                  fieldFilter: {
+                    field: { fieldPath: 'status' },
+                    op: 'EQUAL',
+                    value: { stringValue: 'published' },
+                  },
+                },
+                {
+                  fieldFilter: {
+                    field: { fieldPath: 'slug' },
+                    op: 'EQUAL',
+                    value: { stringValue: slug },
+                  },
+                },
+              ],
+            },
+          },
+          limit: 1,
+        },
+      }),
+    });
+    if (!response.ok) return null;
+    const rows = (await response.json()) as Array<{
+      document?: { name?: string; fields?: Record<string, FirestoreRestValue> };
+    }>;
+    for (const row of rows) {
+      if (row?.document?.name && row.document.fields) {
+        const art = mapRestDocToArticle(row.document.name, row.document.fields);
+        const expiresAt = Date.now() + ARTICLE_CACHE_TTL_MS;
+        setBoundedCache(slugArticleCache, slug, { expiresAt, article: art });
+        return art;
+      }
+    }
+    setBoundedCache(slugArticleCache, slug, {
+      expiresAt: Date.now() + 60 * 1000,
+      article: null,
+    });
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMetadata | null> {
+  if (!/^[a-z0-9-]{2,140}$/.test(slug)) return null;
+  const now = Date.now();
+  const cachedOg = ogMetaCache.get(slug);
+  if (cachedOg && now < cachedOg.expiresAt) {
+    return cachedOg.meta;
+  }
+
+  if (publishedListCache && now < publishedListCache.expiresAt) {
+    const match = publishedListCache.articles.find((a) => a.slug === slug);
+    if (match) {
+      const meta: ArticleOgMetadata = {
+        slug,
+        title: (match.seoTitle || match.title).slice(0, 160),
+        description: (match.seoDescription || match.excerpt).slice(0, 320),
+        coverImage: match.coverImage.slice(0, 1000),
+      };
+      setBoundedCache(ogMetaCache, slug, { expiresAt: now + ARTICLE_CACHE_TTL_MS, meta });
+      return meta;
+    }
+  }
+
+  const url = getFirestoreRunQueryUrl();
+  if (!url) return null;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2500);
 
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-      projectId
-    )}/databases/${encodeURIComponent(databaseId)}/documents:runQuery`;
-
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -133,14 +403,23 @@ async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMet
         const rawDesc = fields.seoDescription?.stringValue || fields.excerpt?.stringValue || '';
         const rawCover = fields.coverImage?.stringValue || '';
         if (!rawTitle) return null;
-        return {
+        const meta: ArticleOgMetadata = {
           slug,
           title: rawTitle.slice(0, 160),
           description: rawDesc.slice(0, 320),
           coverImage: rawCover.slice(0, 1000),
         };
+        setBoundedCache(ogMetaCache, slug, {
+          expiresAt: Date.now() + ARTICLE_CACHE_TTL_MS,
+          meta,
+        });
+        return meta;
       }
     }
+    setBoundedCache(ogMetaCache, slug, {
+      expiresAt: Date.now() + 60 * 1000,
+      meta: null,
+    });
     return null;
   } catch {
     return null;
@@ -300,6 +579,41 @@ async function startServer() {
   // Health check
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'sciencebit-content-hub' });
+  });
+
+  // Cached public articles endpoints (5-min server & browser cache to minimize Firestore reads)
+  app.get('/api/articles/published', async (req, res) => {
+    try {
+      const rawLimit = Number(req.query.limit);
+      const maxItems = Number.isFinite(rawLimit)
+        ? Math.min(100, Math.max(1, Math.floor(rawLimit)))
+        : 100;
+      const articles = await fetchCachedPublishedArticles(maxItems);
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      return res.json({ articles });
+    } catch (err) {
+      console.error('Error serving cached published articles:', err);
+      return res.status(502).json({ error: 'Falha ao carregar artigos publicados.' });
+    }
+  });
+
+  app.get('/api/articles/by-slug/:slug', async (req, res) => {
+    try {
+      const slug = String(req.params.slug || '').trim().toLowerCase();
+      if (!/^[a-z0-9-]{2,140}$/.test(slug)) {
+        return res.status(400).json({ error: 'Slug inválido.' });
+      }
+      const article = await fetchCachedPublishedArticleBySlug(slug);
+      if (!article) {
+        res.set('Cache-Control', 'public, max-age=60');
+        return res.status(404).json({ article: null });
+      }
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      return res.json({ article });
+    } catch (err) {
+      console.error('Error serving cached article by slug:', err);
+      return res.status(502).json({ error: 'Falha ao carregar artigo.' });
+    }
   });
 
   // Server-side Gemini API route for generating SEO articles & promotional copies
@@ -478,7 +792,19 @@ async function startServer() {
       }
     });
 
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+          }
+        },
+      })
+    );
 
     app.get('/politica-de-privacidade', (_req, res) => {
       res.sendFile(path.join(distPath, 'politica-de-privacidade.html'));

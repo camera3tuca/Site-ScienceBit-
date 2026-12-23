@@ -307,7 +307,80 @@ function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
   };
 }
 
-export async function fetchPublishedArticles(maxItems = 100): Promise<Article[]> {
+const PUBLISHED_CACHE_KEY = 'sciencebit_published_articles_v1';
+const PUBLISHED_CACHE_TTL_MS = 5 * 60 * 1000;
+
+interface CachedArticlesPayload {
+  expiresAt: number;
+  articles: Article[];
+}
+
+function readCachedPublishedArticles(): Article[] | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(PUBLISHED_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedArticlesPayload;
+    if (!parsed || !Array.isArray(parsed.articles) || Date.now() >= parsed.expiresAt) {
+      window.sessionStorage.removeItem(PUBLISHED_CACHE_KEY);
+      return null;
+    }
+    return parsed.articles;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedPublishedArticles(articles: Article[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const payload: CachedArticlesPayload = {
+      expiresAt: Date.now() + PUBLISHED_CACHE_TTL_MS,
+      articles,
+    };
+    window.sessionStorage.setItem(PUBLISHED_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
+
+export function clearPublishedArticlesCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(PUBLISHED_CACHE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export async function fetchPublishedArticles(
+  maxItems = 100,
+  options?: { bypassCache?: boolean }
+): Promise<Article[]> {
+  if (!options?.bypassCache) {
+    const cached = readCachedPublishedArticles();
+    if (cached && cached.length > 0) {
+      return cached.slice(0, maxItems);
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch(`/api/articles/published?limit=${encodeURIComponent(String(maxItems))}`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { articles?: Article[] };
+          if (Array.isArray(data.articles)) {
+            writeCachedPublishedArticles(data.articles);
+            return data.articles.slice(0, maxItems);
+          }
+        }
+      } catch {
+        // Fall back directly to Firestore if the API route is unavailable
+      }
+    }
+  }
+
   const path = 'articles';
   try {
     const q = query(
@@ -317,9 +390,11 @@ export async function fetchPublishedArticles(maxItems = 100): Promise<Article[]>
       limit(maxItems)
     );
     const snapshot = await getDocs(q);
-    return snapshot.docs
+    const articles = snapshot.docs
       .map((d) => mapDocToArticle(d.id, d.data() as Record<string, unknown>))
       .sort((a, b) => b.createdAtMs - a.createdAtMs);
+    writeCachedPublishedArticles(articles);
+    return articles;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
@@ -328,6 +403,27 @@ export async function fetchPublishedArticles(maxItems = 100): Promise<Article[]>
 export async function fetchPublishedArticleBySlug(slug: string): Promise<Article | null> {
   const cleanSlug = slug.trim().toLowerCase();
   if (!SLUG_REGEX.test(cleanSlug)) return null;
+
+  const cached = readCachedPublishedArticles();
+  const cachedMatch = cached?.find((a) => a.slug === cleanSlug);
+  if (cachedMatch) return cachedMatch;
+
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch(`/api/articles/by-slug/${encodeURIComponent(cleanSlug)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { article?: Article | null };
+        if (data.article) return data.article;
+      } else if (res.status === 404) {
+        return null;
+      }
+    } catch {
+      // Fall back directly to Firestore
+    }
+  }
+
   const path = 'articles';
   try {
     const q = query(
@@ -380,6 +476,7 @@ export async function createArticle(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    clearPublishedArticlesCache();
     return articleId;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, docPath);
@@ -398,6 +495,7 @@ export async function updateArticle(
       ...clean,
       updatedAt: serverTimestamp(),
     });
+    clearPublishedArticlesCache();
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, docPath);
   }
@@ -407,6 +505,7 @@ export async function deleteArticleById(articleId: string): Promise<void> {
   const docPath = `articles/${articleId}`;
   try {
     await deleteDoc(doc(db, 'articles', articleId));
+    clearPublishedArticlesCache();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, docPath);
   }

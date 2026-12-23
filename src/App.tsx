@@ -81,11 +81,11 @@ function AppInner() {
     return unsubscribe;
   }, []);
 
-  // Load published articles from Firestore
-  const loadPublishedArticles = useCallback(async () => {
+  // Load published articles (served from 5-min browser/server cache with Firestore fallback)
+  const loadPublishedArticles = useCallback(async (bypassCache = false) => {
     setArticlesLoading(true);
     try {
-      const items = await fetchPublishedArticles();
+      const items = await fetchPublishedArticles(100, { bypassCache });
       setPublishedArticles(items);
 
       // Open article automatically if ?artigo=<slug> is present in URL
@@ -109,7 +109,7 @@ function AppInner() {
   }, []);
 
   useEffect(() => {
-    loadPublishedArticles();
+    loadPublishedArticles(false);
   }, [loadPublishedArticles]);
 
   useEffect(() => {
@@ -250,7 +250,7 @@ function AppInner() {
           onClose={() => setIsContentStudioOpen(false)}
           user={user}
           authReady={authReady}
-          onArticlesChanged={loadPublishedArticles}
+          onArticlesChanged={() => loadPublishedArticles(true)}
           onPreviewArticle={(art) => {
             setIsContentStudioOpen(false);
             handleOpenArticle(art);
@@ -456,7 +456,7 @@ function AppInner() {
         onClose={() => setIsContentStudioOpen(false)}
         user={user}
         authReady={authReady}
-        onArticlesChanged={loadPublishedArticles}
+        onArticlesChanged={() => loadPublishedArticles(true)}
         onPreviewArticle={(art) => {
           setIsContentStudioOpen(false);
           handleOpenArticle(art);
