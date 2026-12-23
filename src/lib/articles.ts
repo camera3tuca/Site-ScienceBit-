@@ -22,6 +22,8 @@ export type AppCatalogId =
   | 'wallstreetscanner'
   | 'monitorb3'
   | 'swingtradeai'
+  | 'radarwallstreet'
+  | 'radarb3'
   | 'geral';
 
 export interface AppCatalogItem {
@@ -108,6 +110,34 @@ export const APP_CATALOG: AppCatalogItem[] = [
     ],
   },
   {
+    id: 'radarwallstreet',
+    name: 'Radar Wall Street',
+    shortName: 'Radar Wall St.',
+    category: 'Alertas EUA (NYSE & NASDAQ)',
+    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    iconUrl: '/playstore/radar-wallstreet-icon.png',
+    coverImage: '/playstore/radar-wallstreet-banner.jpg',
+    suggestedTopics: [
+      'Como acompanhar alertas técnicos em tempo real nas bolsas NYSE e NASDAQ pelo celular',
+      'Monitoramento rápido de ações do S&P 500 e Nasdaq 100 sem perder movimentos relevantes',
+      'Como organizar alertas de suporte, resistência e volume no mercado americano',
+    ],
+  },
+  {
+    id: 'radarb3',
+    name: 'Radar B3',
+    shortName: 'Radar B3',
+    category: 'Alertas B3 · Brasil',
+    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    iconUrl: '/playstore/monitorb3-sentinel-icon.png',
+    coverImage: '/playstore/monitorb3-sentinel-banner.jpg',
+    suggestedTopics: [
+      'Como monitorar alertas técnicos e variações de volume em ações da B3 em tempo real',
+      'Rastreamento ágil de tendências no Ibovespa, Small Caps e FIIs pelo Android',
+      'Como usar alertas automatizados para manter disciplina na análise gráfica da B3',
+    ],
+  },
+  {
     id: 'geral',
     name: 'Apps ScienceBit Computer',
     shortName: 'ScienceBit Geral',
@@ -174,6 +204,8 @@ const VALID_APP_IDS: AppCatalogId[] = [
   'wallstreetscanner',
   'monitorb3',
   'swingtradeai',
+  'radarwallstreet',
+  'radarb3',
   'geral',
 ];
 

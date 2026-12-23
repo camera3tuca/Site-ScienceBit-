@@ -3,6 +3,7 @@ import { SiteContent } from '../types';
 import { ScienceBitLogo } from './ScienceBitLogo';
 import type { Article } from '../lib/articles';
 import {
+  COMING_SOON_STRINGS,
   SITE_STRINGS,
   SUPPORTED_LANGS,
   detectInitialLanguage,
@@ -959,6 +960,94 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
             </div>
           </div>
 
+          {/* Upcoming Releases: Radar Wall Street & Radar B3 (Final Production) */}
+          <div className="bg-slate-950/90 rounded-2xl p-5 sm:p-6 border border-blue-500/30 shadow-xl space-y-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{COMING_SOON_STRINGS[lang].eyebrow}</span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-black text-white">
+                {COMING_SOON_STRINGS[lang].title}
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
+                {COMING_SOON_STRINGS[lang].subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                {
+                  key: 'radarwallstreet',
+                  copy: COMING_SOON_STRINGS[lang].radarWallStreet,
+                  iconUrl: '/playstore/radar-wallstreet-icon.png',
+                },
+                {
+                  key: 'radarb3',
+                  copy: COMING_SOON_STRINGS[lang].radarB3,
+                  iconUrl: '/playstore/monitorb3-sentinel-icon.png',
+                },
+              ].map((item) => {
+                const notifyUrl = `https://wa.me/${cleanWhatsappNumber}?text=${encodeURIComponent(
+                  lang === 'pt'
+                    ? `Olá Wilton! Quero ser avisado no lançamento do aplicativo ${item.copy.name} na Google Play Store.`
+                    : `Hello Wilton! Please notify me when ${item.copy.name} launches on Google Play Store.`
+                )}`;
+                return (
+                  <div
+                    key={item.key}
+                    className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 transition-all flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={item.iconUrl}
+                          alt={item.copy.name}
+                          referrerPolicy="no-referrer"
+                          className="w-14 h-14 rounded-2xl object-cover border border-slate-700 shadow-md shrink-0"
+                        />
+                        <div className="min-w-0 space-y-0.5">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[10px] font-bold">
+                            {item.copy.badge}
+                          </span>
+                          <h4 className="text-base font-black text-white">{item.copy.name}</h4>
+                          <p className="text-[11px] font-medium text-emerald-300">
+                            {item.copy.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {item.copy.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                      <a
+                        href={notifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                        <span>{item.copy.ctaNotify}</span>
+                      </a>
+                      <a
+                        href="https://play.google.com/store/apps/dev?id=7167093111467129927"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <Play className="w-3 h-3 fill-current text-emerald-400" />
+                        <span>{item.copy.ctaDevPage}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Slim Official Developer Banner & Asset Download Bar */}
           <div className="bg-slate-950 rounded-2xl p-4 sm:p-5 border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-4 flex items-center gap-3">
@@ -1056,7 +1145,11 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   >
                     {t.blogFilterAll}
                   </button>
-                  {localizedApps
+                  {[
+                    ...localizedApps.map((a) => ({ id: a.id, name: a.name })),
+                    { id: 'radarwallstreet', name: 'Radar Wall Street' },
+                    { id: 'radarb3', name: 'Radar B3' },
+                  ]
                     .filter((app) => articles.some((a) => a.appId === app.id))
                     .map((app) => (
                       <button

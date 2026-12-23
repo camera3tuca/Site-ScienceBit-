@@ -948,3 +948,185 @@ export const SITE_STRINGS: Record<SiteLang, SiteStrings> = {
     apps: EN_APPS,
   },
 };
+
+export interface ComingSoonAppCopy {
+  name: string;
+  badge: string;
+  subtitle: string;
+  description: string;
+  ctaNotify: string;
+  ctaDevPage: string;
+}
+
+export interface ComingSoonSectionCopy {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  radarWallStreet: ComingSoonAppCopy;
+  radarB3: ComingSoonAppCopy;
+}
+
+export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
+  pt: {
+    eyebrow: 'Em Breve no Google Play · Fase Final de Produção',
+    title: 'Próximos Lançamentos: Radar Wall Street & Radar B3',
+    subtitle:
+      'Dois novos aplicativos focados em alertas automáticos e monitoramento rápido de mercado já estão nos ajustes finais. Entre na lista de aviso pelo WhatsApp (+55 62 94263-2021) para receber o link assim que forem liberados.',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: 'Fase Final · Mercado EUA',
+      subtitle: 'Monitoramento contínuo NYSE & NASDAQ com alertas rápidos e WhatsApp',
+      description:
+        'Acompanhe variações relevantes, níveis técnicos e destaques das principais ações e ETFs norte-americanos em tempo real com notificações diretas e compartilhamento instantâneo.',
+      ctaNotify: 'Avisar no WhatsApp',
+      ctaDevPage: 'Acompanhar no Google Play',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: 'Fase Final · Bolsa Brasil (B3)',
+      subtitle: 'Radar técnico em tempo real para ações do Ibovespa, Small Caps e FIIs',
+      description:
+        'Rastreamento ágil de tendências, zonas de sobrevenda, rompimentos e movimentações de volume na bolsa brasileira (B3) em uma interface limpa e focada em agilidade.',
+      ctaNotify: 'Avisar no WhatsApp',
+      ctaDevPage: 'Acompanhar no Google Play',
+    },
+  },
+  en: {
+    eyebrow: 'Coming Soon to Google Play · Final Production Stage',
+    title: 'Upcoming Releases: Radar Wall Street & Radar B3',
+    subtitle:
+      'Two new Android apps focused on real-time market alerts and fast technical screening are in final production. Join our WhatsApp launch alert (+55 62 94263-2021) to get notified the moment they go live.',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: 'Final Production · US Markets',
+      subtitle: 'Continuous NYSE & NASDAQ monitoring with instant alerts & sharing',
+      description:
+        'Track key price swings, technical levels, and highlights across top US stocks & ETFs in real time with streamlined alerts and one-tap sharing.',
+      ctaNotify: 'Notify Me on WhatsApp',
+      ctaDevPage: 'Follow on Google Play',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: 'Final Production · Brazil B3',
+      subtitle: 'Real-time technical radar for Brazilian equities, Small Caps & REITs',
+      description:
+        'Fast scanning of trend shifts, oversold setups, breakouts, and volume spikes on Brazil’s B3 exchange inside a clean dark mobile interface.',
+      ctaNotify: 'Notify Me on WhatsApp',
+      ctaDevPage: 'Follow on Google Play',
+    },
+  },
+  es: {
+    eyebrow: 'Próximamente en Google Play · Fase Final de Producción',
+    title: 'Próximos Lanzamientos: Radar Wall Street y Radar B3',
+    subtitle:
+      'Dos nuevas apps Android enfocadas en alertas rápidas y monitoreo de mercado están en fase final. Solicita aviso por WhatsApp (+55 62 94263-2021) para recibir el enlace al lanzamiento.',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: 'Fase Final · Mercado EEUU',
+      subtitle: 'Monitoreo continuo NYSE y NASDAQ con alertas rápidas y WhatsApp',
+      description:
+        'Sigue movimientos clave, niveles técnicos y acciones líderes de EEUU en tiempo real con alertas ágiles.',
+      ctaNotify: 'Avísame por WhatsApp',
+      ctaDevPage: 'Seguir en Google Play',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: 'Fase Final · Bolsa B3 Brasil',
+      subtitle: 'Radar técnico en tiempo real para acciones brasileñas y FIIs',
+      description:
+        'Rastreo rápido de tendencias, sobreventa y volumen atípico en la bolsa brasileña (B3) desde el móvil.',
+      ctaNotify: 'Avísame por WhatsApp',
+      ctaDevPage: 'Seguir en Google Play',
+    },
+  },
+  ja: {
+    eyebrow: 'Google Play 近日公開 · 最終開発フェーズ',
+    title: '近日リリース予定：Radar Wall Street & Radar B3',
+    subtitle:
+      'リアルタイム相場アラートと高速テクニカル監視に特化した2つの新アプリが最終調整中です。WhatsApp（+55 62 94263-2021）で公開通知を受け取れます。',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: '最終調整中 · 米国株',
+      subtitle: 'NYSE・NASDAQの重要シグナル監視と即時アラート',
+      description:
+        '米国主要株・ETFの価格変動やテクニカル水準をリアルタイム監視し、素早く共有できる新アプリ。',
+      ctaNotify: 'WhatsAppで公開通知',
+      ctaDevPage: 'Google Playで確認',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: '最終調整中 · ブラジルB3',
+      subtitle: 'ブラジルB3株式・FII向けリアルタイムレーダー',
+      description:
+        'トレンド変化、売られ過ぎ水準、出来高急増を高速スキャンするB3専用テクニカルレーダー。',
+      ctaNotify: 'WhatsAppで公開通知',
+      ctaDevPage: 'Google Playで確認',
+    },
+  },
+  zh: {
+    eyebrow: '即将上线 Google Play · 最终打磨阶段',
+    title: '即将发布：Radar Wall Street 与 Radar B3',
+    subtitle:
+      '两款专注于实时行情提醒与高速技术监测的全新安卓应用已进入最终生产阶段。通过 WhatsApp（+55 62 94263-2021）预约上线通知。',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: '即将上线 · 美股市场',
+      subtitle: '持续监测 NYSE 与 NASDAQ 关键异动并支持快速提醒',
+      description: '实时跟踪美股热门个股与 ETF 的技术位与波动亮点，一键分享研究动态。',
+      ctaNotify: 'WhatsApp 上线提醒',
+      ctaDevPage: '关注 Google Play',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: '即将上线 · 巴西 B3',
+      subtitle: '面向巴西 B3 股票与 FIIs 的实时技术雷达',
+      description: '快速筛选巴西 B3 交易所趋势突破、超卖区间与成交量异动。',
+      ctaNotify: 'WhatsApp 上线提醒',
+      ctaDevPage: '关注 Google Play',
+    },
+  },
+  de: {
+    eyebrow: 'Bald bei Google Play · Finale Produktionsphase',
+    title: 'Kommende Releases: Radar Wall Street & Radar B3',
+    subtitle:
+      'Zwei neue Android-Apps für schnelle Markt-Alerts und technisches Monitoring befinden sich im Feinschliff. Lass dich per WhatsApp (+55 62 94263-2021) zum Start benachrichtigen.',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: 'Finale Phase · US-Märkte',
+      subtitle: 'Echtzeit-Monitoring für NYSE & NASDAQ mit schnellen Alerts',
+      description: 'Verfolge wichtige Kursbewegungen und technische Marken führender US-Aktien & ETFs in Echtzeit.',
+      ctaNotify: 'Per WhatsApp benachrichtigen',
+      ctaDevPage: 'Auf Google Play folgen',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: 'Finale Phase · B3 Brasilien',
+      subtitle: 'Echtzeit-Technikradar für brasilianische Aktien & FIIs',
+      description: 'Schnelles Screening von Trends, überverkauften Zonen und Volumenimpulsen an der B3.',
+      ctaNotify: 'Per WhatsApp benachrichtigen',
+      ctaDevPage: 'Auf Google Play folgen',
+    },
+  },
+  fr: {
+    eyebrow: 'Bientôt sur Google Play · Phase Finale de Production',
+    title: 'Prochaines Sorties : Radar Wall Street & Radar B3',
+    subtitle:
+      'Deux nouvelles applications Android dédiées aux alertes de marché en temps réel sont en phase finale. Recevez le lien de lancement sur WhatsApp (+55 62 94263-2021).',
+    radarWallStreet: {
+      name: 'Radar Wall Street',
+      badge: 'Phase Finale · Marchés US',
+      subtitle: 'Suivi continu NYSE & NASDAQ avec alertes rapides et partage',
+      description: 'Suivez les mouvements clés et niveaux techniques des actions et ETFs américains en direct.',
+      ctaNotify: 'M’avertir sur WhatsApp',
+      ctaDevPage: 'Suivre sur Google Play',
+    },
+    radarB3: {
+      name: 'Radar B3',
+      badge: 'Phase Finale · Bourse B3',
+      subtitle: 'Radar technique en temps réel pour actions brésiliennes et FIIs',
+      description: 'Détection rapide des tendances, zones de survente et pics de volume sur la bourse B3.',
+      ctaNotify: 'M’avertir sur WhatsApp',
+      ctaDevPage: 'Suivre sur Google Play',
+    },
+  },
+};

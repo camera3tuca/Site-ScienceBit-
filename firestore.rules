@@ -79,7 +79,7 @@ service cloud.firestore {
         && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 320
         && data.content is string && data.content.size() >= 40 && data.content.size() <= 20000
         && data.appId is string && data.appId.size() <= 40
-        && data.appId in ['climaradarpro', 'meudinheiro', 'wallstreetscanner', 'monitorb3', 'swingtradeai', 'geral']
+        && data.appId in ['climaradarpro', 'meudinheiro', 'wallstreetscanner', 'monitorb3', 'swingtradeai', 'radarwallstreet', 'radarb3', 'geral']
         && data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 80
         && data.appPlayUrl is string && data.appPlayUrl.size() >= 10 && data.appPlayUrl.size() <= 300
         && data.appPlayUrl.matches('^https://play[.]google[.]com/store/apps/[^[:space:]]+$')

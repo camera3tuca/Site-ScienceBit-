@@ -98,6 +98,8 @@ const VALID_APP_IDS = new Set([
   'wallstreetscanner',
   'monitorb3',
   'swingtradeai',
+  'radarwallstreet',
+  'radarb3',
   'geral',
 ]);
 const ARTICLE_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -550,6 +552,24 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     summary:
       'Aplicativo Android focado em inteligência artificial e probabilidades para Swing Trade: calcula probabilidades de reversão, zonas técnicas de suporte e resistência, relação Risco/Retorno, stops técnicos automatizados e alertas de volume atípico em interface escura ergonômica.',
   },
+  radarwallstreet: {
+    id: 'radarwallstreet',
+    name: 'Radar Wall Street',
+    category: 'Alertas EUA (NYSE & NASDAQ)',
+    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    coverImage: '/playstore/radar-wallstreet-banner.jpg',
+    summary:
+      'Aplicativo Android em fase final de produção da ScienceBit Computer voltado a alertas técnicos rápidos e monitoramento contínuo de ações e ETFs norte-americanos (NYSE, NASDAQ, S&P 500 e Nasdaq 100) com foco educacional e compartilhamento ágil via WhatsApp.',
+  },
+  radarb3: {
+    id: 'radarb3',
+    name: 'Radar B3',
+    category: 'Alertas B3 · Brasil',
+    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    coverImage: '/playstore/monitorb3-sentinel-banner.jpg',
+    summary:
+      'Aplicativo Android em fase final de produção da ScienceBit Computer focado em radar técnico e alertas rápidos para ações da B3 (Ibovespa, Small Caps e FIIs), destacando variações de volume, tendências e zonas de sobrevenda com foco analítico e educacional.',
+  },
   geral: {
     id: 'geral',
     name: 'Apps ScienceBit Computer',
@@ -557,7 +577,7 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
     coverImage: '/assets/images/sciencebit_playstore_hero_showcase_1796913807036.jpg',
     summary:
-      'Ecossistema de aplicativos Android desenvolvidos pela ScienceBit Computer (Wilton P. Soares Jr - Tuca) na Google Play Store: Clima & Radar PRO, Meu Dinheiro, Wall Street Scanner Pro, Monitor Bolsa de Valores (B3) e Swing Trade AI.',
+      'Ecossistema de aplicativos Android desenvolvidos pela ScienceBit Computer (Wilton P. Soares Jr - Tuca) na Google Play Store: Wall Street Scanner, Monitor Bolsa de Valores (B3), Swing Trade AI, Clima & Radar PRO, Meu Dinheiro, Radar Wall Street e Radar B3.',
   },
 };
 
