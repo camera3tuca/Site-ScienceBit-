@@ -340,7 +340,7 @@ async function startServer() {
         `- Nunca mencione GitHub nem invente recursos inexistentes no aplicativo.`,
         `- Nunca escreva números fixos de quantidade total de aplicativos da desenvolvedora.`,
         `- Para aplicativos de bolsa/mercado financeiro, mantenha caráter estritamente analítico e educacional (não faça promessas de lucro garantido).`,
-        `- No campo "content", escreva um artigo rico, útil e bem estruturado em 4 a 5 seções curtas usando "## Subtítulo" e listas com "- " para leitura escaneável, finalizando com uma chamada clara para baixar no Google Play.`,
+        `- No campo "content", escreva um artigo rico, útil e bem estruturado em 4 a 5 seções curtas usando "## Subtítulo" e listas com "- " para leitura escaneável, finalizando com uma chamada clara contendo o link clicável em Markdown para instalar o app na Play Store: [Instalar ${appInfo.name} no Google Play](${appInfo.playUrl}).`,
         `- No campo "whatsappCopy", escreva uma mensagem pronta, natural e envolvente para WhatsApp contendo o link ${appInfo.playUrl}.`,
         `- No campo "instagramCopy", escreva uma legenda envolvente com gancho inicial, benefícios claros e 6 a 8 hashtags relevantes em português.`,
         `- Respeite estritamente os limites de caracteres: title (10-120), excerpt (40-260), seoTitle (30-65), seoDescription (100-160), tags (4 a 6 termos curtos).`,

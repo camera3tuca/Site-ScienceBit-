@@ -21,25 +21,74 @@ interface ArticleReaderModalProps {
 const INLINE_IMAGE_REGEX = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/;
 const INLINE_YOUTUBE_TAG_REGEX = /^\[youtube\]\((\S+)\)$/i;
 
-function renderInlineBold(text: string): React.ReactNode[] {
+function renderFormattedTextSegment(text: string, keyPrefix: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-bold text-slate-900">
+        <strong key={`${keyPrefix}-b-${idx}`} className="font-bold text-slate-900">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
       return (
-        <em key={idx} className="italic text-slate-600">
+        <em key={`${keyPrefix}-i-${idx}`} className="italic text-slate-600">
           {part.slice(1, -1)}
         </em>
       );
     }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
+    return <React.Fragment key={`${keyPrefix}-t-${idx}`}>{part}</React.Fragment>;
   });
+}
+
+function renderInlineBold(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)]+)/g);
+  const output: React.ReactNode[] = [];
+
+  tokens.forEach((token, idx) => {
+    if (!token) return;
+
+    const mdLinkMatch = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (mdLinkMatch) {
+      const [, label, href] = mdLinkMatch;
+      output.push(
+        <a
+          key={`link-${idx}`}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-bold text-emerald-700 hover:text-emerald-600 underline decoration-emerald-500/60 underline-offset-2 transition-colors"
+        >
+          {label}
+        </a>
+      );
+      return;
+    }
+
+    if (/^https?:\/\/[^\s)]+$/.test(token)) {
+      const cleanHref = token.replace(/[.,;:!?]+$/, '');
+      const trailingPunct = token.slice(cleanHref.length);
+      output.push(
+        <React.Fragment key={`url-${idx}`}>
+          <a
+            href={cleanHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-blue-600 hover:text-blue-700 underline underline-offset-2 break-all transition-colors"
+          >
+            {cleanHref}
+          </a>
+          {trailingPunct}
+        </React.Fragment>
+      );
+      return;
+    }
+
+    output.push(...renderFormattedTextSegment(token, `seg-${idx}`));
+  });
+
+  return output;
 }
 
 function renderYouTubePlayer(

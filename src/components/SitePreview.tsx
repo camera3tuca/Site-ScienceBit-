@@ -821,19 +821,32 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
 
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(
-                          `${art.whatsappCopy || art.title}\n\nLeia completo: ${
-                            typeof window !== 'undefined' ? window.location.origin : 'https://sciencebit.com.br'
-                          }/?artigo=${art.slug}`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap shrink-0"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 fill-current" />
-                        <span>WhatsApp</span>
-                      </a>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <a
+                          href={art.appPlayUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 hover:text-blue-600 whitespace-nowrap shrink-0"
+                          title={`Instalar ${art.appName} no Google Play`}
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Google Play</span>
+                        </a>
+
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(
+                            `${art.whatsappCopy || art.title}\n\nLeia completo: ${
+                              typeof window !== 'undefined' ? window.location.origin : 'https://sciencebit.com.br'
+                            }/?artigo=${art.slug}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-600 whitespace-nowrap shrink-0"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
                     </div>
                   </article>
                 ))}
