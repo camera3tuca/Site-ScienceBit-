@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { parseYouTubeUrl } from './media';
 
 export type AppCatalogId =
   | 'climaradarpro'
@@ -136,6 +137,7 @@ export interface Article {
   whatsappCopy: string;
   instagramCopy: string;
   coverImage: string;
+  videoUrl?: string;
   status: 'draft' | 'published';
   authorId: string;
   authorName: string;
@@ -158,6 +160,7 @@ export interface ArticleDraftInput {
   whatsappCopy: string;
   instagramCopy: string;
   coverImage: string;
+  videoUrl?: string;
   status: 'draft' | 'published';
 }
 
@@ -215,8 +218,29 @@ export function sanitizeArticleDraft(input: ArticleDraftInput): ArticleDraftInpu
   )
     .trim()
     .slice(0, 1800);
-  const candidateCover = (input.coverImage || catalogItem.coverImage).trim().slice(0, 300);
-  const coverImage = COVER_REGEX.test(candidateCover) ? candidateCover : catalogItem.coverImage;
+  const candidateCover = (input.coverImage || '').trim().slice(0, 1000);
+  let coverImage = catalogItem.coverImage;
+  if (candidateCover) {
+    if (!COVER_REGEX.test(candidateCover)) {
+      throw new Error(
+        'A URL da imagem de capa deve começar com https:// (ou deixe vazio para usar a imagem padrão do app).'
+      );
+    }
+    coverImage = candidateCover;
+  }
+
+  const rawVideoUrl = (input.videoUrl || '').trim();
+  let videoUrl = '';
+  if (rawVideoUrl) {
+    const parsedVideo = parseYouTubeUrl(rawVideoUrl);
+    if (!parsedVideo) {
+      throw new Error(
+        'Link do YouTube inválido. Cole um link do YouTube normal (youtube.com/watch?v=...), youtu.be ou Shorts.'
+      );
+    }
+    videoUrl = parsedVideo.canonicalUrl.slice(0, 300);
+  }
+
   const status = input.status === 'draft' ? 'draft' : 'published';
 
   if (title.length < 5) {
@@ -244,6 +268,7 @@ export function sanitizeArticleDraft(input: ArticleDraftInput): ArticleDraftInpu
     whatsappCopy: whatsappCopy.length >= 10 ? whatsappCopy : `${title} - ${appPlayUrl}`,
     instagramCopy: instagramCopy.length >= 10 ? instagramCopy : `${title} - ${appPlayUrl}`,
     coverImage,
+    videoUrl,
     status,
   };
 }
@@ -272,6 +297,7 @@ function mapDocToArticle(id: string, data: Record<string, unknown>): Article {
     whatsappCopy: String(data.whatsappCopy || ''),
     instagramCopy: String(data.instagramCopy || ''),
     coverImage: String(data.coverImage || '/cabecalho-desenvolvedor-4096x2304.jpg'),
+    videoUrl: typeof data.videoUrl === 'string' ? data.videoUrl : '',
     status: data.status === 'draft' ? 'draft' : 'published',
     authorId: String(data.authorId || ''),
     authorName: String(data.authorName || 'Wilton P. Soares Jr (Tuca)'),

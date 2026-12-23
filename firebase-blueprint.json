@@ -94,8 +94,14 @@
           "type": "string",
           "description": "Path or URL of the article cover visual.",
           "minLength": 1,
-          "maxLength": 300,
+          "maxLength": 1000,
           "pattern": "^(/[a-zA-Z0-9_./-]+|https://.*)$"
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional YouTube video URL (watch, youtu.be, or shorts) featured in the article.",
+          "maxLength": 300,
+          "pattern": "^(|https://(www\\.|m\\.)?(youtube\\.com/(watch\\?v=[a-zA-Z0-9_-]{11}.*|shorts/[a-zA-Z0-9_-]{11}.*|embed/[a-zA-Z0-9_-]{11}.*)|youtu\\.be/[a-zA-Z0-9_-]{11}.*))$"
         },
         "status": {
           "type": "string",

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   APP_CATALOG,
@@ -19,6 +19,13 @@ import {
   signOutUser,
 } from '../lib/firebase';
 import {
+  buildInlineImageMarkdown,
+  buildInlineYouTubeMarkdown,
+  isSafeImageUrl,
+  parseYouTubeUrl,
+  uploadArticleImage,
+} from '../lib/media';
+import {
   X,
   Sparkles,
   Loader2,
@@ -38,6 +45,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Lock,
+  Image as ImageIcon,
+  Upload,
+  Video,
+  RotateCcw,
 } from 'lucide-react';
 
 interface ContentStudioModalProps {
@@ -70,7 +81,8 @@ const EMPTY_FORM: ArticleDraftInput = {
   seoDescription: '',
   whatsappCopy: '',
   instagramCopy: '',
-  coverImage: '/assets/images/clima_radar_doppler_satellite_1796913806074.jpg',
+  coverImage: '',
+  videoUrl: '',
   status: 'published',
 };
 
@@ -98,6 +110,21 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
   const [loadingList, setLoadingList] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
+  // Media upload & inline insertion states
+  const [isUploadingCover, setIsUploadingCover] = useState<boolean>(false);
+  const [coverPreviewError, setCoverPreviewError] = useState<boolean>(false);
+  const [inlinePanel, setInlinePanel] = useState<'none' | 'image' | 'video'>('none');
+  const [inlineImageUrl, setInlineImageUrl] = useState<string>('');
+  const [inlineImageAlt, setInlineImageAlt] = useState<string>('');
+  const [inlineImageCaption, setInlineImageCaption] = useState<string>('');
+  const [isUploadingInline, setIsUploadingInline] = useState<boolean>(false);
+  const [inlineVideoUrl, setInlineVideoUrl] = useState<string>('');
+  const [inlineMediaError, setInlineMediaError] = useState<string | null>(null);
+
+  const coverFileInputRef = useRef<HTMLInputElement | null>(null);
+  const inlineFileInputRef = useRef<HTMLInputElement | null>(null);
+  const contentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<{
     message: string;
@@ -110,6 +137,14 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
   const userIsAdmin = isAdminUser(user);
   const selectedApp =
     APP_CATALOG.find((a) => a.id === selectedAppId) || APP_CATALOG[0];
+
+  const trimmedCoverInput = (form.coverImage || '').trim();
+  const effectiveCoverPreview = trimmedCoverInput || selectedApp.coverImage;
+  const isCustomCover =
+    Boolean(trimmedCoverInput) && trimmedCoverInput !== selectedApp.coverImage;
+  const parsedFeaturedVideo = parseYouTubeUrl(form.videoUrl || '');
+  const hasInvalidFeaturedVideo = Boolean((form.videoUrl || '').trim()) && !parsedFeaturedVideo;
+  const parsedInlineVideo = parseYouTubeUrl(inlineVideoUrl);
 
   const loadAdminArticles = async () => {
     if (!userIsAdmin) return;
@@ -138,14 +173,122 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
   const handleSelectApp = (appId: AppCatalogId) => {
     const appItem = APP_CATALOG.find((a) => a.id === appId) || APP_CATALOG[0];
     setSelectedAppId(appId);
-    setForm((prev) => ({
-      ...prev,
-      appId: appItem.id,
-      appName: appItem.name,
-      appPlayUrl: appItem.playUrl,
-      category: appItem.category,
-      coverImage: appItem.coverImage,
-    }));
+    setCoverPreviewError(false);
+    setForm((prev) => {
+      const currentCover = (prev.coverImage || '').trim();
+      const isDefaultCatalogCover =
+        !currentCover || APP_CATALOG.some((c) => c.coverImage === currentCover);
+      return {
+        ...prev,
+        appId: appItem.id,
+        appName: appItem.name,
+        appPlayUrl: appItem.playUrl,
+        category: appItem.category,
+        coverImage: isDefaultCatalogCover ? '' : prev.coverImage,
+      };
+    });
+  };
+
+  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsUploadingCover(true);
+    setErrorMsg(null);
+    setCoverPreviewError(false);
+    try {
+      const downloadUrl = await uploadArticleImage(file, 'covers');
+      setForm((prev) => ({ ...prev, coverImage: downloadUrl }));
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Erro ao enviar imagem de capa.'
+      );
+    } finally {
+      setIsUploadingCover(false);
+    }
+  };
+
+  const handleInlineImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsUploadingInline(true);
+    setInlineMediaError(null);
+    try {
+      const downloadUrl = await uploadArticleImage(file, 'inline');
+      setInlineImageUrl(downloadUrl);
+    } catch (err) {
+      setInlineMediaError(
+        err instanceof Error ? err.message : 'Erro ao enviar imagem do artigo.'
+      );
+    } finally {
+      setIsUploadingInline(false);
+    }
+  };
+
+  const insertSnippetAtCursor = (snippet: string) => {
+    const textarea = contentTextareaRef.current;
+    setForm((prev) => {
+      const current = prev.content || '';
+      if (!textarea) {
+        const sep = current.trim().length > 0 ? '\n\n' : '';
+        return { ...prev, content: `${current.trimEnd()}${sep}${snippet}\n\n` };
+      }
+
+      const start = textarea.selectionStart ?? current.length;
+      const end = textarea.selectionEnd ?? current.length;
+      const before = current.slice(0, start);
+      const after = current.slice(end);
+      const prefix = before.length === 0 ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+      const suffix = after.length === 0 ? '\n' : after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+      const updated = `${before}${prefix}${snippet}${suffix}${after}`;
+
+      requestAnimationFrame(() => {
+        const nextPos = before.length + prefix.length + snippet.length + suffix.length;
+        textarea.focus();
+        textarea.setSelectionRange(nextPos, nextPos);
+      });
+
+      return { ...prev, content: updated };
+    });
+  };
+
+  const handleInsertInlineImage = () => {
+    const cleanUrl = inlineImageUrl.trim();
+    if (!cleanUrl || !isSafeImageUrl(cleanUrl)) {
+      setInlineMediaError('Envie uma imagem ou informe uma URL válida começando com https://');
+      return;
+    }
+
+    const markdown = buildInlineImageMarkdown(
+      cleanUrl,
+      inlineImageAlt.trim() || form.title || selectedApp.name,
+      inlineImageCaption.trim()
+    );
+    insertSnippetAtCursor(markdown);
+    setInlineImageUrl('');
+    setInlineImageAlt('');
+    setInlineImageCaption('');
+    setInlineMediaError(null);
+    setInlinePanel('none');
+  };
+
+  const handleInsertInlineVideo = () => {
+    const parsed = parseYouTubeUrl(inlineVideoUrl);
+    if (!parsed) {
+      setInlineMediaError(
+        'Link do YouTube inválido. Cole um link normal (youtube.com/watch?v=...), youtu.be ou Shorts.'
+      );
+      return;
+    }
+
+    const markdown = buildInlineYouTubeMarkdown(parsed.canonicalUrl);
+    insertSnippetAtCursor(markdown);
+    setInlineVideoUrl('');
+    setInlineMediaError(null);
+    setInlinePanel('none');
   };
 
   const handleSignIn = async () => {
@@ -194,7 +337,7 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
       }
 
       const generatedTags: string[] = Array.isArray(data.tags) ? data.tags : [selectedApp.category];
-      setForm({
+      setForm((prev) => ({
         title: data.title || '',
         slug: data.slug || slugifyText(data.title || selectedApp.name),
         excerpt: data.excerpt || '',
@@ -208,9 +351,14 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
         seoDescription: data.seoDescription || data.excerpt || '',
         whatsappCopy: data.whatsappCopy || '',
         instagramCopy: data.instagramCopy || '',
-        coverImage: data.coverImage || selectedApp.coverImage,
+        coverImage:
+          prev.coverImage && !APP_CATALOG.some((c) => c.coverImage === prev.coverImage)
+            ? prev.coverImage
+            : '',
+        videoUrl: prev.videoUrl || '',
         status: 'published',
-      });
+      }));
+      setCoverPreviewError(false);
       setTagsText(generatedTags.join(', '));
     } catch (err) {
       setErrorMsg(
@@ -244,28 +392,39 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
         ...form,
         slug: form.slug.trim() ? slugifyText(form.slug) : slugifyText(form.title),
         tags: parsedTags.length > 0 ? parsedTags : [form.category],
+        coverImage: (form.coverImage || '').trim(),
+        videoUrl: (form.videoUrl || '').trim(),
         status: targetStatus,
       };
 
+      const wasEditing = Boolean(editingId);
       if (editingId) {
         await updateArticle(editingId, payload);
       } else {
-        await createArticle(payload, user);
+        const createdId = await createArticle(payload, user);
+        setEditingId(createdId);
       }
+
+      setForm((prev) => ({
+        ...prev,
+        slug: payload.slug,
+        status: targetStatus,
+      }));
 
       setSuccessBanner({
         message:
           targetStatus === 'published'
-            ? editingId
+            ? wasEditing
               ? 'Artigo atualizado e publicado no site!'
               : 'Artigo publicado no site com sucesso!'
+            : wasEditing
+            ? 'Alterações salvas como rascunho!'
             : 'Rascunho salvo com sucesso!',
         whatsappCopy: payload.whatsappCopy,
         instagramCopy: payload.instagramCopy,
         slug: payload.slug,
       });
 
-      setEditingId(null);
       await loadAdminArticles();
       onArticlesChanged();
     } catch (err) {
@@ -276,6 +435,8 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
   };
 
   const handleEditExisting = (article: Article) => {
+    const appMeta = APP_CATALOG.find((c) => c.id === article.appId);
+    const isUsingDefaultCover = appMeta && article.coverImage === appMeta.coverImage;
     setEditingId(article.id);
     setSelectedAppId(article.appId);
     setForm({
@@ -292,9 +453,13 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
       seoDescription: article.seoDescription,
       whatsappCopy: article.whatsappCopy,
       instagramCopy: article.instagramCopy,
-      coverImage: article.coverImage,
+      coverImage: isUsingDefaultCover ? '' : article.coverImage,
+      videoUrl: article.videoUrl || '',
       status: article.status,
     });
+    setCoverPreviewError(false);
+    setInlinePanel('none');
+    setInlineMediaError(null);
     setTagsText(article.tags.join(', '));
     setSuccessBanner(null);
     setErrorMsg(null);
@@ -320,6 +485,7 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
         whatsappCopy: article.whatsappCopy,
         instagramCopy: article.instagramCopy,
         coverImage: article.coverImage,
+        videoUrl: article.videoUrl || '',
         status: nextStatus,
       });
       await loadAdminArticles();
@@ -380,8 +546,16 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
       appName: selectedApp.name,
       appPlayUrl: selectedApp.playUrl,
       category: selectedApp.category,
-      coverImage: selectedApp.coverImage,
+      coverImage: '',
+      videoUrl: '',
     });
+    setCoverPreviewError(false);
+    setInlinePanel('none');
+    setInlineImageUrl('');
+    setInlineImageAlt('');
+    setInlineImageCaption('');
+    setInlineVideoUrl('');
+    setInlineMediaError(null);
     setTagsText(selectedApp.category);
     setSuccessBanner(null);
     setErrorMsg(null);
@@ -822,12 +996,381 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                        Conteúdo Completo do Artigo (suporta subtítulos ## e listas com -) *
-                      </label>
+                    {/* Cover Image & Featured Video Section */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-800">
+                      {/* Cover Image Field */}
+                      <div className="lg:col-span-7 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                            <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+                            <span>Imagem de capa</span>
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              ref={coverFileInputRef}
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp,image/gif"
+                              onChange={handleCoverFileChange}
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => coverFileInputRef.current?.click()}
+                              disabled={isUploadingCover}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              {isUploadingCover ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Upload className="w-3 h-3" />
+                              )}
+                              <span>
+                                {isUploadingCover ? 'Enviando...' : 'Enviar do computador'}
+                              </span>
+                            </button>
+                            {isCustomCover && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setForm((prev) => ({ ...prev, coverImage: '' }));
+                                  setCoverPreviewError(false);
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                                title="Voltar para a imagem padrão do app"
+                              >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Usar padrão</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <input
+                          type="url"
+                          maxLength={1000}
+                          value={form.coverImage}
+                          onChange={(e) => {
+                            setCoverPreviewError(false);
+                            setForm((prev) => ({ ...prev, coverImage: e.target.value }));
+                          }}
+                          placeholder="Cole uma URL https:// ou deixe vazio para usar a imagem padrão do app"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+
+                        {/* Live Cover Preview */}
+                        <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-900">
+                          <div className="relative aspect-[16/7] bg-slate-950 overflow-hidden">
+                            {!coverPreviewError ? (
+                              <img
+                                src={effectiveCoverPreview}
+                                alt={form.title || 'Pré-visualização da imagem de capa'}
+                                referrerPolicy="no-referrer"
+                                onError={() => setCoverPreviewError(true)}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-amber-300 px-4 text-center">
+                                <AlertCircle className="w-5 h-5" />
+                                <span className="text-[11px]">
+                                  Não foi possível carregar essa URL. Verifique o endereço ou envie a imagem do computador.
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="px-3 py-1.5 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-800">
+                            <span>
+                              {isCustomCover
+                                ? 'Prévia da capa personalizada (usada no card e no compartilhamento)'
+                                : `Usando imagem padrão de ${selectedApp.shortName}`}
+                            </span>
+                            <span className="text-slate-500">JPG, PNG, WebP até 5 MB</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Optional YouTube Video Field */}
+                      <div className="lg:col-span-5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                            <Video className="w-3.5 h-3.5 text-red-400" />
+                            <span>Vídeo (YouTube opcional)</span>
+                          </label>
+                          {form.videoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setForm((prev) => ({ ...prev, videoUrl: '' }))}
+                              className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                            >
+                              Remover vídeo
+                            </button>
+                          )}
+                        </div>
+
+                        <input
+                          type="url"
+                          maxLength={300}
+                          value={form.videoUrl || ''}
+                          onChange={(e) => setForm((prev) => ({ ...prev, videoUrl: e.target.value }))}
+                          placeholder="youtube.com/watch?v=..., youtu.be/... ou Shorts"
+                          className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+
+                        {hasInvalidFeaturedVideo ? (
+                          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] flex items-start gap-2">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span>
+                              Link inválido. Aceita links do YouTube normal, youtu.be ou YouTube Shorts.
+                            </span>
+                          </div>
+                        ) : parsedFeaturedVideo ? (
+                          <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                            <div className="relative aspect-video w-full">
+                              <iframe
+                                src={parsedFeaturedVideo.embedUrl}
+                                title="Prévia do vídeo do YouTube"
+                                className="w-full h-full border-0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                loading="lazy"
+                              />
+                            </div>
+                            <div className="px-3 py-1.5 text-[10px] text-emerald-400 border-t border-slate-800 flex items-center justify-between">
+                              <span>
+                                {parsedFeaturedVideo.isShorts
+                                  ? 'YouTube Shorts válido pronto para incorporar'
+                                  : 'Vídeo do YouTube válido pronto para incorporar'}
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/50 p-3.5 text-[11px] text-slate-400 leading-relaxed">
+                            Cole um link do YouTube (vídeo normal, <code>youtu.be</code> ou{' '}
+                            <code>Shorts</code>) para exibir o player incorporado no topo do artigo. Deixe em branco se não houver vídeo.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Article Body + Inline Media Insertion Toolbar */}
+                    <div className="space-y-2.5 pt-2 border-t border-slate-800">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-[11px] font-semibold text-slate-300">
+                          Conteúdo Completo do Artigo (suporta ## subtítulos, listas com -, imagens e vídeos) *
+                        </label>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInlineMediaError(null);
+                              setInlinePanel((prev) => (prev === 'image' ? 'none' : 'image'));
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                              inlinePanel === 'image'
+                                ? 'bg-blue-600 text-white border-blue-500'
+                                : 'bg-slate-900 hover:bg-slate-800 text-blue-300 border-slate-700'
+                            }`}
+                          >
+                            <ImageIcon className="w-3.5 h-3.5" />
+                            <span>Inserir imagem no texto</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInlineMediaError(null);
+                              setInlinePanel((prev) => (prev === 'video' ? 'none' : 'video'));
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                              inlinePanel === 'video'
+                                ? 'bg-red-600 text-white border-red-500'
+                                : 'bg-slate-900 hover:bg-slate-800 text-red-300 border-slate-700'
+                            }`}
+                          >
+                            <Video className="w-3.5 h-3.5" />
+                            <span>Inserir vídeo no texto</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Inline Image Insert Panel */}
+                      {inlinePanel === 'image' && (
+                        <div className="p-3.5 rounded-xl bg-slate-900 border border-blue-500/40 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white">
+                              Inserir imagem no meio do artigo
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                ref={inlineFileInputRef}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                onChange={handleInlineImageUpload}
+                                className="hidden"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => inlineFileInputRef.current?.click()}
+                                disabled={isUploadingInline}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                              >
+                                {isUploadingInline ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Upload className="w-3.5 h-3.5" />
+                                )}
+                                <span>
+                                  {isUploadingInline ? 'Enviando...' : 'Enviar do computador'}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setInlinePanel('none')}
+                                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                                aria-label="Fechar painel de imagem"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                            <div className="md:col-span-5">
+                              <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                                URL da imagem (ou envie acima) *
+                              </label>
+                              <input
+                                type="url"
+                                value={inlineImageUrl}
+                                onChange={(e) => {
+                                  setInlineMediaError(null);
+                                  setInlineImageUrl(e.target.value);
+                                }}
+                                placeholder="https://..."
+                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              />
+                            </div>
+                            <div className="md:col-span-4">
+                              <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                                Texto alternativo (SEO)
+                              </label>
+                              <input
+                                type="text"
+                                maxLength={160}
+                                value={inlineImageAlt}
+                                onChange={(e) => setInlineImageAlt(e.target.value)}
+                                placeholder="Ex: Mapa do radar Doppler ao vivo"
+                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              />
+                            </div>
+                            <div className="md:col-span-3">
+                              <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+                                Legenda (opcional)
+                              </label>
+                              <input
+                                type="text"
+                                maxLength={200}
+                                value={inlineImageCaption}
+                                onChange={(e) => setInlineImageCaption(e.target.value)}
+                                placeholder="Ex: Tela do aplicativo"
+                                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              />
+                            </div>
+                          </div>
+
+                          {inlineImageUrl.trim() && isSafeImageUrl(inlineImageUrl) && (
+                            <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-950 border border-slate-800">
+                              <img
+                                src={inlineImageUrl.trim()}
+                                alt={inlineImageAlt || 'Prévia'}
+                                referrerPolicy="no-referrer"
+                                className="w-16 h-12 rounded-md object-cover shrink-0 bg-slate-900"
+                              />
+                              <div className="min-w-0 flex-1 text-[11px] text-slate-300 truncate">
+                                {inlineImageCaption || inlineImageAlt || 'Pronta para inserir no texto'}
+                              </div>
+                            </div>
+                          )}
+
+                          {inlineMediaError && (
+                            <p className="text-[11px] text-amber-300">{inlineMediaError}</p>
+                          )}
+
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setInlinePanel('none')}
+                              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleInsertInlineImage}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Inserir na posição do cursor</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Inline YouTube Video Insert Panel */}
+                      {inlinePanel === 'video' && (
+                        <div className="p-3.5 rounded-xl bg-slate-900 border border-red-500/40 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-white">
+                              Inserir vídeo do YouTube no meio do texto
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setInlinePanel('none')}
+                              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                              aria-label="Fechar painel de vídeo"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="url"
+                              value={inlineVideoUrl}
+                              onChange={(e) => {
+                                setInlineMediaError(null);
+                                setInlineVideoUrl(e.target.value);
+                              }}
+                              placeholder="Cole o link do YouTube (normal, youtu.be ou Shorts)..."
+                              className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleInsertInlineVideo}
+                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Inserir vídeo</span>
+                            </button>
+                          </div>
+
+                          {parsedInlineVideo && (
+                            <p className="text-[11px] text-emerald-400">
+                              {parsedInlineVideo.isShorts
+                                ? 'YouTube Shorts reconhecido — será inserido como player responsivo no ponto do cursor.'
+                                : 'Vídeo do YouTube reconhecido — será inserido como player responsivo no ponto do cursor.'}
+                            </p>
+                          )}
+
+                          {inlineMediaError && (
+                            <p className="text-[11px] text-amber-300">{inlineMediaError}</p>
+                          )}
+                        </div>
+                      )}
+
                       <textarea
-                        rows={7}
+                        ref={contentTextareaRef}
+                        rows={8}
                         maxLength={20000}
                         value={form.content}
                         onChange={(e) => setForm({ ...form, content: e.target.value })}
@@ -926,7 +1469,7 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSaveArticle('draft')}
-                          disabled={isSaving}
+                          disabled={isSaving || isUploadingCover || isUploadingInline}
                           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <Save className="w-3.5 h-3.5" />
@@ -936,7 +1479,7 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSaveArticle('published')}
-                          disabled={isSaving}
+                          disabled={isSaving || isUploadingCover || isUploadingInline}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-lg transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {isSaving ? (
@@ -944,9 +1487,7 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
                           ) : (
                             <Send className="w-3.5 h-3.5" />
                           )}
-                          <span>
-                            {editingId ? 'Salvar & Manter Publicado' : 'Publicar no Site Agora'}
-                          </span>
+                          <span>Publicar no Site Agora</span>
                         </button>
                       </div>
                     </div>

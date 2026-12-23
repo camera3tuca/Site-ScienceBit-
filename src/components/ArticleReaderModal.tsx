@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Article, APP_CATALOG } from '../lib/articles';
+import { isSafeImageUrl, parseYouTubeUrl, type ParsedYouTubeVideo } from '../lib/media';
 import {
   X,
   Play,
@@ -16,6 +17,9 @@ interface ArticleReaderModalProps {
   article: Article | null;
   onClose: () => void;
 }
+
+const INLINE_IMAGE_REGEX = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/;
+const INLINE_YOUTUBE_TAG_REGEX = /^\[youtube\]\((\S+)\)$/i;
 
 function renderInlineBold(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
@@ -38,68 +42,226 @@ function renderInlineBold(text: string): React.ReactNode[] {
   });
 }
 
-function renderStructuredContent(content: string): React.ReactNode[] {
-  const blocks = content.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+function renderYouTubePlayer(
+  video: ParsedYouTubeVideo,
+  title: string,
+  key: React.Key
+): React.ReactNode {
+  if (video.isShorts) {
+    return (
+      <div
+        key={key}
+        className="my-4 mx-auto w-full max-w-[320px] sm:max-w-[360px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm"
+      >
+        <div className="relative aspect-[9/16] w-full">
+          <iframe
+            src={video.embedUrl}
+            title={title}
+            className="absolute inset-0 w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            loading="lazy"
+          />
+        </div>
+      </div>
+    );
+  }
 
-  return blocks.map((block, index) => {
-    if (block.startsWith('### ')) {
+  return (
+    <div
+      key={key}
+      className="my-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm"
+    >
+      <div className="relative aspect-video w-full">
+        <iframe
+          src={video.embedUrl}
+          title={title}
+          className="absolute inset-0 w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          loading="lazy"
+        />
+      </div>
+    </div>
+  );
+}
+
+function parseSingleMediaLine(line: string, key: React.Key, articleTitle: string): React.ReactNode | null {
+  const trimmed = line.trim();
+  if (!trimmed) return null;
+
+  const imgMatch = trimmed.match(INLINE_IMAGE_REGEX);
+  if (imgMatch) {
+    const [, rawAlt, rawUrl, rawCaption] = imgMatch;
+    if (isSafeImageUrl(rawUrl)) {
+      const altText = rawAlt.trim() || articleTitle || 'Imagem do artigo ScienceBit';
+      const caption = (rawCaption || '').trim();
       return (
+        <figure key={key} className="my-4 space-y-2">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+            <img
+              src={rawUrl}
+              alt={altText}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="w-full h-auto max-h-[540px] object-contain mx-auto block"
+            />
+          </div>
+          {caption && (
+            <figcaption className="text-center text-xs text-slate-500 leading-relaxed px-2">
+              {caption}
+            </figcaption>
+          )}
+        </figure>
+      );
+    }
+  }
+
+  const ytTagMatch = trimmed.match(INLINE_YOUTUBE_TAG_REGEX);
+  if (ytTagMatch) {
+    const parsed = parseYouTubeUrl(ytTagMatch[1]);
+    if (parsed) {
+      return renderYouTubePlayer(parsed, `Vídeo: ${articleTitle}`, key);
+    }
+  }
+
+  // Also support a standalone YouTube URL placed on its own line
+  if (/^https?:\/\/\S+$/i.test(trimmed)) {
+    const parsed = parseYouTubeUrl(trimmed);
+    if (parsed) {
+      return renderYouTubePlayer(parsed, `Vídeo: ${articleTitle}`, key);
+    }
+  }
+
+  return null;
+}
+
+function renderStructuredContent(content: string, articleTitle: string): React.ReactNode[] {
+  const blocks = content.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const nodes: React.ReactNode[] = [];
+
+  blocks.forEach((block, index) => {
+    const singleBlockMedia = parseSingleMediaLine(block, `media-${index}`, articleTitle);
+    if (singleBlockMedia) {
+      nodes.push(singleBlockMedia);
+      return;
+    }
+
+    if (block.startsWith('### ')) {
+      nodes.push(
         <h4 key={index} className="text-base font-bold text-slate-900 pt-2">
           {block.replace(/^###\s+/, '')}
         </h4>
       );
+      return;
     }
     if (block.startsWith('## ')) {
-      return (
+      nodes.push(
         <h3 key={index} className="text-lg sm:text-xl font-extrabold text-slate-900 pt-3">
           {block.replace(/^##\s+/, '')}
         </h3>
       );
+      return;
     }
     if (block.startsWith('# ')) {
-      return (
+      nodes.push(
         <h3 key={index} className="text-xl font-black text-slate-900 pt-3">
           {block.replace(/^#\s+/, '')}
         </h3>
       );
+      return;
     }
 
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     const isList = lines.every((l) => l.startsWith('- ') || l.startsWith('* ') || l.startsWith('• '));
 
     if (isList) {
-      return (
+      nodes.push(
         <ul key={index} className="space-y-2 pl-4 list-disc text-sm text-slate-700 leading-relaxed">
           {lines.map((line, liIdx) => (
             <li key={liIdx}>{renderInlineBold(line.replace(/^[-*•]\s+/, ''))}</li>
           ))}
         </ul>
       );
+      return;
     }
 
-    return (
+    // Handle blocks where media lines were inserted with single newlines alongside text
+    const hasEmbeddedMediaLine =
+      lines.length > 1 && lines.some((l) => parseSingleMediaLine(l, 'check', articleTitle) !== null);
+
+    if (hasEmbeddedMediaLine) {
+      let textBuffer: string[] = [];
+      const flushTextBuffer = (subIdx: number) => {
+        if (textBuffer.length === 0) return;
+        nodes.push(
+          <p key={`${index}-p-${subIdx}`} className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+            {renderInlineBold(textBuffer.join(' '))}
+          </p>
+        );
+        textBuffer = [];
+      };
+
+      lines.forEach((line, lineIdx) => {
+        const mediaEl = parseSingleMediaLine(line, `${index}-m-${lineIdx}`, articleTitle);
+        if (mediaEl) {
+          flushTextBuffer(lineIdx);
+          nodes.push(mediaEl);
+        } else {
+          textBuffer.push(line);
+        }
+      });
+      flushTextBuffer(lines.length);
+      return;
+    }
+
+    nodes.push(
       <p key={index} className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
         {renderInlineBold(block)}
       </p>
     );
   });
+
+  return nodes;
 }
 
 export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article, onClose }) => {
   const [copiedKey, setCopiedKey] = useState<'link' | 'instagram' | null>(null);
 
-  // Dynamically update document SEO title, description & Article JSON-LD while reading
+  // Dynamically update document SEO, Open Graph, Twitter cards & Article JSON-LD while reading
   useEffect(() => {
     if (!article) return;
 
     const prevTitle = document.title;
-    const descEl = document.querySelector('meta[name="description"]');
-    const prevDesc = descEl?.getAttribute('content') || '';
+    const articleFullTitle = `${article.seoTitle || article.title} | ScienceBit`;
+    const articleDesc = article.seoDescription || article.excerpt;
+    const articleCanonicalUrl = `${window.location.origin}/?artigo=${encodeURIComponent(article.slug)}`;
+    const absoluteCoverUrl = /^https?:\/\//i.test(article.coverImage)
+      ? article.coverImage
+      : `${window.location.origin}${article.coverImage.startsWith('/') ? '' : '/'}${article.coverImage}`;
 
-    document.title = `${article.seoTitle || article.title} | ScienceBit`;
-    if (descEl) {
-      descEl.setAttribute('content', article.seoDescription || article.excerpt);
-    }
+    const metaUpdates: Array<{ selector: string; nextValue: string; prevValue: string | null }> = [
+      { selector: 'meta[name="description"]', nextValue: articleDesc, prevValue: null },
+      { selector: 'meta[property="og:type"]', nextValue: 'article', prevValue: null },
+      { selector: 'meta[property="og:url"]', nextValue: articleCanonicalUrl, prevValue: null },
+      { selector: 'meta[property="og:title"]', nextValue: articleFullTitle, prevValue: null },
+      { selector: 'meta[property="og:description"]', nextValue: articleDesc, prevValue: null },
+      { selector: 'meta[property="og:image"]', nextValue: absoluteCoverUrl, prevValue: null },
+      { selector: 'meta[name="twitter:title"]', nextValue: articleFullTitle, prevValue: null },
+      { selector: 'meta[name="twitter:description"]', nextValue: articleDesc, prevValue: null },
+      { selector: 'meta[name="twitter:image"]', nextValue: absoluteCoverUrl, prevValue: null },
+    ];
+
+    document.title = articleFullTitle;
+    metaUpdates.forEach((item) => {
+      const el = document.querySelector(item.selector);
+      if (el) {
+        item.prevValue = el.getAttribute('content');
+        el.setAttribute('content', item.nextValue);
+      }
+    });
 
     const jsonLdScript = document.createElement('script');
     jsonLdScript.type = 'application/ld+json';
@@ -108,7 +270,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: article.title,
-      description: article.seoDescription || article.excerpt,
+      description: articleDesc,
+      image: absoluteCoverUrl,
       author: {
         '@type': 'Person',
         name: article.authorName || 'Wilton de Paula Soares Junior (Tuca)',
@@ -121,15 +284,18 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
       datePublished: new Date(article.createdAtMs).toISOString(),
       dateModified: new Date(article.updatedAtMs).toISOString(),
       keywords: article.tags.join(', '),
-      mainEntityOfPage: `${window.location.origin}/?artigo=${article.slug}`,
+      mainEntityOfPage: articleCanonicalUrl,
     });
     document.head.appendChild(jsonLdScript);
 
     return () => {
       document.title = prevTitle;
-      if (descEl && prevDesc) {
-        descEl.setAttribute('content', prevDesc);
-      }
+      metaUpdates.forEach((item) => {
+        const el = document.querySelector(item.selector);
+        if (el && item.prevValue !== null) {
+          el.setAttribute('content', item.prevValue);
+        }
+      });
       const existing = document.getElementById('sciencebit-article-jsonld');
       if (existing) existing.remove();
     };
@@ -138,6 +304,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
   if (!article) return null;
 
   const appMeta = APP_CATALOG.find((a) => a.id === article.appId);
+  const featuredVideo = parseYouTubeUrl(article.videoUrl || '');
   const articleUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/?artigo=${encodeURIComponent(article.slug)}`
@@ -245,8 +412,12 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
             </a>
           </div>
 
-          {/* Structured Paragraphs */}
-          <div className="space-y-4">{renderStructuredContent(article.content)}</div>
+          {/* Optional Featured YouTube Video */}
+          {featuredVideo &&
+            renderYouTubePlayer(featuredVideo, `Vídeo do artigo: ${article.title}`, 'featured-video')}
+
+          {/* Structured Paragraphs, Inline Images & Inline Videos */}
+          <div className="space-y-4">{renderStructuredContent(article.content, article.title)}</div>
 
           {/* Tags as quiet inline text */}
           {article.tags.length > 0 && (

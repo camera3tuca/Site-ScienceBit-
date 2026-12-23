@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
@@ -10,6 +11,191 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+
+interface FirebaseAppletConfig {
+  projectId?: string;
+  firestoreDatabaseId?: string;
+}
+
+function loadFirebaseAppletConfig(): FirebaseAppletConfig {
+  try {
+    const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
+    if (fs.existsSync(configPath)) {
+      return JSON.parse(fs.readFileSync(configPath, 'utf-8')) as FirebaseAppletConfig;
+    }
+  } catch (err) {
+    console.warn('Could not read firebase-applet-config.json for OG metadata:', err);
+  }
+  return {};
+}
+
+const firebaseConfig = loadFirebaseAppletConfig();
+
+interface ArticleOgMetadata {
+  slug: string;
+  title: string;
+  description: string;
+  coverImage: string;
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function resolveRequestOrigin(req: express.Request): string {
+  const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const proto =
+    forwardedProto === 'http' || forwardedProto === 'https'
+      ? forwardedProto
+      : req.protocol === 'http' || req.protocol === 'https'
+      ? req.protocol
+      : 'https';
+  const rawHost = req.get('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host') || '';
+  if (!rawHost || !/^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost)) {
+    return 'https://sciencebit.com.br';
+  }
+  return `${proto}://${rawHost}`;
+}
+
+async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMetadata | null> {
+  if (!/^[a-z0-9-]{2,140}$/.test(slug)) return null;
+  const projectId = firebaseConfig.projectId;
+  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+  if (!projectId) return null;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      projectId
+    )}/databases/${encodeURIComponent(databaseId)}/documents:runQuery`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'articles' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'status' },
+              op: 'EQUAL',
+              value: { stringValue: 'published' },
+            },
+          },
+          select: {
+            fields: [
+              { fieldPath: 'slug' },
+              { fieldPath: 'title' },
+              { fieldPath: 'excerpt' },
+              { fieldPath: 'seoTitle' },
+              { fieldPath: 'seoDescription' },
+              { fieldPath: 'coverImage' },
+              { fieldPath: 'status' },
+            ],
+          },
+          limit: 50,
+        },
+      }),
+    });
+
+    if (!response.ok) return null;
+    const rows = (await response.json()) as Array<{
+      document?: { fields?: Record<string, { stringValue?: string }> };
+    }>;
+
+    for (const row of rows) {
+      const fields = row?.document?.fields;
+      if (!fields) continue;
+      if (fields.slug?.stringValue === slug) {
+        const rawTitle = fields.seoTitle?.stringValue || fields.title?.stringValue || '';
+        const rawDesc = fields.seoDescription?.stringValue || fields.excerpt?.stringValue || '';
+        const rawCover = fields.coverImage?.stringValue || '';
+        if (!rawTitle) return null;
+        return {
+          slug,
+          title: rawTitle.slice(0, 160),
+          description: rawDesc.slice(0, 320),
+          coverImage: rawCover.slice(0, 1000),
+        };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function injectArticleMetaTags(
+  html: string,
+  meta: ArticleOgMetadata,
+  origin: string
+): string {
+  const fullTitle = escapeHtmlAttr(`${meta.title} | ScienceBit`);
+  const description = escapeHtmlAttr(meta.description || meta.title);
+  const articleUrl = escapeHtmlAttr(`${origin}/?artigo=${encodeURIComponent(meta.slug)}`);
+
+  let absoluteCover = `${origin}/cabecalho-desenvolvedor-4096x2304.jpg`;
+  const trimmedCover = meta.coverImage.trim();
+  if (/^https:\/\//i.test(trimmedCover)) {
+    absoluteCover = trimmedCover;
+  } else if (/^\/[a-zA-Z0-9_./-]+$/.test(trimmedCover)) {
+    absoluteCover = `${origin}${trimmedCover}`;
+  }
+  const safeCover = escapeHtmlAttr(absoluteCover);
+
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${fullTitle}</title>`)
+    .replace(
+      /<meta\s+name="description"[\s\S]*?\/?>/i,
+      () => `<meta name="description" content="${description}" />`
+    )
+    .replace(
+      /<link\s+rel="canonical"[\s\S]*?\/?>/i,
+      () => `<link rel="canonical" href="${articleUrl}" />`
+    )
+    .replace(
+      /<meta\s+property="og:type"[\s\S]*?\/?>/i,
+      () => `<meta property="og:type" content="article" />`
+    )
+    .replace(
+      /<meta\s+property="og:url"[\s\S]*?\/?>/i,
+      () => `<meta property="og:url" content="${articleUrl}" />`
+    )
+    .replace(
+      /<meta\s+property="og:title"[\s\S]*?\/?>/i,
+      () => `<meta property="og:title" content="${fullTitle}" />`
+    )
+    .replace(
+      /<meta\s+property="og:description"[\s\S]*?\/?>/i,
+      () => `<meta property="og:description" content="${description}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image"[\s\S]*?\/?>/i,
+      () => `<meta property="og:image" content="${safeCover}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:title"[\s\S]*?\/?>/i,
+      () => `<meta name="twitter:title" content="${fullTitle}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:description"[\s\S]*?\/?>/i,
+      () => `<meta name="twitter:description" content="${description}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"[\s\S]*?\/?>/i,
+      () => `<meta name="twitter:image" content="${safeCover}" />`
+    );
+}
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -236,9 +422,48 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    // Inject dynamic Open Graph & Twitter tags when sharing an article URL (/?artigo=<slug>)
+    app.get('/', async (req, res, next) => {
+      const slug = typeof req.query.artigo === 'string' ? req.query.artigo.trim() : '';
+      if (!slug) return next();
+
+      try {
+        const articleMeta = await fetchPublishedArticleOgBySlug(slug);
+        if (!articleMeta) return next();
+
+        const rawHtml = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const withOg = injectArticleMetaTags(transformed, articleMeta, resolveRequestOrigin(req));
+        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(withOg);
+      } catch (err) {
+        console.error('Error injecting dev article OG tags:', err);
+        return next();
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    const distIndexPath = path.join(distPath, 'index.html');
+
+    app.get('/', async (req, res, next) => {
+      const slug = typeof req.query.artigo === 'string' ? req.query.artigo.trim() : '';
+      if (!slug) return next();
+
+      try {
+        const articleMeta = await fetchPublishedArticleOgBySlug(slug);
+        if (!articleMeta) return next();
+
+        const rawHtml = fs.readFileSync(distIndexPath, 'utf-8');
+        const withOg = injectArticleMetaTags(rawHtml, articleMeta, resolveRequestOrigin(req));
+        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(withOg);
+      } catch (err) {
+        console.error('Error injecting prod article OG tags:', err);
+        return next();
+      }
+    });
+
     app.use(express.static(distPath));
 
     app.get('/politica-de-privacidade', (_req, res) => {
@@ -248,8 +473,21 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'privacy.html'));
     });
 
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    app.get('*', async (req, res) => {
+      const slug = typeof req.query.artigo === 'string' ? req.query.artigo.trim() : '';
+      if (slug) {
+        try {
+          const articleMeta = await fetchPublishedArticleOgBySlug(slug);
+          if (articleMeta) {
+            const rawHtml = fs.readFileSync(distIndexPath, 'utf-8');
+            const withOg = injectArticleMetaTags(rawHtml, articleMeta, resolveRequestOrigin(req));
+            return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(withOg);
+          }
+        } catch (err) {
+          console.error('Error injecting fallback article OG tags:', err);
+        }
+      }
+      return res.sendFile(distIndexPath);
     });
   }
 

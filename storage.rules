@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'camera3.tuca@gmail.com';
+    }
+
+    // Article cover and inline images uploaded via Content Studio
+    match /articles/{folder}/{fileName} {
+      allow read: if folder in ['covers', 'inline'];
+      allow create, update: if isVerifiedAdmin()
+        && folder in ['covers', 'inline']
+        && fileName.size() <= 160
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+      allow delete: if isVerifiedAdmin() && folder in ['covers', 'inline'];
+    }
+  }
+}
