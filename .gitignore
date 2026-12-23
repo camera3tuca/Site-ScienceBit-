@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+.venv/
+__pycache__/
+google-ads.yaml
+client_secret*.json
+public/playstore/wallstreet-ads/*.mp4
+
+

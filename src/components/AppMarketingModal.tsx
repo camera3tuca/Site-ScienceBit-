@@ -171,7 +171,7 @@ Desenvolvido por ScienceBit Computer (sciencebit.com.br).`
     },
     {
       id: 'wallstreet',
-      name: 'Wall Street Scanner Pro',
+      name: 'Wall Street Scanner',
       packageId: 'com.sciencebit.wallstreetscanner',
       category: 'NYSE & NASDAQ (US$)',
       icon: TrendingUp,
@@ -179,26 +179,36 @@ Desenvolvido por ScienceBit Computer (sciencebit.com.br).`
       color: 'text-purple-400',
       bgGradient: 'from-purple-600 to-indigo-600',
       playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
-      tagline: 'Scanner quantitativo S&P 500 e Nasdaq 100 com Triple Screen de Elder e Fibonacci',
-      description: 'Escaneamento em tempo real de mais de 250 ações e ETFs norte-americanos (S&P 500, Nasdaq 100, Dow Jones, Russell 2000). Sobrevenda RSI(14), Triple Screen de Alexander Elder e Golden Zone de Fibonacci.',
-      whatsappMessage: '📈 *Wall Street Scanner Pro (NYSE & NASDAQ) no Google Play!*\n\nMonitore mais de 250 ações e ETFs americanos (S&P 500, Nasdaq 100, Dow Jones) em tempo real: scanner automático de sobrevenda RSI(14), estratégia Triple Screen de Alexander Elder e níveis de Fibonacci.\n\n📲 *Baixe no Google Play:*\nhttps://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
-      linkedinPost: '📊 Para investidores que acompanham o mercado norte-americano, desenvolvi o **Wall Street Scanner Pro**, disponível no Google Play!\n\nO app monitora mais de 250 ações e ETFs do S&P 500, Nasdaq 100, Dow Jones e Russell 2000 com scanner automático de sobrevenda, estratégia Triple Screen de Alexander Elder e retrações de Fibonacci (Golden Zone).\n\nDisponível no Google Play: https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner\n\n#WallStreet #NYSE #NASDAQ #SwingTrade #Fintech #GooglePlay #ScienceBit',
-      communityPost: 'Para quem acompanha ações americanas (S&P 500 e Nasdaq 100): publiquei o Wall Street Scanner Pro na Play Store. Ele faz varredura de RSI sobrevendido, Triple Screen de Elder e Fibonacci Golden Zone em tempo real.\n\nLink na Play Store: https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
-      asoKeywords: ['scanner acoes eua', 'nyse nasdaq stock scanner', 'swing trade wall street', 'triple screen elder', 'fibonacci acoes', 'sp500 scanner'],
-      recommendedTitle: 'Wall Street Scanner: Ações EUA',
-      shortDescIdea: 'Scanner quantitativo S&P 500 e Nasdaq com Triple Screen de Elder e Fibonacci.',
-      fullPlayStoreDescription: `Wall Street Scanner Pro é uma plataforma analítica e quantitativa desenvolvida pela ScienceBit Computer para monitoramento em tempo real de mais de 250 ações e ETFs do mercado norte-americano (S&P 500, Nasdaq 100, Dow Jones e Russell 2000).
+      tagline: 'Real-time US stock scanner (S&P 500 & Nasdaq) — 50 stocks free, ad-free, 5 languages',
+      description: 'Terminal quantitativo sem anúncios para +250 ações e ETFs dos EUA (S&P 500, Nasdaq 100, Dow Jones e Russell 2000). Comece grátis com 50 ativos ou desbloqueie até 100% de Wall Street nos planos Bronze, Prata e Ouro.',
+      whatsappMessage: '📈 *Wall Street Scanner (NYSE & NASDAQ) no Google Play!*\n\nComece grátis com 50 ações dos EUA (sem anúncios) e monitore S&P 500, Nasdaq 100 e Dow Jones em tempo real: RSI(14), Triple Screen de Elder, Mark Minervini e Fibonacci 61,8%. Planos Bronze, Prata e Ouro disponíveis.\n\n📲 *Baixe no Google Play:*\nhttps://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
+      linkedinPost: '📊 Atualização v2.0 do **Wall Street Scanner**, disponível no Google Play!\n\nAgora com Acesso Grátis para 50 ativos americanos (100% sem anúncios e sem coleta de dados) e planos Bronze, Prata e Ouro para liberar +250 ações e ETFs do S&P 500, Nasdaq 100, Dow Jones e Russell 2000, com RSI(14), Triple Screen de Alexander Elder, Trend Template de Mark Minervini e Fibonacci Golden Zone — em 5 idiomas.\n\nGoogle Play: https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner\n\n#WallStreet #NYSE #NASDAQ #SwingTrade #QuantitativeAnalysis #GooglePlay #ScienceBit',
+      communityPost: 'For anyone tracking US equities (S&P 500 & Nasdaq 100): Wall Street Scanner v2.0 is live on Google Play — ad-free, zero data collection, 50 US stocks free to start, with RSI(14), Elder Triple Screen, Minervini Trend Template & auto Fibonacci 61.8%.\n\nGoogle Play: https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
+      asoKeywords: ['us stock oversold scanner', 'sp500 nasdaq stock screener', 'swing trade wall street', 'elder triple screen app', 'minervini trend template', 'fibonacci stock scanner', 'scanner acoes eua'],
+      recommendedTitle: 'Wall Street Scanner: US Stocks',
+      shortDescIdea: 'Ad-free US stock scanner: 50 stocks free, RSI(14), Elder, Minervini & Fibonacci.',
+      fullPlayStoreDescription: `Wall Street Scanner is an ad-free, privacy-first quantitative market scanner built by ScienceBit Computer for real-time technical analysis of 250+ US stocks and ETFs across the S&P 500, Nasdaq 100, Dow Jones, and Russell 2000.
 
-📈 DIFERENCIAIS TÉCNICOS E QUANTITATIVOS:
-• Scanner Automático de Sobrevenda e Desvio: identifica instantaneamente ações descontadas com RSI(14) sobrevendido, Estocástico Lento e afastamento estatístico das médias móveis.
-• Estratégia Triple Screen de Alexander Elder: validação automática em múltiplos tempos gráficos (tendência semanal, recuo diário e gatilho de entrada).
-• Retração e Expansão de Fibonacci (Golden Zone): mapeamento automático dos níveis de 38.2%, 50% e 61.8% para identificar suportes institucionais em dólar (US$).
-• Gestão de Risco e Stops Técnicos: estimativas quantitativas de relação Risco/Retorno, suportes, resistências e Guia Didático do Trader integrado.
+🚀 START FREE & SCALE FLEXIBLY (GOOGLE PLAY PLANS):
+• Free Access: Scan 50 leading US stocks and ETFs with zero ads.
+• Bronze Plan: Unlock 1/3 of all Wall Street assets.
+• Silver Plan: Unlock 2/3 of all Wall Street assets.
+• Gold Plan: Unlock 100% of Wall Street coverage (250+ US stocks & ETFs).
 
-🌐 IDEAL PARA INVESTIDORES GLOBAIS:
-Acompanhe gigantes de tecnologia (Big Techs), REITs, ETFs setoriais e índices americanos em uma interface rápida, profissional e em português.
+📈 INSTITUTIONAL TECHNICAL & QUANTITATIVE TOOLS:
+• Automated Oversold Scanner: Spot statistically stretched US equities using RSI(14), Slow Stochastic (14, 3), Bollinger Bands, MACD, and EMA 9/21/50/200 alignment.
+• Dr. Alexander Elder's Triple Screen System: Multi-timeframe alignment combining Weekly Tide (EMA), Daily Wave oscillators, and technical breakout triggers.
+• Mark Minervini Trend Template: Automated Stage 2 uptrend checklist verifying moving average alignment and relative strength.
+• Automatic Fibonacci Golden Zone (38.2%, 50%, 61.8%): Instant support mapping plus Hammer & Pinbar candlestick confirmation alerts.
+• Integrated Trade Risk Simulator: Visualize technical entry zones, stop-loss levels, EMA 21 targets, and Risk/Reward payoff ratios.
+• Real-Time Wall Street News & Sentiment: Track corporate catalysts and market sentiment feeds.
 
-⚠️ AVISO LEGAL: Ferramenta de caráter estritamente analítico, quantitativo e educacional. Não constitui recomendação de compra ou venda de ativos.`
+🌐 BUILT FOR GLOBAL TRADERS:
+• Ultra-fast Dark Terminal UI optimized for phones and tablets.
+• Seamless 5-language support: English, Portuguese, Spanish, French, and German.
+• Privacy-First: Zero ads, zero data collection, and zero third-party data sharing.
+
+⚠️ DISCLAIMER: Wall Street Scanner is strictly an educational and analytical tool designed to assist with technical market research. It does not provide personalized investment advice, brokerage services, or guarantee financial returns. Always manage risk responsibly.`
     },
     {
       id: 'monitorb3',

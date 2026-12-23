@@ -1,0 +1,14 @@
+# Copie este arquivo para google-ads.yaml na mesma pasta e preencha suas credenciais OAuth2.
+# IMPORTANTE: developer_token foi descontinuado em 9 de setembro de 2026 e não é mais necessário.
+# O nível de acesso (Test / Explorer / Basic / Standard) agora pertence ao projeto Google Cloud
+# dono do seu client_id OAuth2.
+
+client_id: INSERT_OAUTH2_CLIENT_ID_HERE
+client_secret: INSERT_OAUTH2_CLIENT_SECRET_HERE
+refresh_token: INSERT_OAUTH2_REFRESH_TOKEN_HERE
+
+# Opcional: descomente se a conta de anúncios for acessada por meio de uma Conta de Administrador (MCC)
+# (resolve o erro USER_PERMISSION_DENIED). Use apenas 10 dígitos, sem hífens.
+# login_customer_id: INSERT_10_DIGIT_MANAGER_ACCOUNT_ID_HERE
+
+use_proto_plus: true
