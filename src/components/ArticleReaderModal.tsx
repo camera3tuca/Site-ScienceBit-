@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Article, APP_CATALOG } from '../lib/articles';
-import { isSafeImageUrl, parseYouTubeUrl, type ParsedYouTubeVideo } from '../lib/media';
+import {
+  isSafeImageUrl,
+  parseArticleVideoUrl,
+  parseYouTubeUrl,
+  type ParsedArticleVideo,
+  type ParsedYouTubeVideo,
+} from '../lib/media';
 import {
   X,
   Play,
@@ -137,6 +143,44 @@ function renderYouTubePlayer(
   );
 }
 
+function renderMp4VideoPlayer(
+  videoUrl: string,
+  posterUrl: string | undefined,
+  title: string,
+  key: React.Key
+): React.ReactNode {
+  return (
+    <div
+      key={key}
+      className="my-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm"
+    >
+      <video
+        src={videoUrl}
+        poster={posterUrl}
+        title={title}
+        controls
+        playsInline
+        preload="metadata"
+        className="w-full max-h-[540px] block mx-auto bg-slate-950"
+      />
+    </div>
+  );
+}
+
+function renderArticleVideoPlayer(
+  video: ParsedArticleVideo,
+  title: string,
+  key: React.Key,
+  posterUrl?: string
+): React.ReactNode {
+  if (video.kind === 'youtube') {
+    return renderYouTubePlayer(video.youtube, title, key);
+  }
+  return renderMp4VideoPlayer(video.canonicalUrl, posterUrl, title, key);
+}
+
+const INLINE_VIDEO_TAG_REGEX = /^\[video\]\((\S+)\)$/i;
+
 function parseSingleMediaLine(line: string, key: React.Key, articleTitle: string): React.ReactNode | null {
   const trimmed = line.trim();
   if (!trimmed) return null;
@@ -176,11 +220,19 @@ function parseSingleMediaLine(line: string, key: React.Key, articleTitle: string
     }
   }
 
-  // Also support a standalone YouTube URL placed on its own line
-  if (/^https?:\/\/\S+$/i.test(trimmed)) {
-    const parsed = parseYouTubeUrl(trimmed);
+  const videoTagMatch = trimmed.match(INLINE_VIDEO_TAG_REGEX);
+  if (videoTagMatch) {
+    const parsed = parseArticleVideoUrl(videoTagMatch[1]);
     if (parsed) {
-      return renderYouTubePlayer(parsed, `Vídeo: ${articleTitle}`, key);
+      return renderArticleVideoPlayer(parsed, `Vídeo: ${articleTitle}`, key);
+    }
+  }
+
+  // Also support a standalone YouTube or Storage MP4 URL placed on its own line
+  if (/^https?:\/\/\S+$/i.test(trimmed)) {
+    const parsed = parseArticleVideoUrl(trimmed);
+    if (parsed) {
+      return renderArticleVideoPlayer(parsed, `Vídeo: ${articleTitle}`, key);
     }
   }
 
@@ -353,7 +405,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
   if (!article) return null;
 
   const appMeta = APP_CATALOG.find((a) => a.id === article.appId);
-  const featuredVideo = parseYouTubeUrl(article.videoUrl || '');
+  const featuredVideo = parseArticleVideoUrl(article.videoUrl || '');
   const articleUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/?artigo=${encodeURIComponent(article.slug)}`
@@ -461,9 +513,14 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
             </a>
           </div>
 
-          {/* Optional Featured YouTube Video */}
+          {/* Optional Featured Video (YouTube or Storage MP4) */}
           {featuredVideo &&
-            renderYouTubePlayer(featuredVideo, `Vídeo do artigo: ${article.title}`, 'featured-video')}
+            renderArticleVideoPlayer(
+              featuredVideo,
+              `Vídeo do artigo: ${article.title}`,
+              'featured-video',
+              article.coverImage
+            )}
 
           {/* Structured Paragraphs, Inline Images & Inline Videos */}
           <div className="space-y-4">{renderStructuredContent(article.content, article.title)}</div>

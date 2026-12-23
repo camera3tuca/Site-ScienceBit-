@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { db, handleFirestoreError, OperationType } from './firebase';
-import { parseYouTubeUrl } from './media';
+import { parseArticleVideoUrl } from './media';
 
 export type AppCatalogId =
   | 'climaradarpro'
@@ -233,13 +233,13 @@ export function sanitizeArticleDraft(input: ArticleDraftInput): ArticleDraftInpu
   const rawVideoUrl = (input.videoUrl || '').trim();
   let videoUrl = '';
   if (rawVideoUrl) {
-    const parsedVideo = parseYouTubeUrl(rawVideoUrl);
+    const parsedVideo = parseArticleVideoUrl(rawVideoUrl);
     if (!parsedVideo) {
       throw new Error(
-        'Link do YouTube inválido. Cole um link do YouTube normal (youtube.com/watch?v=...), youtu.be ou Shorts.'
+        'Link de vídeo inválido. Cole um link do YouTube (youtube.com/watch?v=..., youtu.be ou Shorts) ou vídeo MP4 do Firebase Storage.'
       );
     }
-    videoUrl = parsedVideo.canonicalUrl.slice(0, 300);
+    videoUrl = parsedVideo.canonicalUrl.slice(0, 600);
   }
 
   const status = input.status === 'draft' ? 'draft' : 'published';

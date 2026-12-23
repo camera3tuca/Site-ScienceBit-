@@ -99,9 +99,9 @@
         },
         "videoUrl": {
           "type": "string",
-          "description": "Optional YouTube video URL (watch, youtu.be, or shorts) featured in the article.",
-          "maxLength": 300,
-          "pattern": "^(|https://(www\\.|m\\.)?(youtube\\.com/(watch\\?v=[a-zA-Z0-9_-]{11}.*|shorts/[a-zA-Z0-9_-]{11}.*|embed/[a-zA-Z0-9_-]{11}.*)|youtu\\.be/[a-zA-Z0-9_-]{11}.*))$"
+          "description": "Optional YouTube video URL (watch, youtu.be, or shorts) or project Firebase Storage MP4 video URL featured in the article.",
+          "maxLength": 600,
+          "pattern": "^(|https://(www\\.|m\\.)?(youtube\\.com/(watch\\?v=[a-zA-Z0-9_-]{11}.*|shorts/[a-zA-Z0-9_-]{11}.*|embed/[a-zA-Z0-9_-]{11}.*)|youtu\\.be/[a-zA-Z0-9_-]{11}.*)|https://firebasestorage\\.googleapis\\.com/v0/b/agro-482723\\.firebasestorage\\.app/o/articles%2Fvideos%2F[a-zA-Z0-9_.%-]+\\.mp4(\\?[a-zA-Z0-9_=&%-]+)?)$"
         },
         "status": {
           "type": "string",

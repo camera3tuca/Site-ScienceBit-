@@ -9,7 +9,7 @@ service cloud.firestore {
 
     // Global hardened helper primitives
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function incoming() {
@@ -28,27 +28,36 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
-    function isBootstrappedAdmin() {
+    function isAdmin() {
       return isVerifiedUser() && request.auth.token.email == 'camera3.tuca@gmail.com';
     }
 
-    function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+    function isValidTag(tag) {
+      return tag is string && tag.size() >= 1 && tag.size() <= 40;
     }
 
     function isValidTags(tags) {
       return tags is list
         && tags.size() <= 8
-        && (tags.size() == 0 || (tags[0] is string && tags[0].size() >= 1 && tags[0].size() <= 40));
+        && (tags.size() <= 0 || isValidTag(tags[0]))
+        && (tags.size() <= 1 || isValidTag(tags[1]))
+        && (tags.size() <= 2 || isValidTag(tags[2]))
+        && (tags.size() <= 3 || isValidTag(tags[3]))
+        && (tags.size() <= 4 || isValidTag(tags[4]))
+        && (tags.size() <= 5 || isValidTag(tags[5]))
+        && (tags.size() <= 6 || isValidTag(tags[6]))
+        && (tags.size() <= 7 || isValidTag(tags[7]));
     }
 
     function isValidOptionalVideoUrl(data) {
       return !('videoUrl' in data) || (
         data.videoUrl is string
-        && data.videoUrl.size() <= 300
-        && data.videoUrl.matches('^(|https://(www\\.|m\\.)?(youtube\\.com/(watch\\?v=[a-zA-Z0-9_\\-]{11}.*|shorts/[a-zA-Z0-9_\\-]{11}.*|embed/[a-zA-Z0-9_\\-]{11}.*)|youtu\\.be/[a-zA-Z0-9_\\-]{11}.*))$')
+        && data.videoUrl.size() <= 600
+        && (
+          data.videoUrl == ''
+          || data.videoUrl.matches('^https://(www[.]|m[.])?(youtube[.]com/(watch[?]v=[a-zA-Z0-9_-]{11}([&#][a-zA-Z0-9_=&%./-]+)?|shorts/[a-zA-Z0-9_-]{11}([?&#][a-zA-Z0-9_=&%./-]+)?|embed/[a-zA-Z0-9_-]{11}([?&#][a-zA-Z0-9_=&%./-]+)?)|youtu[.]be/[a-zA-Z0-9_-]{11}([?&#][a-zA-Z0-9_=&%./-]+)?)$')
+          || data.videoUrl.matches('^https://firebasestorage[.]googleapis[.]com/v0/b/agro-482723[.]firebasestorage[.]app/o/articles%2Fvideos%2F[a-zA-Z0-9_.%-]+[.]mp4([?][a-zA-Z0-9_=&%-]+)?$')
+        )
       );
     }
 
@@ -73,7 +82,7 @@ service cloud.firestore {
         && data.appId in ['climaradarpro', 'meudinheiro', 'wallstreetscanner', 'monitorb3', 'swingtradeai', 'geral']
         && data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 80
         && data.appPlayUrl is string && data.appPlayUrl.size() >= 10 && data.appPlayUrl.size() <= 300
-        && data.appPlayUrl.matches('^https://play\\.google\\.com/store/apps/.*$')
+        && data.appPlayUrl.matches('^https://play[.]google[.]com/store/apps/[^[:space:]]+$')
         && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
         && isValidTags(data.tags)
         && data.seoTitle is string && data.seoTitle.size() >= 5 && data.seoTitle.size() <= 90
@@ -81,7 +90,7 @@ service cloud.firestore {
         && data.whatsappCopy is string && data.whatsappCopy.size() >= 10 && data.whatsappCopy.size() <= 1200
         && data.instagramCopy is string && data.instagramCopy.size() >= 10 && data.instagramCopy.size() <= 1800
         && data.coverImage is string && data.coverImage.size() >= 1 && data.coverImage.size() <= 1000
-        && data.coverImage.matches('^(/[a-zA-Z0-9_./-]+|https://.*)$')
+        && data.coverImage.matches('^(/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*|https://[^[:space:]]+)$')
         && isValidOptionalVideoUrl(data)
         && data.status is string && data.status in ['draft', 'published']
         && data.authorId is string && isValidId(data.authorId)
@@ -90,18 +99,11 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    function isValidAdminRecord(data) {
-      return data.keys().hasAll(['role', 'createdAt'])
-        && data.keys().hasOnly(['role', 'createdAt'])
-        && data.role is string && data.role == 'admin'
-        && data.createdAt is timestamp;
-    }
-
     // Collection: /articles/{articleId}
     match /articles/{articleId} {
       // Public can read published articles; verified admin can read drafts and published
       allow get: if isValidId(articleId) && (
-        existing().status == 'published' || isAdmin()
+        (resource != null && resource.data.get('status', '') == 'published') || isAdmin()
       );
 
       // Query Enforcer: public list queries MUST filter status == 'published'; admins can list all
@@ -122,30 +124,14 @@ service cloud.firestore {
         && incoming().authorId == existing().authorId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (
-          // Action: Edit content, media, or publish/unpublish article (Admin only)
-          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'title', 'slug', 'excerpt', 'content', 'appId', 'appName',
-            'appPlayUrl', 'category', 'tags', 'seoTitle', 'seoDescription',
-            'whatsappCopy', 'instagramCopy', 'coverImage', 'videoUrl', 'status', 'updatedAt'
-          ])
-        );
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'excerpt', 'content', 'appId', 'appName',
+          'appPlayUrl', 'category', 'tags', 'seoTitle', 'seoDescription',
+          'whatsappCopy', 'instagramCopy', 'coverImage', 'videoUrl', 'status', 'updatedAt'
+        ]);
 
       allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
-    }
-
-    // Collection: /admins/{adminId}
-    match /admins/{adminId} {
-      allow get: if isVerifiedUser() && isValidId(adminId) && (
-        request.auth.uid == adminId || isBootstrappedAdmin()
-      );
-      allow list: if isBootstrappedAdmin();
-      allow create: if isBootstrappedAdmin()
-        && isValidId(adminId)
-        && isValidAdminRecord(incoming())
-        && incoming().createdAt == request.time;
-      allow update: if false;
-      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
     }
   }
 }

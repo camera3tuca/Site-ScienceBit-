@@ -65,6 +65,43 @@ export function parseYouTubeUrl(rawUrl: string): ParsedYouTubeVideo | null {
   };
 }
 
+const STORAGE_MP4_VIDEO_REGEX =
+  /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/agro-482723\.firebasestorage\.app\/o\/articles%2Fvideos%2F[a-zA-Z0-9_.%-]+\.mp4(\?[a-zA-Z0-9_=&%-]+)?$/;
+
+export type ParsedArticleVideo =
+  | {
+      kind: 'youtube';
+      canonicalUrl: string;
+      youtube: ParsedYouTubeVideo;
+    }
+  | {
+      kind: 'mp4';
+      canonicalUrl: string;
+    };
+
+export function parseArticleVideoUrl(rawUrl: string): ParsedArticleVideo | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  const yt = parseYouTubeUrl(trimmed);
+  if (yt) {
+    return {
+      kind: 'youtube',
+      canonicalUrl: yt.canonicalUrl,
+      youtube: yt,
+    };
+  }
+
+  if (trimmed.length <= 600 && STORAGE_MP4_VIDEO_REGEX.test(trimmed)) {
+    return {
+      kind: 'mp4',
+      canonicalUrl: trimmed,
+    };
+  }
+
+  return null;
+}
+
 export function isSafeImageUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
