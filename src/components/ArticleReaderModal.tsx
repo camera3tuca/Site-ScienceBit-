@@ -17,6 +17,8 @@ import {
   Calendar,
   Tag,
   Share2,
+  Sparkles,
+  Clock,
 } from 'lucide-react';
 
 interface ArticleReaderModalProps {
@@ -338,7 +340,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
     const prevTitle = document.title;
     const articleFullTitle = `${article.seoTitle || article.title} | ScienceBit`;
     const articleDesc = article.seoDescription || article.excerpt;
-    const articleCanonicalUrl = `${window.location.origin}/?artigo=${encodeURIComponent(article.slug)}`;
+    const articleCanonicalUrl = `${window.location.origin}/artigo/${encodeURIComponent(article.slug)}`;
     const absoluteCoverUrl = /^https?:\/\//i.test(article.coverImage)
       ? article.coverImage
       : `${window.location.origin}${article.coverImage.startsWith('/') ? '' : '/'}${article.coverImage}`;
@@ -369,7 +371,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
     jsonLdScript.id = 'sciencebit-article-jsonld';
     jsonLdScript.textContent = JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Article',
+      '@type': 'BlogPosting',
       headline: article.title,
       description: articleDesc,
       image: absoluteCoverUrl,
@@ -408,8 +410,15 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
   const featuredVideo = parseArticleVideoUrl(article.videoUrl || '');
   const articleUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?artigo=${encodeURIComponent(article.slug)}`
-      : `https://sciencebit.com.br/?artigo=${encodeURIComponent(article.slug)}`;
+      ? `${window.location.origin}/artigo/${encodeURIComponent(article.slug)}`
+      : `https://sciencebit.com.br/artigo/${encodeURIComponent(article.slug)}`;
+
+  const wordCount = (article.content || '').trim().split(/\s+/).filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(wordCount / 190));
+
+  const aiStudyPrompt = `Resuma e explique os principais pontos técnicos deste artigo oficial da ScienceBit Computer sobre ${article.appName}: ${articleUrl}`;
+  const chatGptStudyUrl = `https://chatgpt.com/?q=${encodeURIComponent(aiStudyPrompt)}`;
+  const perplexityStudyUrl = `https://www.perplexity.ai/search?q=${encodeURIComponent(aiStudyPrompt)}`;
 
   const formattedDate = new Date(article.createdAtMs).toLocaleDateString('pt-BR', {
     day: '2-digit',
@@ -511,6 +520,45 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({ article,
               <span>Baixar no Google Play</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+          </div>
+
+          {/* TL;DR Summary + Ask ChatGPT / Perplexity GEO Box */}
+          <div className="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-800">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <span>Resumo Rápido (TL;DR)</span>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                <Clock className="w-3 h-3" />
+                <span>Leitura: ~{readingMinutes} min</span>
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+              {article.excerpt}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href={chatGptStudyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition-colors"
+              >
+                <Sparkles className="w-3 h-3 text-emerald-400" />
+                <span>Resumir no ChatGPT</span>
+                <ExternalLink className="w-3 h-3 text-slate-400" />
+              </a>
+              <a
+                href={perplexityStudyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-bold transition-colors"
+              >
+                <Sparkles className="w-3 h-3 text-blue-600" />
+                <span>Explorar no Perplexity</span>
+                <ExternalLink className="w-3 h-3 text-slate-400" />
+              </a>
+            </div>
           </div>
 
           {/* Optional Featured Video (YouTube or Storage MP4) */}

@@ -10,6 +10,7 @@ import {
   persistLanguage,
   type SiteLang,
 } from '../lib/i18n';
+import { AiAssistantWidget } from './AiAssistantWidget';
 import {
   Phone,
   Mail,
@@ -29,6 +30,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ZoomIn,
   Download,
   BookOpen,
@@ -38,6 +40,10 @@ import {
   Globe,
   Film,
   Images,
+  Search,
+  Bot,
+  Compass,
+  HelpCircle,
 } from 'lucide-react';
 
 interface SitePreviewProps {
@@ -252,6 +258,17 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
   const [playingLandscape, setPlayingLandscape] = useState<boolean>(false);
   const [playingShorts, setPlayingShorts] = useState<boolean>(false);
   const [articleAppFilter, setArticleAppFilter] = useState<string>('all');
+  const [blogSearchQuery, setBlogSearchQuery] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('busca');
+      return q ? q.trim().slice(0, 120) : '';
+    }
+    return '';
+  });
+  const [recommenderGoal, setRecommenderGoal] = useState<'us' | 'b3' | 'finance' | 'weather'>('us');
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [aiOpenSignal, setAiOpenSignal] = useState<number>(0);
+  const [aiPrefill, setAiPrefill] = useState<string>('');
   const [visibleArticleCount, setVisibleArticleCount] = useState<number>(7);
   const [formSent, setFormSent] = useState(false);
   const [formData, setFormData] = useState({
@@ -266,6 +283,11 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     images: string[];
     currentIndex: number;
   } | null>(null);
+
+  const openAiWithPrompt = (prefill = '') => {
+    setAiPrefill(prefill);
+    setAiOpenSignal((prev) => prev + 1);
+  };
 
   useEffect(() => {
     persistLanguage(lang);
@@ -301,10 +323,24 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
   const activeApp =
     localizedApps.find((a) => a.id === selectedAppId) || localizedApps[0];
 
-  const filteredArticles =
-    articleAppFilter === 'all'
-      ? articles
-      : articles.filter((a) => a.appId === articleAppFilter);
+  const normalizedBlogQuery = blogSearchQuery
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const filteredArticles = articles.filter((a) => {
+    if (articleAppFilter !== 'all' && a.appId !== articleAppFilter) return false;
+    if (!normalizedBlogQuery) return true;
+    const hay = `${a.title} ${a.excerpt} ${a.appName} ${a.category} ${a.tags.join(' ')} ${a.content.slice(0, 800)}`
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    return normalizedBlogQuery
+      .split(/\s+/)
+      .filter(Boolean)
+      .every((tok) => hay.includes(tok));
+  });
 
   const featuredArticle =
     filteredArticles.length > 0 ? filteredArticles[0] : null;
@@ -1048,6 +1084,147 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
             </div>
           </div>
 
+          {/* Interactive 3-Click Smart App Recommender + AI Assistant CTA */}
+          {(() => {
+            const isPt = lang === 'pt';
+            const goals: Array<{
+              id: 'us' | 'b3' | 'finance' | 'weather';
+              label: string;
+              appId: string;
+              reason: string;
+              aiQuestion: string;
+            }> = [
+              {
+                id: 'us',
+                label: isPt ? '📈 Ações EUA (NYSE / NASDAQ)' : '📈 US Stocks (NYSE / NASDAQ)',
+                appId: 'wallstreetscanner',
+                reason: isPt
+                  ? 'Comece grátis com 50 ativos sem anúncios (RSI, Triple Screen de Elder, Minervini e Fibonacci 61,8%) ou acompanhe o pré-lançamento do Radar Wall Street.'
+                  : 'Start free with 50 ad-free US stocks (RSI, Elder Triple Screen, Minervini & Fibo 61.8%), or follow the upcoming Radar Wall Street release.',
+                aiQuestion: isPt
+                  ? 'Como o Wall Street Scanner analisa ações dos EUA?'
+                  : 'How does Wall Street Scanner scan US stocks?',
+              },
+              {
+                id: 'b3',
+                label: isPt ? '🇧🇷 Ações Brasil (B3 & FIIs)' : '🇧🇷 Brazil Stocks (B3 & FIIs)',
+                appId: 'monitorb3',
+                reason: isPt
+                  ? 'Monitore sobrevenda na B3 em tempo real com IFR/RSI, Bollinger, Elder e Minervini, além do Swing Trade AI e do futuro Radar B3.'
+                  : 'Scan oversold B3 Brazilian stocks in real time with RSI, Bollinger Bands, Elder & Minervini, plus Swing Trade AI and upcoming Radar B3.',
+                aiQuestion: isPt
+                  ? 'Qual a diferença entre Monitor B3 e Swing Trade AI?'
+                  : 'What is the difference between Monitor B3 and Swing Trade AI?',
+              },
+              {
+                id: 'finance',
+                label: isPt ? '💰 Finanças Offline (Sem Nuvem)' : '💰 100% Offline Personal Finance',
+                appId: 'meudinheiro',
+                reason: isPt
+                  ? 'Seus gastos, cartões e extratos OFX/CSV ficam 100% privados apenas no seu aparelho Android, sem envio a terceiros.'
+                  : 'Your expenses, credit cards, and OFX/CSV bank statements stay 100% private on your Android device — zero cloud lock-in.',
+                aiQuestion: isPt
+                  ? 'O Meu Dinheiro funciona 100% offline e importa OFX?'
+                  : 'Does Meu Dinheiro work 100% offline and import OFX?',
+              },
+              {
+                id: 'weather',
+                label: isPt ? '🌧️ Clima & Radar Doppler' : '🌧️ Live Doppler Weather Radar',
+                appId: 'climaradarpro',
+                reason: isPt
+                  ? 'Acompanhe chuva ao vivo no Radar Doppler, satélite orbital HD, alertas de tempestades severas e gere boletins para WhatsApp.'
+                  : 'Track live Doppler rain radar, HD orbital satellite maps, severe storm alerts, and shareable weather bulletins.',
+                aiQuestion: isPt
+                  ? 'Quais recursos o Clima & Radar PRO oferece?'
+                  : 'What features does Clima & Radar PRO include?',
+              },
+            ];
+            const chosenGoal = goals.find((g) => g.id === recommenderGoal) || goals[0];
+            const chosenApp =
+              localizedApps.find((a) => a.id === chosenGoal.appId) || localizedApps[0];
+
+            return (
+              <div className="bg-gradient-to-r from-indigo-950/90 via-slate-950 to-slate-950 rounded-2xl p-5 border border-indigo-500/35 shadow-xl space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-cyan-300">
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>
+                        {isPt
+                          ? 'Recomendador Inteligente ScienceBit'
+                          : 'ScienceBit Smart App Finder'}
+                      </span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-black text-white">
+                      {isPt
+                        ? 'Qual aplicativo ScienceBit combina com o seu objetivo?'
+                        : 'Which ScienceBit app fits your goal best?'}
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openAiWithPrompt(chosenGoal.aiQuestion)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>{isPt ? 'Perguntar à IA agora' : 'Ask ScienceBit AI'}</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {goals.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => {
+                        setRecommenderGoal(g.id);
+                        setSelectedAppId(g.appId);
+                      }}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        recommenderGoal === g.id
+                          ? 'bg-emerald-600 text-white border-emerald-400 shadow-md'
+                          : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500 hover:text-white'
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <img
+                      src={chosenApp.iconUrl}
+                      alt={chosenApp.name}
+                      className="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="text-sm font-black text-white flex flex-wrap items-center gap-2">
+                        <span>{chosenApp.name}</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          {chosenApp.category}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">{chosenGoal.reason}</p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={chosenApp.playUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>{t.appsDownloadBtn}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Slim Official Developer Banner & Asset Download Bar */}
           <div className="bg-slate-950 rounded-2xl p-4 sm:p-5 border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-4 flex items-center gap-3">
@@ -1181,6 +1358,78 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               )}
             </div>
           </div>
+
+          {/* Smart Search Bar + Quick Technical Topic Chips */}
+          {articles.length > 0 && (
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+              <div className="relative flex-1 max-w-xl">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={blogSearchQuery}
+                  onChange={(e) => {
+                    setBlogSearchQuery(e.target.value);
+                    setVisibleArticleCount(7);
+                  }}
+                  placeholder={
+                    lang === 'pt'
+                      ? 'Buscar artigos por tema ou indicador (ex: RSI, Fibonacci, Triple Screen, B3, Doppler, OFX)...'
+                      : 'Search guides by topic or indicator (e.g. RSI, Fibonacci, Triple Screen, Doppler, OFX)...'
+                  }
+                  className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white text-xs text-slate-900 outline-none transition-colors"
+                />
+                {blogSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setBlogSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {['RSI', 'Fibonacci', 'Triple Screen', 'B3', 'Doppler', 'OFX'].map((chip) => {
+                  const active = blogSearchQuery.toLowerCase() === chip.toLowerCase();
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        setBlogSearchQuery(active ? '' : chip);
+                        setVisibleArticleCount(7);
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-slate-100 hover:bg-blue-50 text-slate-700 border-slate-200 hover:border-blue-300'
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() =>
+                    openAiWithPrompt(
+                      blogSearchQuery
+                        ? lang === 'pt'
+                          ? `Explique sobre "${blogSearchQuery}" nos aplicativos ScienceBit`
+                          : `Explain "${blogSearchQuery}" across ScienceBit apps`
+                        : ''
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>{lang === 'pt' ? 'Perguntar à IA' : 'Ask AI'}</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {articlesLoading ? (
             <div className="space-y-4">
@@ -1724,6 +1973,113 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
         </div>
       </section>
 
+      {/* SECTION 4B: Perguntas Frequentes (FAQ — Google AI Overviews & ChatGPT GEO) */}
+      <section
+        id="faq"
+        className="py-10 sm:py-12 px-4 sm:px-6 bg-slate-900 text-white border-t border-slate-800"
+      >
+        <div className="max-w-4xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-cyan-400">
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>{lang === 'pt' ? 'Perguntas Frequentes (FAQ)' : 'Frequently Asked Questions'}</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                {lang === 'pt'
+                  ? 'Dúvidas comuns sobre os aplicativos ScienceBit'
+                  : 'Common questions about ScienceBit Android apps'}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openAiWithPrompt('')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-cyan-300 hover:text-white border border-slate-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>{lang === 'pt' ? 'Tirar outra dúvida com IA' : 'Ask another question via AI'}</span>
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {(lang === 'pt'
+              ? [
+                  {
+                    q: 'O aplicativo Wall Street Scanner é gratuito?',
+                    a: 'Sim. O Wall Street Scanner oferece acesso gratuito a 50 ativos norte-americanos sem anúncios e sem coleta de dados pessoais, com assinaturas opcionais no Google Play (Bronze, Prata e Ouro) para desbloquear até 100% dos mais de 250 ativos de NYSE e NASDAQ.',
+                  },
+                  {
+                    q: 'Quais indicadores técnicos o Wall Street Scanner e o Monitor Bolsa de Valores (B3) utilizam?',
+                    a: 'Os scanners quantitativos da ScienceBit combinam RSI/IFR (14 e 2), Estocástico Lento, Bandas de Bollinger, médias SMA/EMA, Triple Screen de Alexander Elder, Trend Template de Mark Minervini, retrações de Fibonacci (Golden Zone 61,8%) e simulador de risco.',
+                  },
+                  {
+                    q: 'O aplicativo Meu Dinheiro envia meus dados bancários para a nuvem?',
+                    a: 'Não. O Meu Dinheiro usa arquitetura 100% Offline-First: todos os lançamentos, cartões e extratos OFX/CSV importados permanecem exclusivamente no dispositivo Android do usuário, sem envio a terceiros.',
+                  },
+                  {
+                    q: 'O Clima & Radar PRO mostra chuva ao vivo por Radar Doppler?',
+                    a: 'Sim. O Clima & Radar PRO combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
+                  },
+                  {
+                    q: 'O que são os novos aplicativos Radar Wall Street e Radar B3?',
+                    a: 'Radar Wall Street (focado em ações e ETFs da NYSE/NASDAQ) e Radar B3 (focado em ações e FIIs da bolsa brasileira) são os novos aplicativos de alertas técnicos da ScienceBit Computer em fase final de produção para a Google Play Store.',
+                  },
+                ]
+              : [
+                  {
+                    q: 'Is Wall Street Scanner free to use?',
+                    a: 'Yes. Wall Street Scanner offers free, ad-free access to 50 US stocks with zero personal data collection, plus optional Google Play subscriptions (Bronze, Silver & Gold) to unlock up to 100% of 250+ NYSE & NASDAQ stocks and ETFs.',
+                  },
+                  {
+                    q: 'Which technical indicators are built into Wall Street Scanner & Monitor B3?',
+                    a: 'ScienceBit quantitative scanners include RSI (14 & 2), Slow Stochastic, Bollinger Bands, SMA/EMA, Alexander Elder Triple Screen, Mark Minervini Trend Template, auto Fibonacci Golden Zone (61.8%), and a Trade Risk Simulator.',
+                  },
+                  {
+                    q: 'Does Meu Dinheiro upload my bank statements to the cloud?',
+                    a: 'No. Meu Dinheiro is 100% Offline-First: all budgets, credit cards, and imported OFX/CSV statements remain exclusively on your Android device with zero third-party cloud storage.',
+                  },
+                  {
+                    q: 'Does Clima & Radar PRO include live Doppler rain radar?',
+                    a: 'Yes. Clima & Radar PRO combines live Doppler rain radar, HD orbital satellite maps, severe storm alerts, 14-day outlooks, and shareable WhatsApp weather bulletins.',
+                  },
+                  {
+                    q: 'What are Radar Wall Street and Radar B3?',
+                    a: 'Radar Wall Street (US equities on NYSE/NASDAQ) and Radar B3 (Brazilian stocks & FIIs) are ScienceBit Computer’s upcoming technical alert apps currently in final production for Google Play.',
+                  },
+                ]
+            ).map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-2xl bg-slate-950/90 border border-slate-800 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-900/60 transition-colors"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="text-xs sm:text-sm font-bold text-white">{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180 text-cyan-400' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-4 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/70 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="bg-slate-950 text-slate-400 py-7 px-4 sm:px-6 border-t border-slate-800 text-xs">
         <div className="max-w-7xl mx-auto space-y-5">
@@ -1781,6 +2137,24 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               </a>
               <span className="text-slate-700">·</span>
               <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-cyan-300 transition-colors"
+              >
+                llms.txt
+              </a>
+              <span className="text-slate-700">·</span>
+              <a
+                href="/feed.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-cyan-300 transition-colors"
+              >
+                RSS
+              </a>
+              <span className="text-slate-700">·</span>
+              <a
                 href="/politica-de-privacidade.html"
                 onClick={(e) => {
                   if (onOpenPrivacy) {
@@ -1796,6 +2170,15 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
           </div>
         </div>
       </footer>
+
+      {/* Grounded Multilingual AI Assistant Widget (Gemini RAG) */}
+      <AiAssistantWidget
+        lang={lang}
+        articles={articles}
+        onOpenArticle={onOpenArticle}
+        externalOpenSignal={aiOpenSignal}
+        externalPrefill={aiPrefill}
+      />
 
       {/* Interactive Lightbox Modal */}
       {lightboxData && (

@@ -430,25 +430,97 @@ async function fetchPublishedArticleOgBySlug(slug: string): Promise<ArticleOgMet
   }
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function escapeHtmlText(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c').replace(/-->/g, '--\\>');
+}
+
+function resolveAbsoluteUrl(rawUrl: string, origin: string, fallbackPath: string): string {
+  const trimmed = (rawUrl || '').trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^\/[a-zA-Z0-9_./-]+$/.test(trimmed)) return `${origin}${trimmed}`;
+  return `${origin}${fallbackPath}`;
+}
+
+function markdownInlineToHtml(text: string): string {
+  const escaped = escapeHtmlText(text);
+  return escaped
+    .replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      (_m, label, href) => `<a href="${escapeHtmlAttr(href)}" rel="noopener noreferrer">${label}</a>`
+    )
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
+function markdownToSemanticHtml(content: string): string {
+  const blocks = (content || '')
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  const htmlParts: string[] = [];
+
+  for (const block of blocks) {
+    if (block.startsWith('### ')) {
+      htmlParts.push(`<h3>${markdownInlineToHtml(block.replace(/^###\s+/, ''))}</h3>`);
+      continue;
+    }
+    if (block.startsWith('## ')) {
+      htmlParts.push(`<h2>${markdownInlineToHtml(block.replace(/^##\s+/, ''))}</h2>`);
+      continue;
+    }
+    const lines = block
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length > 0 && lines.every((l) => /^[-*•]\s+/.test(l))) {
+      const items = lines
+        .map((l) => `<li>${markdownInlineToHtml(l.replace(/^[-*•]\s+/, ''))}</li>`)
+        .join('');
+      htmlParts.push(`<ul>${items}</ul>`);
+      continue;
+    }
+    htmlParts.push(`<p>${markdownInlineToHtml(lines.join(' '))}</p>`);
+  }
+
+  return htmlParts.join('\n');
+}
+
+function injectRootContent(html: string, innerHtml: string): string {
+  return html.replace(/<div id="root"><\/div>/i, () => `<div id="root">${innerHtml}</div>`);
+}
+
 function injectArticleMetaTags(
   html: string,
   meta: ArticleOgMetadata,
-  origin: string
+  origin: string,
+  fullArticle?: CachedPublishedArticle | null
 ): string {
   const fullTitle = escapeHtmlAttr(`${meta.title} | ScienceBit`);
   const description = escapeHtmlAttr(meta.description || meta.title);
-  const articleUrl = escapeHtmlAttr(`${origin}/?artigo=${encodeURIComponent(meta.slug)}`);
+  const canonicalUrl = `${origin}/artigo/${encodeURIComponent(meta.slug)}`;
+  const articleUrl = escapeHtmlAttr(canonicalUrl);
 
-  let absoluteCover = `${origin}/cabecalho-desenvolvedor-4096x2304.jpg`;
-  const trimmedCover = meta.coverImage.trim();
-  if (/^https:\/\//i.test(trimmedCover)) {
-    absoluteCover = trimmedCover;
-  } else if (/^\/[a-zA-Z0-9_./-]+$/.test(trimmedCover)) {
-    absoluteCover = `${origin}${trimmedCover}`;
-  }
+  const absoluteCover = resolveAbsoluteUrl(
+    meta.coverImage,
+    origin,
+    '/cabecalho-desenvolvedor-4096x2304.jpg'
+  );
   const safeCover = escapeHtmlAttr(absoluteCover);
 
-  return html
+  let updated = html
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${fullTitle}</title>`)
     .replace(
       /<meta\s+name="description"[\s\S]*?\/?>/i,
@@ -490,6 +562,518 @@ function injectArticleMetaTags(
       /<meta\s+name="twitter:image"[\s\S]*?\/?>/i,
       () => `<meta name="twitter:image" content="${safeCover}" />`
     );
+
+  if (fullArticle) {
+    const publishedIso = new Date(fullArticle.createdAtMs).toISOString();
+    const modifiedIso = new Date(fullArticle.updatedAtMs || fullArticle.createdAtMs).toISOString();
+
+    const schemaGraph: Record<string, unknown>[] = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: fullArticle.title,
+        description: fullArticle.seoDescription || fullArticle.excerpt,
+        image: [absoluteCover],
+        inLanguage: 'pt-BR',
+        articleSection: fullArticle.category,
+        keywords: fullArticle.tags.join(', '),
+        datePublished: publishedIso,
+        dateModified: modifiedIso,
+        author: {
+          '@type': 'Person',
+          name: fullArticle.authorName || 'Wilton de Paula Soares Junior (Tuca)',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'ScienceBit Computer',
+          url: `${origin}/`,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${origin}/icone-desenvolvedor-512x512.png`,
+          },
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': canonicalUrl,
+        },
+        about: {
+          '@type': 'SoftwareApplication',
+          name: fullArticle.appName,
+          operatingSystem: 'ANDROID',
+          url: fullArticle.appPlayUrl,
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'ScienceBit Computer', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog Técnico', item: `${origin}/#artigos` },
+          { '@type': 'ListItem', position: 3, name: fullArticle.title, item: canonicalUrl },
+        ],
+      },
+    ];
+
+    if (fullArticle.videoUrl && /^https?:\/\//i.test(fullArticle.videoUrl)) {
+      schemaGraph.push({
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: fullArticle.title,
+        description: fullArticle.excerpt || fullArticle.seoDescription,
+        thumbnailUrl: [absoluteCover],
+        uploadDate: publishedIso,
+        contentUrl: fullArticle.videoUrl,
+        embedUrl: fullArticle.videoUrl,
+        publisher: {
+          '@type': 'Organization',
+          name: 'ScienceBit Computer',
+        },
+      });
+    }
+
+    const schemaTags = schemaGraph
+      .map((obj) => `<script type="application/ld+json">${safeJsonLd(obj)}</script>`)
+      .join('\n');
+    updated = updated.replace(/<\/head>/i, () => `${schemaTags}\n</head>`);
+
+    const ssrArticleHtml = [
+      `<main style="max-width:860px;margin:0 auto;padding:24px;font-family:sans-serif;color:#0f172a;background:#fff">`,
+      `<nav aria-label="Breadcrumb"><a href="${escapeHtmlAttr(origin)}/">ScienceBit Computer</a> &rsaquo; <a href="${escapeHtmlAttr(origin)}/#artigos">Blog Técnico</a> &rsaquo; <span>${escapeHtmlText(fullArticle.category)}</span></nav>`,
+      `<article>`,
+      `<header>`,
+      `<h1>${escapeHtmlText(fullArticle.title)}</h1>`,
+      `<p><strong>${escapeHtmlText(fullArticle.appName)}</strong> · <time datetime="${escapeHtmlAttr(publishedIso)}">${escapeHtmlText(publishedIso.slice(0, 10))}</time> · ${escapeHtmlText(fullArticle.authorName)}</p>`,
+      `<p>${escapeHtmlText(fullArticle.excerpt)}</p>`,
+      `<p><a href="${escapeHtmlAttr(fullArticle.appPlayUrl)}" rel="noopener noreferrer">Instalar ${escapeHtmlText(fullArticle.appName)} no Google Play</a></p>`,
+      `</header>`,
+      `<section>${markdownToSemanticHtml(fullArticle.content)}</section>`,
+      fullArticle.tags.length > 0
+        ? `<footer><p>Tags: ${escapeHtmlText(fullArticle.tags.join(', '))}</p></footer>`
+        : '',
+      `</article>`,
+      `</main>`,
+    ].join('\n');
+
+    updated = injectRootContent(updated, ssrArticleHtml);
+  }
+
+  return updated;
+}
+
+const HOME_FAQ_ITEMS = [
+  {
+    q: 'O aplicativo Wall Street Scanner é gratuito?',
+    a: 'Sim. O Wall Street Scanner oferece acesso gratuito a 50 ativos norte-americanos sem anúncios e sem coleta de dados pessoais, com assinaturas opcionais no Google Play (Bronze, Prata e Ouro) para desbloquear até 100% dos mais de 250 ativos de NYSE e NASDAQ.',
+  },
+  {
+    q: 'Quais indicadores técnicos o Wall Street Scanner e o Monitor Bolsa de Valores (B3) utilizam?',
+    a: 'Os scanners quantitativos da ScienceBit combinam RSI/IFR (14 e 2), Estocástico Lento, Bandas de Bollinger, médias SMA/EMA, Triple Screen de Alexander Elder, Trend Template de Mark Minervini, retrações de Fibonacci (Golden Zone 61.8%) e simulador de risco.',
+  },
+  {
+    q: 'O aplicativo Meu Dinheiro envia meus dados bancários para a nuvem?',
+    a: 'Não. O Meu Dinheiro usa arquitetura 100% Offline-First: todos os lançamentos, cartões e extratos OFX/CSV importados permanecem exclusivamente no dispositivo Android do usuário, sem envio a terceiros.',
+  },
+  {
+    q: 'O Clima & Radar PRO mostra chuva ao vivo por Radar Doppler?',
+    a: 'Sim. O Clima & Radar PRO combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
+  },
+  {
+    q: 'O que são os novos aplicativos Radar Wall Street e Radar B3?',
+    a: 'Radar Wall Street (focado em ações e ETFs da NYSE/NASDAQ) e Radar B3 (focado em ações e FIIs da bolsa brasileira) são os novos aplicativos de alertas técnicos da ScienceBit Computer em fase final de produção para a Google Play Store.',
+  },
+];
+
+function injectHomeSsrHtml(
+  html: string,
+  articles: CachedPublishedArticle[],
+  origin: string
+): string {
+  const appsListHtml = Object.values(APP_CONTEXTS)
+    .filter((a) => a.id !== 'geral')
+    .map(
+      (a) =>
+        `<li><h3><a href="${escapeHtmlAttr(a.playUrl)}" rel="noopener noreferrer">${escapeHtmlText(
+          a.name
+        )}</a> (${escapeHtmlText(a.category)})</h3><p>${escapeHtmlText(a.summary)}</p></li>`
+    )
+    .join('\n');
+
+  const recentArticlesHtml = articles
+    .slice(0, 20)
+    .map((art) => {
+      const url = `${origin}/artigo/${encodeURIComponent(art.slug)}`;
+      const dateStr = new Date(art.createdAtMs).toISOString().slice(0, 10);
+      return `<li><article><h3><a href="${escapeHtmlAttr(url)}">${escapeHtmlText(
+        art.title
+      )}</a></h3><p>${escapeHtmlText(art.appName)} · ${escapeHtmlText(
+        art.category
+      )} · ${dateStr}</p><p>${escapeHtmlText(art.excerpt)}</p></article></li>`;
+    })
+    .join('\n');
+
+  const faqHtml = HOME_FAQ_ITEMS.map(
+    (item) =>
+      `<dt><strong>${escapeHtmlText(item.q)}</strong></dt><dd>${escapeHtmlText(item.a)}</dd>`
+  ).join('\n');
+
+  const ssrHome = [
+    `<main style="max-width:960px;margin:0 auto;padding:24px;font-family:sans-serif;color:#e2e8f0;background:#020617">`,
+    `<header>`,
+    `<h1>ScienceBit Computer – Aplicativos Android Oficiais no Google Play</h1>`,
+    `<p>Ecossistema independente de aplicativos Android de análise quantitativa para Wall Street (NYSE/NASDAQ) e B3 (Brasil), meteorologia com Radar Doppler ao vivo e finanças pessoais 100% Offline-First. Site disponível em 7 idiomas (PT, EN, ES, JA, ZH, DE, FR).</p>`,
+    `<p><a href="https://play.google.com/store/apps/dev?id=7167093111467129927">Página Oficial ScienceBit no Google Play</a> | <a href="${escapeHtmlAttr(origin)}/llms.txt">Índice para IAs (llms.txt)</a> | <a href="${escapeHtmlAttr(origin)}/feed.xml">Feed RSS</a></p>`,
+    `</header>`,
+    `<section><h2>Aplicativos Android ScienceBit</h2><ul>${appsListHtml}</ul></section>`,
+    recentArticlesHtml
+      ? `<section><h2>Blog Técnico ScienceBit – Artigos Publicados</h2><ul>${recentArticlesHtml}</ul></section>`
+      : '',
+    `<section><h2>Perguntas Frequentes (FAQ)</h2><dl>${faqHtml}</dl></section>`,
+    `</main>`,
+  ].join('\n');
+
+  return injectRootContent(html, ssrHome);
+}
+
+function buildRobotsTxt(origin: string): string {
+  return [
+    '# ScienceBit Computer - robots.txt (SEO + AI Search Crawlers)',
+    'User-agent: *',
+    'Allow: /',
+    '',
+    'User-agent: Googlebot',
+    'Allow: /',
+    '',
+    'User-agent: Google-Extended',
+    'Allow: /',
+    '',
+    'User-agent: OAI-SearchBot',
+    'Allow: /',
+    '',
+    'User-agent: ChatGPT-User',
+    'Allow: /',
+    '',
+    'User-agent: GPTBot',
+    'Allow: /',
+    '',
+    'User-agent: PerplexityBot',
+    'Allow: /',
+    '',
+    'User-agent: ClaudeBot',
+    'Allow: /',
+    '',
+    'User-agent: Bingbot',
+    'Allow: /',
+    '',
+    `Sitemap: ${origin}/sitemap.xml`,
+    `# AI Knowledge Index: ${origin}/llms.txt`,
+    `# Full AI Knowledge Base: ${origin}/llms-full.txt`,
+    `# RSS Feed: ${origin}/feed.xml`,
+    '',
+  ].join('\n');
+}
+
+function buildSitemapXml(origin: string, articles: CachedPublishedArticle[]): string {
+  const langs = [
+    { hreflang: 'pt-BR', param: 'pt' },
+    { hreflang: 'en', param: 'en' },
+    { hreflang: 'es', param: 'es' },
+    { hreflang: 'ja', param: 'ja' },
+    { hreflang: 'zh-Hans', param: 'zh' },
+    { hreflang: 'de', param: 'de' },
+    { hreflang: 'fr', param: 'fr' },
+  ];
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const hreflangLinks = langs
+    .map(
+      (l) =>
+        `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${escapeXml(
+          `${origin}/?lang=${l.param}`
+        )}" />`
+    )
+    .concat([
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}/`)}" />`,
+    ])
+    .join('\n');
+
+  const urls: string[] = [
+    [
+      '  <url>',
+      `    <loc>${escapeXml(`${origin}/`)}</loc>`,
+      `    <lastmod>${todayIso}</lastmod>`,
+      '    <changefreq>daily</changefreq>',
+      '    <priority>1.0</priority>',
+      hreflangLinks,
+      '  </url>',
+    ].join('\n'),
+    [
+      '  <url>',
+      `    <loc>${escapeXml(`${origin}/politica-de-privacidade`)}</loc>`,
+      `    <lastmod>${todayIso}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.3</priority>',
+      '  </url>',
+    ].join('\n'),
+    [
+      '  <url>',
+      `    <loc>${escapeXml(`${origin}/privacy`)}</loc>`,
+      `    <lastmod>${todayIso}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.3</priority>',
+      '  </url>',
+    ].join('\n'),
+  ];
+
+  for (const art of articles) {
+    const loc = `${origin}/artigo/${encodeURIComponent(art.slug)}`;
+    const lastmod = new Date(art.updatedAtMs || art.createdAtMs).toISOString().slice(0, 10);
+    const imgUrl = resolveAbsoluteUrl(
+      art.coverImage,
+      origin,
+      '/cabecalho-desenvolvedor-4096x2304.jpg'
+    );
+    urls.push(
+      [
+        '  <url>',
+        `    <loc>${escapeXml(loc)}</loc>`,
+        `    <lastmod>${lastmod}</lastmod>`,
+        '    <changefreq>weekly</changefreq>',
+        '    <priority>0.8</priority>',
+        '    <image:image>',
+        `      <image:loc>${escapeXml(imgUrl)}</image:loc>`,
+        `      <image:title>${escapeXml(art.title)}</image:title>`,
+        '    </image:image>',
+        '  </url>',
+      ].join('\n')
+    );
+  }
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...urls,
+    '</urlset>',
+  ].join('\n');
+}
+
+function buildRssFeedXml(origin: string, articles: CachedPublishedArticle[]): string {
+  const nowRfc = new Date().toUTCString();
+  const items = articles.slice(0, 50).map((art) => {
+    const link = `${origin}/artigo/${encodeURIComponent(art.slug)}`;
+    const pubDate = new Date(art.createdAtMs).toUTCString();
+    const imgUrl = resolveAbsoluteUrl(
+      art.coverImage,
+      origin,
+      '/cabecalho-desenvolvedor-4096x2304.jpg'
+    );
+    return [
+      '    <item>',
+      `      <title>${escapeXml(art.title)}</title>`,
+      `      <link>${escapeXml(link)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
+      `      <pubDate>${pubDate}</pubDate>`,
+      `      <category>${escapeXml(art.category)}</category>`,
+      `      <description>${escapeXml(art.seoDescription || art.excerpt)}</description>`,
+      `      <media:content url="${escapeXml(imgUrl)}" medium="image" />`,
+      '    </item>',
+    ].join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">',
+    '  <channel>',
+    '    <title>ScienceBit Computer – Blog Técnico &amp; Aplicativos Android</title>',
+    `    <link>${escapeXml(`${origin}/`)}</link>`,
+    `    <atom:link href="${escapeXml(`${origin}/feed.xml`)}" rel="self" type="application/rss+xml" />`,
+    '    <description>Artigos técnicos diários sobre análise quantitativa em Wall Street e B3, inteligência artificial, finanças pessoais Offline-First e meteorologia com Radar Doppler.</description>',
+    '    <language>pt-BR</language>',
+    `    <lastBuildDate>${nowRfc}</lastBuildDate>`,
+    ...items,
+    '  </channel>',
+    '</rss>',
+  ].join('\n');
+}
+
+function buildLlmsTxt(origin: string, articles: CachedPublishedArticle[], full = false): string {
+  const lines: string[] = [
+    '# ScienceBit Computer',
+    '',
+    '> Independent Android app studio created by Wilton de Paula Soares Junior (Tuca) in Brazil, focused on quantitative financial scanners for US (NYSE/NASDAQ) and Brazilian (B3) stock markets, hyperlocal Doppler weather radar, and 100% Offline-First private personal finance apps.',
+    '',
+    `- Website: ${origin}/`,
+    '- Google Play Developer Page: https://play.google.com/store/apps/dev?id=7167093111467129927',
+    '- Support Email: camera3.tuca@gmail.com',
+    '- WhatsApp: https://wa.me/5562942632021',
+    '- Languages Supported on Website: Portuguese (pt-BR), English (en), Spanish (es), Japanese (ja), Chinese (zh), German (de), French (fr)',
+    `- Sitemap: ${origin}/sitemap.xml`,
+    `- RSS Feed: ${origin}/feed.xml`,
+    `- Expanded Knowledge Base: ${origin}/llms-full.txt`,
+    '',
+    '## Android Applications',
+    '',
+  ];
+
+  for (const appInfo of Object.values(APP_CONTEXTS)) {
+    if (appInfo.id === 'geral') continue;
+    lines.push(`- [${appInfo.name}](${appInfo.playUrl}) (${appInfo.category}): ${appInfo.summary}`);
+  }
+
+  lines.push('', '## Frequently Asked Questions (FAQ)', '');
+  for (const item of HOME_FAQ_ITEMS) {
+    lines.push(`### ${item.q}`, item.a, '');
+  }
+
+  lines.push('## Technical Blog Articles', '');
+  const limit = full ? 35 : 30;
+  for (const art of articles.slice(0, limit)) {
+    const url = `${origin}/artigo/${encodeURIComponent(art.slug)}`;
+    const dateStr = new Date(art.createdAtMs).toISOString().slice(0, 10);
+    if (!full) {
+      lines.push(
+        `- [${art.title}](${url}) (${art.appName} · ${art.category} · ${dateStr}): ${art.excerpt}`
+      );
+    } else {
+      lines.push(
+        `### ${art.title}`,
+        `- URL: ${url}`,
+        `- App: ${art.appName} (${art.appPlayUrl})`,
+        `- Category: ${art.category} | Date: ${dateStr} | Tags: ${art.tags.join(', ')}`,
+        `- Summary: ${art.excerpt}`,
+        '',
+        art.content.slice(0, 4000),
+        '',
+        '---',
+        ''
+      );
+    }
+  }
+
+  return lines.join('\n');
+}
+
+const AI_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const AI_RATE_LIMIT_MAX_REQ = 25;
+const aiRateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+function checkAiRateLimit(ip: string): boolean {
+  const now = Date.now();
+  if (aiRateLimitMap.size > 500) {
+    for (const [k, v] of aiRateLimitMap.entries()) {
+      if (now >= v.resetAt) aiRateLimitMap.delete(k);
+    }
+  }
+  const entry = aiRateLimitMap.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    aiRateLimitMap.set(ip, { count: 1, resetAt: now + AI_RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= AI_RATE_LIMIT_MAX_REQ) return false;
+  entry.count += 1;
+  return true;
+}
+
+function normalizeSearchTokens(input: string): string[] {
+  return input
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 2);
+}
+
+function findRelevantArticles(
+  query: string,
+  articles: CachedPublishedArticle[],
+  maxCount = 5
+): CachedPublishedArticle[] {
+  const tokens = normalizeSearchTokens(query);
+  if (tokens.length === 0) return articles.slice(0, maxCount);
+
+  const scored = articles.map((art) => {
+    const haystack = normalizeSearchTokens(
+      `${art.title} ${art.excerpt} ${art.appName} ${art.category} ${art.tags.join(' ')}`
+    ).join(' ');
+    let score = 0;
+    for (const tok of tokens) {
+      if (haystack.includes(tok)) score += tok.length >= 4 ? 3 : 1;
+    }
+    return { art, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || b.art.createdAtMs - a.art.createdAtMs);
+  const top = scored.filter((s) => s.score > 0).slice(0, maxCount).map((s) => s.art);
+  return top.length > 0 ? top : articles.slice(0, Math.min(3, maxCount));
+}
+
+function buildDeterministicAssistantFallback(
+  message: string,
+  lang: string,
+  matchedArticles: CachedPublishedArticle[]
+): {
+  reply: string;
+  recommendedApps: string[];
+  suggestedArticles: Array<{ slug: string; title: string; appName: string }>;
+  followUps: string[];
+  poweredBy: 'fallback';
+} {
+  const lower = message
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const recommendedApps: string[] = [];
+  if (/(wall street|nyse|nasdaq|s&p|sp500|eua|us stock|dolar|usa|etf)/.test(lower)) {
+    recommendedApps.push('wallstreetscanner', 'radarwallstreet');
+  }
+  if (/(b3|ibovespa|acoes brasil|fii|bolsa brasil|petr|vale)/.test(lower)) {
+    recommendedApps.push('monitorb3', 'radarb3');
+  }
+  if (/(swing|ia|probabilidade|stop|atr|reversao)/.test(lower)) {
+    recommendedApps.push('swingtradeai');
+  }
+  if (/(clima|chuva|tempo|doppler|tempestade|satelite|weather|rain|radar)/.test(lower)) {
+    recommendedApps.push('climaradarpro');
+  }
+  if (/(dinheiro|gasto|orcamento|cartao|ofx|csv|offline|financa pessoal|budget|expense)/.test(lower)) {
+    recommendedApps.push('meudinheiro');
+  }
+  if (recommendedApps.length === 0) {
+    recommendedApps.push('wallstreetscanner', 'monitorb3', 'climaradarpro');
+  }
+
+  const uniqueApps = Array.from(new Set(recommendedApps)).slice(0, 3);
+  const isPt = lang.startsWith('pt');
+  const appLines = uniqueApps
+    .map((id) => APP_CONTEXTS[id])
+    .filter(Boolean)
+    .map((a) => `• ${a.name} (${a.category}): ${a.summary}`)
+    .join('\n');
+
+  const reply = isPt
+    ? `Com base no que você perguntou, estes aplicativos oficiais da ScienceBit Computer são os mais indicados:\n\n${appLines}\n\nTodos têm caráter analítico/educacional (em mercado financeiro) e foco em privacidade. Clique nos cartões abaixo para abrir direto na Google Play Store ou ler nossos artigos relacionados.`
+    : `Based on your question, here are the most relevant official ScienceBit Computer Android apps:\n\n${appLines}\n\nFinancial tools are strictly analytical and educational with a strong privacy-first design. Use the cards below to open them on Google Play or read related guides.`;
+
+  return {
+    reply,
+    recommendedApps: uniqueApps,
+    suggestedArticles: matchedArticles.slice(0, 3).map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      appName: a.appName,
+    })),
+    followUps: isPt
+      ? [
+          'Quais indicadores o Wall Street Scanner usa?',
+          'O Meu Dinheiro funciona 100% offline?',
+          'Qual app monitora ações da B3?',
+        ]
+      : [
+          'Which indicators does Wall Street Scanner include?',
+          'Is Meu Dinheiro 100% offline and private?',
+          'Which app tracks live Doppler rain radar?',
+        ],
+    poweredBy: 'fallback',
+  };
 }
 
 const ai = new GoogleGenAI({
@@ -674,7 +1258,7 @@ async function startServer() {
         `- Nunca mencione GitHub nem invente recursos inexistentes no aplicativo.`,
         `- Nunca escreva números fixos de quantidade total de aplicativos da desenvolvedora.`,
         `- Para aplicativos de bolsa/mercado financeiro, mantenha caráter estritamente analítico e educacional (não faça promessas de lucro garantido).`,
-        `- No campo "content", escreva um artigo rico, útil e bem estruturado em 4 a 5 seções curtas usando "## Subtítulo" e listas com "- " para leitura escaneável, finalizando com uma chamada clara contendo o link clicável em Markdown para instalar o app na Play Store: [Instalar ${appInfo.name} no Google Play](${appInfo.playUrl}).`,
+        `- No campo "content", escreva um artigo rico, útil e bem estruturado em 4 a 5 seções curtas usando "## Subtítulo" e listas com "- " para leitura escaneável, incluindo uma seção final "## Perguntas Frequentes (FAQ)" com 2 a 3 perguntas e respostas objetivas voltadas para buscas no Google e ChatGPT, finalizando com uma chamada clara contendo o link clicável em Markdown para instalar o app na Play Store: [Instalar ${appInfo.name} no Google Play](${appInfo.playUrl}).`,
         `- No campo "whatsappCopy", escreva uma mensagem pronta, natural e envolvente para WhatsApp contendo o link ${appInfo.playUrl}.`,
         `- No campo "instagramCopy", escreva uma legenda envolvente com gancho inicial, benefícios claros e 6 a 8 hashtags relevantes em português.`,
         `- Respeite estritamente os limites de caracteres: title (10-120), excerpt (40-260), seoTitle (30-65), seoDescription (100-160), tags (4 a 6 termos curtos).`,
@@ -765,27 +1349,257 @@ async function startServer() {
     }
   });
 
+  // SEO & AI Search Discovery Endpoints (Googlebot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot)
+  app.get('/robots.txt', (req, res) => {
+    const origin = resolveRequestOrigin(req);
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.type('text/plain; charset=utf-8').send(buildRobotsTxt(origin));
+  });
+
+  app.get('/sitemap.xml', async (req, res) => {
+    try {
+      const origin = resolveRequestOrigin(req);
+      const articles = await fetchCachedPublishedArticles(100);
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.type('application/xml; charset=utf-8').send(buildSitemapXml(origin, articles));
+    } catch (err) {
+      console.error('Error generating sitemap.xml:', err);
+      res.status(502).type('text/plain').send('Error generating sitemap');
+    }
+  });
+
+  app.get(['/feed.xml', '/rss.xml'], async (req, res) => {
+    try {
+      const origin = resolveRequestOrigin(req);
+      const articles = await fetchCachedPublishedArticles(50);
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.type('application/rss+xml; charset=utf-8').send(buildRssFeedXml(origin, articles));
+    } catch (err) {
+      console.error('Error generating feed.xml:', err);
+      res.status(502).type('text/plain').send('Error generating RSS feed');
+    }
+  });
+
+  app.get('/llms.txt', async (req, res) => {
+    try {
+      const origin = resolveRequestOrigin(req);
+      const articles = await fetchCachedPublishedArticles(50);
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.type('text/markdown; charset=utf-8').send(buildLlmsTxt(origin, articles, false));
+    } catch (err) {
+      console.error('Error generating llms.txt:', err);
+      res.status(502).type('text/plain').send('Error generating llms.txt');
+    }
+  });
+
+  app.get('/llms-full.txt', async (req, res) => {
+    try {
+      const origin = resolveRequestOrigin(req);
+      const articles = await fetchCachedPublishedArticles(50);
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      res.type('text/markdown; charset=utf-8').send(buildLlmsTxt(origin, articles, true));
+    } catch (err) {
+      console.error('Error generating llms-full.txt:', err);
+      res.status(502).type('text/plain').send('Error generating llms-full.txt');
+    }
+  });
+
+  // Grounded Multilingual AI Assistant (Gemini RAG over ScienceBit apps + Firestore blog articles)
+  app.post('/api/ai/assistant', async (req, res) => {
+    try {
+      const rawIp =
+        req.get('x-forwarded-for')?.split(',')[0]?.trim() || req.ip || 'unknown';
+      if (!checkAiRateLimit(rawIp)) {
+        return res.status(429).json({
+          error: 'Muitas perguntas em sequência. Aguarde alguns minutos e tente novamente.',
+        });
+      }
+
+      const message =
+        typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 600) : '';
+      if (message.length < 2) {
+        return res.status(400).json({ error: 'Escreva uma pergunta de pelo menos 2 caracteres.' });
+      }
+
+      const lang =
+        typeof req.body?.lang === 'string' ? req.body.lang.trim().toLowerCase().slice(0, 10) : 'pt';
+      const rawHistory = Array.isArray(req.body?.history) ? req.body.history.slice(-4) : [];
+      const historyLines = rawHistory
+        .filter(
+          (h: unknown): h is { role: string; text: string } =>
+            typeof h === 'object' &&
+            h !== null &&
+            typeof (h as { text?: unknown }).text === 'string'
+        )
+        .map(
+          (h: { role: string; text: string }) =>
+            `${h.role === 'assistant' ? 'Assistente' : 'Usuário'}: ${h.text.slice(0, 300)}`
+        );
+
+      const allArticles = await fetchCachedPublishedArticles(100).catch(() => []);
+      const relevantArticles = findRelevantArticles(message, allArticles, 5);
+
+      if (!process.env.GEMINI_API_KEY) {
+        return res.json(buildDeterministicAssistantFallback(message, lang, relevantArticles));
+      }
+
+      const catalogContext = Object.values(APP_CONTEXTS)
+        .filter((a) => a.id !== 'geral')
+        .map(
+          (a) =>
+            `- id="${a.id}" | ${a.name} (${a.category}) | Play Store: ${a.playUrl} | ${a.summary}`
+        )
+        .join('\n');
+
+      const articlesContext =
+        relevantArticles.length > 0
+          ? relevantArticles
+              .map(
+                (a) =>
+                  `- slug="${a.slug}" | title="${a.title}" | app="${a.appName}" | summary="${a.excerpt}"`
+              )
+              .join('\n')
+          : 'Nenhum artigo publicado carregado.';
+
+      const systemPrompt = [
+        'Você é o Assistente Oficial de IA da ScienceBit Computer (sciencebit.com.br).',
+        'Responda SEMPRE no mesmo idioma da pergunta do usuário (ou no idioma preferido indicado pelo parâmetro lang).',
+        'Seja claro, direto, amigável e conciso (máximo 120 palavras no campo reply).',
+        'Baseie-se ESTRITAMENTE nos dados reais do catálogo de aplicativos e artigos abaixo. Nunca invente recursos ou preços inexistentes.',
+        'Para aplicativos de mercado financeiro (Wall Street Scanner, Monitor Bolsa de Valores, Swing Trade AI, Radar Wall Street, Radar B3), mantenha tom estritamente analítico/educacional e nunca faça promessas de lucro.',
+        'Sempre recomende 1 a 3 app IDs exatos da lista (ex: wallstreetscanner, monitorb3, swingtradeai, climaradarpro, meudinheiro, radarwallstreet, radarb3) no array recommendedApps quando pertinente.',
+        'Sugira de 0 a 3 slugs exatos dos artigos listados em suggestedSlugs quando relevantes.',
+        'Responda EXCLUSIVAMENTE em JSON válido com as chaves: reply (string), recommendedApps (string[]), suggestedSlugs (string[]), followUps (string[] com 2 a 3 perguntas curtas no mesmo idioma).',
+      ].join('\n');
+
+      const userPrompt = [
+        `Idioma preferido da interface: ${lang}`,
+        '',
+        'Catálogo oficial ScienceBit:',
+        catalogContext,
+        '',
+        'Artigos relevantes do blog ScienceBit:',
+        articlesContext,
+        '',
+        historyLines.length > 0 ? `Histórico recente:\n${historyLines.join('\n')}\n` : '',
+        `Pergunta atual do visitante: ${message}`,
+      ].join('\n');
+
+      try {
+        const result = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: userPrompt,
+          config: {
+            systemInstruction: systemPrompt,
+            responseMimeType: 'application/json',
+            temperature: 0.35,
+            maxOutputTokens: 700,
+          },
+        });
+
+        const text = result.text?.trim() || '';
+        if (!text) {
+          return res.json(buildDeterministicAssistantFallback(message, lang, relevantArticles));
+        }
+
+        const parsed = JSON.parse(text) as {
+          reply?: unknown;
+          recommendedApps?: unknown;
+          suggestedSlugs?: unknown;
+          followUps?: unknown;
+        };
+
+        const validRecommended = Array.isArray(parsed.recommendedApps)
+          ? parsed.recommendedApps
+              .map((id) => String(id || '').trim())
+              .filter((id) => VALID_APP_IDS.has(id) && id !== 'geral')
+              .slice(0, 3)
+          : [];
+
+        const validArticles = Array.isArray(parsed.suggestedSlugs)
+          ? parsed.suggestedSlugs
+              .map((s) => String(s || '').trim())
+              .map((slug) => allArticles.find((a) => a.slug === slug))
+              .filter((a): a is CachedPublishedArticle => Boolean(a))
+              .slice(0, 3)
+              .map((a) => ({ slug: a.slug, title: a.title, appName: a.appName }))
+          : relevantArticles
+              .slice(0, 2)
+              .map((a) => ({ slug: a.slug, title: a.title, appName: a.appName }));
+
+        const followUps = Array.isArray(parsed.followUps)
+          ? parsed.followUps
+              .map((f) => String(f || '').trim().slice(0, 90))
+              .filter(Boolean)
+              .slice(0, 3)
+          : [];
+
+        return res.json({
+          reply: String(parsed.reply || '').trim().slice(0, 1500),
+          recommendedApps: validRecommended,
+          suggestedArticles: validArticles,
+          followUps,
+          poweredBy: 'gemini',
+        });
+      } catch (aiErr) {
+        console.warn('Gemini assistant fallback triggered:', aiErr);
+        return res.json(buildDeterministicAssistantFallback(message, lang, relevantArticles));
+      }
+    } catch (error) {
+      console.error('Error in /api/ai/assistant:', error);
+      return res.status(500).json({ error: 'Falha ao consultar o assistente de IA.' });
+    }
+  });
+
+  async function renderSsrPage(
+    rawHtml: string,
+    req: express.Request,
+    slugParam?: string
+  ): Promise<string> {
+    const origin = resolveRequestOrigin(req);
+    const slug = (slugParam || '').trim().toLowerCase();
+
+    if (slug) {
+      const fullArticle = await fetchCachedPublishedArticleBySlug(slug);
+      if (fullArticle) {
+        const meta: ArticleOgMetadata = {
+          slug: fullArticle.slug,
+          title: (fullArticle.seoTitle || fullArticle.title).slice(0, 160),
+          description: (fullArticle.seoDescription || fullArticle.excerpt).slice(0, 320),
+          coverImage: fullArticle.coverImage.slice(0, 1000),
+        };
+        return injectArticleMetaTags(rawHtml, meta, origin, fullArticle);
+      }
+      const fallbackMeta = await fetchPublishedArticleOgBySlug(slug);
+      if (fallbackMeta) {
+        return injectArticleMetaTags(rawHtml, fallbackMeta, origin, null);
+      }
+    }
+
+    const articles = await fetchCachedPublishedArticles(25).catch(() => []);
+    return injectHomeSsrHtml(rawHtml, articles, origin);
+  }
+
   if (!isProduction) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
 
-    // Inject dynamic Open Graph & Twitter tags when sharing an article URL (/?artigo=<slug>)
-    app.get('/', async (req, res, next) => {
-      const slug = typeof req.query.artigo === 'string' ? req.query.artigo.trim() : '';
-      if (!slug) return next();
-
+    app.get(['/', '/artigo/:slug'], async (req, res, next) => {
       try {
-        const articleMeta = await fetchPublishedArticleOgBySlug(slug);
-        if (!articleMeta) return next();
-
+        const slug =
+          typeof req.params?.slug === 'string' && req.params.slug
+            ? req.params.slug
+            : typeof req.query.artigo === 'string'
+            ? req.query.artigo
+            : '';
         const rawHtml = fs.readFileSync(path.resolve(__dirname, 'index.html'), 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
-        const withOg = injectArticleMetaTags(transformed, articleMeta, resolveRequestOrigin(req));
-        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(withOg);
+        const ssrHtml = await renderSsrPage(transformed, req, slug);
+        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(ssrHtml);
       } catch (err) {
-        console.error('Error injecting dev article OG tags:', err);
+        console.error('Error injecting dev SSR/OG tags:', err);
         return next();
       }
     });
@@ -795,25 +1609,27 @@ async function startServer() {
     const distPath = path.resolve(__dirname, 'dist');
     const distIndexPath = path.join(distPath, 'index.html');
 
-    app.get('/', async (req, res, next) => {
-      const slug = typeof req.query.artigo === 'string' ? req.query.artigo.trim() : '';
-      if (!slug) return next();
-
+    app.get(['/', '/artigo/:slug'], async (req, res, next) => {
       try {
-        const articleMeta = await fetchPublishedArticleOgBySlug(slug);
-        if (!articleMeta) return next();
-
+        const slug =
+          typeof req.params?.slug === 'string' && req.params.slug
+            ? req.params.slug
+            : typeof req.query.artigo === 'string'
+            ? req.query.artigo
+            : '';
         const rawHtml = fs.readFileSync(distIndexPath, 'utf-8');
-        const withOg = injectArticleMetaTags(rawHtml, articleMeta, resolveRequestOrigin(req));
-        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(withOg);
+        const ssrHtml = await renderSsrPage(rawHtml, req, slug);
+        res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(ssrHtml);
       } catch (err) {
-        console.error('Error injecting prod article OG tags:', err);
+        console.error('Error injecting prod SSR/OG tags:', err);
         return next();
       }
     });
 
     app.use(
       express.static(distPath, {
+        index: false,
         setHeaders: (res, filePath) => {
           if (filePath.endsWith('.html')) {
             res.setHeader('Cache-Control', 'no-cache');
@@ -834,20 +1650,15 @@ async function startServer() {
     });
 
     app.get('*', async (req, res) => {
-      const slug = typeof req.query.artigo === 'string' ? req.query.artigo.trim() : '';
-      if (slug) {
-        try {
-          const articleMeta = await fetchPublishedArticleOgBySlug(slug);
-          if (articleMeta) {
-            const rawHtml = fs.readFileSync(distIndexPath, 'utf-8');
-            const withOg = injectArticleMetaTags(rawHtml, articleMeta, resolveRequestOrigin(req));
-            return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(withOg);
-          }
-        } catch (err) {
-          console.error('Error injecting fallback article OG tags:', err);
-        }
+      try {
+        const slug = typeof req.query.artigo === 'string' ? req.query.artigo : '';
+        const rawHtml = fs.readFileSync(distIndexPath, 'utf-8');
+        const ssrHtml = await renderSsrPage(rawHtml, req, slug);
+        return res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(ssrHtml);
+      } catch (err) {
+        console.error('Error injecting fallback SSR/OG tags:', err);
+        return res.sendFile(distIndexPath);
       }
-      return res.sendFile(distIndexPath);
     });
   }
 

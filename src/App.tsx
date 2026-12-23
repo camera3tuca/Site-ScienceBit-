@@ -88,10 +88,11 @@ function AppInner() {
       const items = await fetchPublishedArticles(100, { bypassCache });
       setPublishedArticles(items);
 
-      // Open article automatically if ?artigo=<slug> is present in URL
+      // Open article automatically if /artigo/<slug> or ?artigo=<slug> is present in URL
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
-        const slugParam = params.get('artigo');
+        const pathMatch = window.location.pathname.match(/^\/artigo\/([a-z0-9-]+)\/?$/i);
+        const slugParam = (pathMatch?.[1] || params.get('artigo') || '').trim().toLowerCase();
         if (slugParam) {
           const match =
             items.find((a) => a.slug === slugParam) ??
@@ -139,7 +140,8 @@ function AppInner() {
     setReadingArticle(article);
     if (typeof window !== 'undefined' && window.history.replaceState) {
       const url = new URL(window.location.href);
-      url.searchParams.set('artigo', article.slug);
+      url.pathname = `/artigo/${encodeURIComponent(article.slug)}`;
+      url.searchParams.delete('artigo');
       window.history.replaceState(null, '', url.toString());
     }
   };
@@ -148,10 +150,11 @@ function AppInner() {
     setReadingArticle(null);
     if (typeof window !== 'undefined' && window.history.replaceState) {
       const url = new URL(window.location.href);
-      if (url.searchParams.has('artigo')) {
-        url.searchParams.delete('artigo');
-        window.history.replaceState(null, '', url.toString());
+      if (url.pathname.startsWith('/artigo/')) {
+        url.pathname = '/';
       }
+      url.searchParams.delete('artigo');
+      window.history.replaceState(null, '', url.toString());
     }
   };
 
