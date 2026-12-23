@@ -326,7 +326,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     }
   };
 
-  const cleanWhatsappNumber = (content.contactWhatsapp || '5562999755774').replace(/\D/g, '');
+  const cleanWhatsappNumber = (content.contactWhatsapp || '5562942632021').replace(/\D/g, '');
   const whatsappGreeting =
     lang === 'pt'
       ? `Olá Wilton! Vi os aplicativos da ScienceBit no site (${content.domainName || 'sciencebit.com.br'}) e no Google Play e gostaria de conversar.`
@@ -411,9 +411,11 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors whitespace-nowrap shrink-0"
+              title="WhatsApp +55 62 94263-2021"
             >
               <MessageCircle className="w-4 h-4 fill-current" />
               <span className="hidden sm:inline">{t.navWhatsapp}</span>
+              <span className="hidden xl:inline text-emerald-100 font-semibold">· +55 62 94263-2021</span>
             </a>
           </div>
         </div>
@@ -783,31 +785,48 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
             </div>
           </div>
 
-          {/* Interactive App Selector Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          {/* Interactive App Selector Bar + Direct Play Store Details Link on Every App */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             {localizedApps.map((app) => {
               const isSelected = app.id === activeApp.id;
               return (
-                <button
+                <div
                   key={app.id}
-                  onClick={() => setSelectedAppId(app.id)}
-                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex flex-col justify-between gap-2 p-2.5 rounded-xl border transition-all ${
                     isSelected
                       ? 'bg-slate-950 border-emerald-500 ring-1 ring-emerald-500/40 shadow-md'
                       : 'bg-slate-950/60 border-slate-800 hover:border-slate-700 hover:bg-slate-950'
                   }`}
                 >
-                  <img
-                    src={app.iconUrl}
-                    alt={app.name}
-                    referrerPolicy="no-referrer"
-                    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-700"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-white truncate">{app.name}</div>
-                    <div className="text-[10px] text-slate-400 truncate">{app.category}</div>
-                  </div>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAppId(app.id)}
+                    className="flex items-center gap-2.5 text-left cursor-pointer w-full"
+                  >
+                    <img
+                      src={app.iconUrl}
+                      alt={app.name}
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-700"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white truncate">{app.name}</div>
+                      <div className="text-[10px] text-slate-400 truncate">{app.category}</div>
+                    </div>
+                  </button>
+
+                  <a
+                    href={app.playUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 w-full py-1.5 px-2.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 font-bold text-[11px] transition-colors"
+                    title={`${app.name} — Google Play`}
+                  >
+                    <Play className="w-3 h-3 fill-current shrink-0" />
+                    <span className="truncate">Google Play</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </a>
+                </div>
               );
             })}
           </div>
@@ -1414,7 +1433,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   rel="noopener noreferrer"
                   className="font-bold text-emerald-700 hover:underline"
                 >
-                  +55 (62) 99975-5774
+                  +55 62 94263-2021
                 </a>
               </div>
               <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
@@ -1478,7 +1497,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm transition-colors"
               >
                 <MessageCircle className="w-4 h-4 fill-current" />
-                <span>{t.contactWhatsappBtn} · (62) 99975-5774</span>
+                <span>{t.contactWhatsappBtn} · +55 62 94263-2021</span>
               </a>
             </div>
 
@@ -1500,7 +1519,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   rel="noopener noreferrer"
                   className="hover:text-emerald-700 font-semibold"
                 >
-                  (62) 99975-5774
+                  +55 62 94263-2021
                 </a>
               </div>
               <div className="flex items-center gap-2 text-slate-700">
@@ -1613,45 +1632,74 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
       </section>
 
       {/* Footer */}
-      <footer className="bg-slate-950 text-slate-400 py-6 px-4 sm:px-6 border-t border-slate-800 text-xs">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-2.5">
-            <ScienceBitLogo variant="dark" size="sm" showSubtitle={false} />
-            <span className="hidden sm:inline text-slate-700">·</span>
-            <p className="text-slate-400">{content.footerText}</p>
+      <footer className="bg-slate-950 text-slate-400 py-7 px-4 sm:px-6 border-t border-slate-800 text-xs">
+        <div className="max-w-7xl mx-auto space-y-5">
+          {/* Direct Links to Each App Details Page on Google Play */}
+          <div className="flex flex-wrap items-center justify-center md:justify-between gap-2 pb-4 border-b border-slate-800/80">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Google Play Store:
+            </span>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {localizedApps.map((app) => (
+                <a
+                  key={app.id}
+                  href={app.playUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 font-semibold transition-colors"
+                >
+                  <img
+                    src={app.iconUrl}
+                    alt={app.name}
+                    referrerPolicy="no-referrer"
+                    className="w-4 h-4 rounded object-cover"
+                  />
+                  <span>{app.name}</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500" />
+                </a>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400">
-            <a
-              href="https://play.google.com/store/apps/dev?id=7167093111467129927"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
-            >
-              Google Play Store
-            </a>
-            <span className="text-slate-700">·</span>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
-            >
-              WhatsApp
-            </a>
-            <span className="text-slate-700">·</span>
-            <a
-              href="/politica-de-privacidade.html"
-              onClick={(e) => {
-                if (onOpenPrivacy) {
-                  e.preventDefault();
-                  onOpenPrivacy();
-                }
-              }}
-              className="text-slate-300 hover:text-white underline underline-offset-4 transition-colors font-medium cursor-pointer"
-            >
-              {t.footerPrivacy}
-            </a>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div className="flex flex-col sm:flex-row items-center gap-2.5">
+              <ScienceBitLogo variant="dark" size="sm" showSubtitle={false} />
+              <span className="hidden sm:inline text-slate-700">·</span>
+              <p className="text-slate-400">{content.footerText}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 text-slate-400">
+              <a
+                href="https://play.google.com/store/apps/dev?id=7167093111467129927"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+              >
+                Google Play Store
+              </a>
+              <span className="text-slate-700">·</span>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+              >
+                WhatsApp +55 62 94263-2021
+              </a>
+              <span className="text-slate-700">·</span>
+              <a
+                href="/politica-de-privacidade.html"
+                onClick={(e) => {
+                  if (onOpenPrivacy) {
+                    e.preventDefault();
+                    onOpenPrivacy();
+                  }
+                }}
+                className="text-slate-300 hover:text-white underline underline-offset-4 transition-colors font-medium cursor-pointer"
+              >
+                {t.footerPrivacy}
+              </a>
+            </div>
           </div>
         </div>
       </footer>

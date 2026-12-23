@@ -207,7 +207,7 @@ function AppInner() {
           </button>
 
           <a
-            href={`https://wa.me/${(content.contactWhatsapp || '5562999755774').replace(
+            href={`https://wa.me/${(content.contactWhatsapp || '5562942632021').replace(
               /\D/g,
               ''
             )}?text=${encodeURIComponent(
@@ -216,10 +216,10 @@ function AppInner() {
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-full border border-emerald-400 shadow-xl backdrop-blur-md text-xs font-bold transition-all hover:scale-105"
-            title="Chamar no WhatsApp"
+            title="Chamar no WhatsApp +55 62 94263-2021"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
-            <span>WhatsApp</span>
+            <span>WhatsApp · +55 62 94263-2021</span>
           </a>
 
           <button
