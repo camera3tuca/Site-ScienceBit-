@@ -133,5 +133,58 @@ service cloud.firestore {
 
       allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
     }
+
+    function isValidNewsletterTopic(topic) {
+      return topic is string && topic in ['wallstreet', 'b3', 'finance', 'weather'];
+    }
+
+    function isValidNewsletterTopics(topics) {
+      return topics is list
+        && topics.size() >= 1
+        && topics.size() <= 4
+        && (topics.size() <= 0 || isValidNewsletterTopic(topics[0]))
+        && (topics.size() <= 1 || isValidNewsletterTopic(topics[1]))
+        && (topics.size() <= 2 || isValidNewsletterTopic(topics[2]))
+        && (topics.size() <= 3 || isValidNewsletterTopic(topics[3]));
+    }
+
+    function isValidSubscriber(data) {
+      return data.keys().hasAll([
+          'email', 'name', 'lang', 'topics', 'status',
+          'consentLgpd', 'unsubscribeToken', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'name', 'lang', 'topics', 'status',
+          'consentLgpd', 'unsubscribeToken', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+        && data.name is string && data.name.size() <= 80
+        && data.lang is string && data.lang in ['pt', 'en', 'es', 'ja', 'zh', 'de', 'fr']
+        && isValidNewsletterTopics(data.topics)
+        && data.status is string && data.status in ['active', 'unsubscribed']
+        && data.consentLgpd is bool
+        && data.unsubscribeToken is string && data.unsubscribeToken.size() >= 32 && data.unsubscribeToken.size() <= 64
+        && data.source is string && data.source.size() >= 2 && data.source.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /newsletter_subscribers/{subscriberId}
+    // Strictly Admin-only from client SDKs (no PII leaks, no unauthenticated writes).
+    // Public opt-in/unsubscribe is handled exclusively server-side via Cloud Run SA.
+    match /newsletter_subscribers/{subscriberId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(subscriberId)
+        && isValidSubscriber(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(subscriberId)
+        && isValidSubscriber(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
   }
 }

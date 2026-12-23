@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -1548,6 +1549,273 @@ async function startServer() {
     } catch (error) {
       console.error('Error in /api/ai/assistant:', error);
       return res.status(500).json({ error: 'Falha ao consultar o assistente de IA.' });
+    }
+  });
+
+  // Server-side GCP Metadata access token cache for privileged Firestore writes (Cloud Run SA)
+  let cachedMetadataToken: { token: string; expiresAt: number } | null = null;
+  async function getServerGcpAccessToken(): Promise<string | null> {
+    const now = Date.now();
+    if (cachedMetadataToken && now < cachedMetadataToken.expiresAt) {
+      return cachedMetadataToken.token;
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2500);
+    try {
+      const resp = await fetch(
+        'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',
+        {
+          headers: { 'Metadata-Flavor': 'Google' },
+          signal: controller.signal,
+        }
+      );
+      if (!resp.ok) return null;
+      const data = (await resp.json()) as { access_token?: string; expires_in?: number };
+      if (!data.access_token) return null;
+      const ttlMs = Math.max(60, (data.expires_in || 3600) - 300) * 1000;
+      cachedMetadataToken = { token: data.access_token, expiresAt: now + ttlMs };
+      return data.access_token;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function getFirestoreDocumentsBaseUrl(): string | null {
+    const projectId = firebaseConfig.projectId;
+    const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+    if (!projectId) return null;
+    return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      projectId
+    )}/databases/${encodeURIComponent(databaseId)}/documents`;
+  }
+
+  const NEWSLETTER_RATE_WINDOW_MS = 15 * 60 * 1000;
+  const NEWSLETTER_RATE_MAX = 10;
+  const newsletterRateMap = new Map<string, { count: number; resetAt: number }>();
+
+  function checkNewsletterRateLimit(ip: string): boolean {
+    const now = Date.now();
+    if (newsletterRateMap.size > 500) {
+      for (const [k, v] of newsletterRateMap.entries()) {
+        if (now >= v.resetAt) newsletterRateMap.delete(k);
+      }
+    }
+    const entry = newsletterRateMap.get(ip);
+    if (!entry || now >= entry.resetAt) {
+      newsletterRateMap.set(ip, { count: 1, resetAt: now + NEWSLETTER_RATE_WINDOW_MS });
+      return true;
+    }
+    if (entry.count >= NEWSLETTER_RATE_MAX) return false;
+    entry.count += 1;
+    return true;
+  }
+
+  const ALLOWED_NEWSLETTER_TOPICS = new Set(['wallstreet', 'b3', 'finance', 'weather']);
+  const ALLOWED_NEWSLETTER_LANGS = new Set(['pt', 'en', 'es', 'ja', 'zh', 'de', 'fr']);
+
+  // Opt-in LGPD Newsletter subscription endpoint (writes via Cloud Run SA; collection stays Admin-only in firestore.rules)
+  app.post('/api/newsletter/subscribe', async (req, res) => {
+    try {
+      const rawIp = req.get('x-forwarded-for')?.split(',')[0]?.trim() || req.ip || 'unknown';
+      if (!checkNewsletterRateLimit(rawIp)) {
+        return res.status(429).json({
+          error: 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.',
+        });
+      }
+
+      const rawEmail =
+        typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      if (
+        !rawEmail ||
+        rawEmail.length > 180 ||
+        !/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i.test(rawEmail)
+      ) {
+        return res.status(400).json({ error: 'Informe um endereço de e-mail válido.' });
+      }
+
+      if (req.body?.consent !== true) {
+        return res.status(400).json({
+          error: 'É necessário marcar o consentimento LGPD para receber o boletim diário.',
+        });
+      }
+
+      const name =
+        typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) : '';
+      const rawLang =
+        typeof req.body?.lang === 'string' ? req.body.lang.trim().toLowerCase() : 'pt';
+      const lang = ALLOWED_NEWSLETTER_LANGS.has(rawLang) ? rawLang : 'pt';
+
+      const rawTopics = Array.isArray(req.body?.topics) ? req.body.topics : [];
+      const topics = Array.from(
+        new Set(
+          rawTopics
+            .map((t: unknown) => String(t || '').trim().toLowerCase())
+            .filter((t: string) => ALLOWED_NEWSLETTER_TOPICS.has(t))
+        )
+      );
+      const finalTopics = topics.length > 0 ? topics : ['wallstreet', 'b3', 'finance', 'weather'];
+
+      const docsBase = getFirestoreDocumentsBaseUrl();
+      const accessToken = await getServerGcpAccessToken();
+      if (!docsBase || !accessToken) {
+        return res.status(503).json({
+          error: 'Serviço de inscrição temporariamente indisponível fora do ambiente Cloud Run.',
+        });
+      }
+
+      const emailHash = crypto.createHash('sha256').update(rawEmail).digest('hex').slice(0, 32);
+      const docId = `sub_${emailHash}`;
+      const unsubscribeToken = crypto.randomBytes(24).toString('hex');
+      const nowIso = new Date().toISOString();
+
+      const patchUrl = `${docsBase}/newsletter_subscribers/${encodeURIComponent(docId)}`;
+      const firestoreResp = await fetch(patchUrl, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'X-Goog-User-Project': firebaseConfig.projectId || 'agro-482723',
+        },
+        body: JSON.stringify({
+          fields: {
+            email: { stringValue: rawEmail },
+            name: { stringValue: name },
+            lang: { stringValue: lang },
+            topics: {
+              arrayValue: {
+                values: finalTopics.map((t) => ({ stringValue: t })),
+              },
+            },
+            status: { stringValue: 'active' },
+            consentLgpd: { booleanValue: true },
+            unsubscribeToken: { stringValue: unsubscribeToken },
+            source: { stringValue: 'site_sciencebit' },
+            createdAt: { timestampValue: nowIso },
+            updatedAt: { timestampValue: nowIso },
+          },
+        }),
+      });
+
+      if (!firestoreResp.ok) {
+        const errBody = await firestoreResp.text().catch(() => '');
+        console.error('Newsletter Firestore write failed:', firestoreResp.status, errBody.slice(0, 300));
+        return res.status(502).json({ error: 'Não foi possível salvar sua inscrição agora.' });
+      }
+
+      return res.json({
+        ok: true,
+        message:
+          lang === 'pt'
+            ? 'Inscrição confirmada! Você passará a receber o boletim diário gratuito da ScienceBit (com descadastro em 1 clique).'
+            : 'Subscription confirmed! You will receive ScienceBit’s free daily digest (1-click unsubscribe anytime).',
+      });
+    } catch (err) {
+      console.error('Error in /api/newsletter/subscribe:', err);
+      return res.status(500).json({ error: 'Erro interno ao processar inscrição.' });
+    }
+  });
+
+  // 1-Click LGPD Unsubscribe endpoint
+  app.get('/api/newsletter/unsubscribe', async (req, res) => {
+    const token = typeof req.query.token === 'string' ? req.query.token.trim().toLowerCase() : '';
+    const renderHtml = (title: string, body: string, ok: boolean) =>
+      res
+        .status(ok ? 200 : 400)
+        .type('text/html; charset=utf-8')
+        .send(
+          `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtmlText(
+            title
+          )} | ScienceBit</title></head><body style="margin:0;padding:40px 20px;background:#020617;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;justify-content:center;"><div style="max-width:520px;background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:28px;text-align:center;"><h1 style="margin:0 0 12px;font-size:22px;color:#fff;">${escapeHtmlText(
+            title
+          )}</h1><p style="font-size:14px;line-height:1.6;color:#cbd5e1;margin:0 0 22px;">${escapeHtmlText(
+            body
+          )}</p><a href="/" style="display:inline-block;padding:10px 20px;border-radius:12px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Voltar para ScienceBit.com.br</a></div></body></html>`
+        );
+
+    if (!/^[a-f0-9]{32,64}$/.test(token)) {
+      return renderHtml(
+        'Link de descadastro inválido',
+        'O link utilizado está incompleto ou inválido. Caso precise de ajuda, entre em contato pelo e-mail camera3.tuca@gmail.com.',
+        false
+      );
+    }
+
+    try {
+      const runQueryUrl = getFirestoreRunQueryUrl();
+      const accessToken = await getServerGcpAccessToken();
+      if (!runQueryUrl || !accessToken) {
+        return renderHtml(
+          'Serviço temporariamente indisponível',
+          'Não foi possível processar o descadastro neste momento. Tente novamente em instantes ou responda o e-mail solicitando remoção.',
+          false
+        );
+      }
+
+      const queryResp = await fetch(runQueryUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'X-Goog-User-Project': firebaseConfig.projectId || 'agro-482723',
+        },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: 'newsletter_subscribers' }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'unsubscribeToken' },
+                op: 'EQUAL',
+                value: { stringValue: token },
+              },
+            },
+            limit: 1,
+          },
+        }),
+      });
+
+      const rows = (await queryResp.json()) as Array<{ document?: { name?: string } }>;
+      const docName = rows.find((r) => r?.document?.name)?.document?.name;
+      if (!docName) {
+        return renderHtml(
+          'Inscrição não encontrada ou já cancelada',
+          'Este e-mail já foi removido da lista do boletim diário ScienceBit.',
+          true
+        );
+      }
+
+      const nowIso = new Date().toISOString();
+      await fetch(
+        `https://firestore.googleapis.com/v1/${docName}?updateMask.fieldPaths=status&updateMask.fieldPaths=updatedAt`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+            'X-Goog-User-Project': firebaseConfig.projectId || 'agro-482723',
+          },
+          body: JSON.stringify({
+            fields: {
+              status: { stringValue: 'unsubscribed' },
+              updatedAt: { timestampValue: nowIso },
+            },
+          }),
+        }
+      );
+
+      return renderHtml(
+        'Descadastro confirmado',
+        'Seu e-mail foi removido com sucesso da lista do boletim diário ScienceBit. Você não receberá mais envios automáticos.',
+        true
+      );
+    } catch (err) {
+      console.error('Error in /api/newsletter/unsubscribe:', err);
+      return renderHtml(
+        'Erro ao cancelar inscrição',
+        'Ocorreu um erro temporário. Tente novamente ou responda ao e-mail pedindo remoção.',
+        false
+      );
     }
   });
 

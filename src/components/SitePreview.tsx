@@ -269,7 +269,63 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [aiOpenSignal, setAiOpenSignal] = useState<number>(0);
   const [aiPrefill, setAiPrefill] = useState<string>('');
+  const [newsletterEmail, setNewsletterEmail] = useState<string>('');
+  const [newsletterName, setNewsletterName] = useState<string>('');
+  const [newsletterTopics, setNewsletterTopics] = useState<string[]>([
+    'wallstreet',
+    'b3',
+    'finance',
+    'weather',
+  ]);
+  const [newsletterConsent, setNewsletterConsent] = useState<boolean>(true);
+  const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
+    'idle'
+  );
+  const [newsletterFeedback, setNewsletterFeedback] = useState<string>('');
   const [visibleArticleCount, setVisibleArticleCount] = useState<number>(7);
+
+  const toggleNewsletterTopic = (topicId: string) => {
+    setNewsletterTopics((prev) =>
+      prev.includes(topicId)
+        ? prev.length > 1
+          ? prev.filter((item) => item !== topicId)
+          : prev
+        : [...prev, topicId]
+    );
+  };
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim() || newsletterStatus === 'loading') return;
+    setNewsletterStatus('loading');
+    setNewsletterFeedback('');
+    try {
+      const resp = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newsletterEmail.trim(),
+          name: newsletterName.trim(),
+          topics: newsletterTopics,
+          consent: newsletterConsent,
+          lang,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error || 'Falha ao confirmar inscrição.');
+      }
+      setNewsletterStatus('success');
+      setNewsletterFeedback(data.message || 'Inscrição confirmada!');
+      setNewsletterEmail('');
+      setNewsletterName('');
+    } catch (err) {
+      setNewsletterStatus('error');
+      setNewsletterFeedback(
+        err instanceof Error ? err.message : 'Não foi possível concluir a inscrição agora.'
+      );
+    }
+  };
   const [formSent, setFormSent] = useState(false);
   const [formData, setFormData] = useState({
     nome: '',
@@ -1682,6 +1738,142 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               )}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* SECTION 2B: Boletim Diário ScienceBit (Newsletter Opt-in LGPD) */}
+      <section
+        id="newsletter"
+        className="py-10 px-4 sm:px-6 bg-slate-950 text-white border-b border-slate-800"
+      >
+        <div className="max-w-5xl mx-auto">
+          <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/70 to-slate-900 border border-blue-500/35 p-6 sm:p-8 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-6 space-y-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+                <Mail className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'pt'
+                    ? 'Boletim Diário Gratuito · Opt-in LGPD'
+                    : 'Free Daily Digest · Privacy-First'}
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
+                {lang === 'pt'
+                  ? 'Receba os novos artigos técnicos e vídeos da ScienceBit no seu e-mail'
+                  : 'Get daily ScienceBit technical guides & videos straight to your inbox'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {lang === 'pt'
+                  ? 'Um único resumo diário às 08h com estudos educacionais sobre Wall Street, B3, finanças pessoais Offline-First e Radar Doppler. Sem spam e com descadastro em 1 clique.'
+                  : 'One concise daily digest covering US stocks (Wall Street), B3 Brazil, 100% offline personal finance, and Doppler weather radar. Zero spam, 1-click unsubscribe.'}
+              </p>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {[
+                  { id: 'wallstreet', label: lang === 'pt' ? '📈 Wall Street (EUA)' : '📈 Wall Street (US)' },
+                  { id: 'b3', label: lang === 'pt' ? '🇧🇷 B3 (Brasil)' : '🇧🇷 B3 Brazil' },
+                  { id: 'finance', label: lang === 'pt' ? '💰 Finanças Offline' : '💰 Offline Finance' },
+                  { id: 'weather', label: lang === 'pt' ? '🌧️ Clima & Radar' : '🌧️ Weather Radar' },
+                ].map((topic) => {
+                  const selected = newsletterTopics.includes(topic.id);
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => toggleNewsletterTopic(topic.id)}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                        selected
+                          ? 'bg-blue-600/30 text-blue-200 border-blue-400/60'
+                          : 'bg-slate-900/80 text-slate-400 border-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {selected ? '✓ ' : '+ '}
+                      {topic.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              {newsletterStatus === 'success' ? (
+                <div className="p-5 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-center space-y-2">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
+                  <div className="text-sm font-black text-white">
+                    {lang === 'pt' ? 'Inscrição confirmada!' : 'You’re subscribed!'}
+                  </div>
+                  <p className="text-xs text-emerald-200 leading-relaxed">{newsletterFeedback}</p>
+                  <button
+                    type="button"
+                    onClick={() => setNewsletterStatus('idle')}
+                    className="text-xs font-bold text-blue-300 hover:underline pt-1 cursor-pointer"
+                  >
+                    {lang === 'pt' ? 'Cadastrar outro e-mail' : 'Subscribe another email'}
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="space-y-3 bg-slate-950/80 p-4 sm:p-5 rounded-2xl border border-slate-800">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      value={newsletterName}
+                      onChange={(e) => setNewsletterName(e.target.value)}
+                      placeholder={lang === 'pt' ? 'Seu nome (opcional)' : 'Your name (optional)'}
+                      maxLength={80}
+                      className="w-full text-xs bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 outline-none"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder={lang === 'pt' ? 'Seu melhor e-mail *' : 'Your email address *'}
+                      maxLength={180}
+                      className="w-full text-xs bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 outline-none"
+                    />
+                  </div>
+
+                  <label className="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer leading-snug">
+                    <input
+                      type="checkbox"
+                      checked={newsletterConsent}
+                      onChange={(e) => setNewsletterConsent(e.target.checked)}
+                      required
+                      className="mt-0.5 rounded border-slate-600 accent-emerald-500"
+                    />
+                    <span>
+                      {lang === 'pt'
+                        ? 'Autorizo receber o boletim diário gratuito da ScienceBit Computer por e-mail (LGPD), sabendo que posso cancelar em 1 clique a qualquer momento.'
+                        : 'I agree to receive ScienceBit Computer’s free daily digest via email, with 1-click unsubscribe anytime.'}
+                    </span>
+                  </label>
+
+                  {newsletterStatus === 'error' && newsletterFeedback && (
+                    <div className="text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2">
+                      {newsletterFeedback}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={newsletterStatus === 'loading' || !newsletterConsent}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-extrabold text-xs shadow-lg transition-colors cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>
+                      {newsletterStatus === 'loading'
+                        ? lang === 'pt'
+                          ? 'Confirmando...'
+                          : 'Subscribing...'
+                        : lang === 'pt'
+                        ? 'Receber Boletim Diário Grátis'
+                        : 'Subscribe to Free Daily Digest'}
+                    </span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
