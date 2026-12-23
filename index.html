@@ -113,6 +113,27 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Google Ads Tag (AW-18505556999) + Play Store Click Conversion Tracking -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18505556999"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'AW-18505556999');
+
+      document.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!el) return;
+        var href = el.getAttribute('href') || '';
+        if (href.indexOf('play.google.com/store/apps') !== -1) {
+          gtag('event', 'conversion', {
+            send_to: 'AW-18505556999/-MfUCIzkn9MdEIfIkfhE',
+            transport_type: 'beacon'
+          });
+        }
+      }, true);
+    </script>
   </head>
   <body class="bg-slate-100 text-slate-900 antialiased font-sans">
     <div id="root"></div>
