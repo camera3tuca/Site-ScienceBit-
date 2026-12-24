@@ -189,27 +189,27 @@ const EN_APPS: Record<string, AppLocalization> = {
     ],
   },
   climaradarpro: {
-    name: 'Clima & Radar PRO',
-    subtitle: 'Live Doppler Weather Radar & 14-Day AI Outlook',
-    category: 'Weather & Radar',
+    name: 'Clima PRO: Weather Radar',
+    subtitle: 'Live Doppler Weather Radar, HD Satellite Maps & 14-Day Forecast',
+    category: 'Live Weather Radar',
     description:
-      'Hyperlocal weather forecasting, HD orbital satellite maps, live Doppler rain radar, severe storm siren alerts, and one-tap shareable weather bulletins.',
+      'Fast, simple live weather radar and Doppler rain forecast app with HD orbital satellite maps, wind speed & direction overlays, severe storm alerts, and one-tap WhatsApp bulletins.',
     highlights: [
-      'Live Doppler rain radar & HD orbital satellite layers',
-      'Early severe storm & lightning strike alerts',
-      '14-day AI outlook & instant shareable bulletins',
+      'Live Doppler weather radar & HD orbital satellite layers',
+      'Early severe storm, wind & lightning strike alerts',
+      '14-day outlook & instant shareable WhatsApp bulletins',
     ],
   },
   meudinheiro: {
-    name: 'Meu Dinheiro',
-    subtitle: '100% Private Offline-First Personal Finance',
-    category: 'Personal Finance',
+    name: 'Meu Dinheiro: Expense Tracker',
+    subtitle: '100% Offline Expense Tracker, Credit Cards & OFX/CSV Imports',
+    category: 'Offline Expense Tracker',
     description:
-      'Simple, fast, privacy-first personal finance manager: your data stays exclusively on your device, with credit card tracking, goals, and OFX/CSV bank import.',
+      'Private, 100% offline expense tracker and personal finance budget manager: your records never leave your phone, with credit card tracking, category limits, and fast OFX/CSV bank statement imports.',
     highlights: [
-      'Income, expense, net worth & budget dashboard',
-      'Full credit card statement & due-date control',
-      'OFX & CSV bank statement import with zero cloud lock-in',
+      '100% offline expense tracker — zero cloud lock-in or bank logins',
+      'Full credit card statement, installments & due-date control',
+      'Fast OFX & CSV bank statement import from major banks',
     ],
   },
   monitorb3: {

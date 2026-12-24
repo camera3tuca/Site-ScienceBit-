@@ -1094,21 +1094,21 @@ interface AppContextInfo {
 const APP_CONTEXTS: Record<string, AppContextInfo> = {
   climaradarpro: {
     id: 'climaradarpro',
-    name: 'Clima & Radar PRO',
-    category: 'Clima & Meteorologia',
+    name: 'Clima PRO: Weather Radar (Clima & Radar PRO)',
+    category: 'Live Doppler Weather Radar & Forecast',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
     coverImage: '/assets/images/clima_radar_doppler_satellite_1796913806074.jpg',
     summary:
-      'Aplicativo Android de previsão do tempo hiperlocal com Radar Doppler de chuva ao vivo, mapas de satélite em alta definição, alertas inteligentes de tempestades e frentes frias, gráficos de temperatura/umidade/vento/UV e gerador de boletins meteorológicos para WhatsApp.',
+      'Live Doppler weather radar and hyperlocal forecast app for Android: HD orbital satellite maps, real-time rain radar, wind speed and direction overlays, severe storm and lightning alerts, 14-day outlook, and 1-tap WhatsApp weather bulletins.',
   },
   meudinheiro: {
     id: 'meudinheiro',
-    name: 'Meu Dinheiro',
-    category: 'Finanças Pessoais',
+    name: 'Meu Dinheiro: Expense Tracker',
+    category: '100% Offline Expense Tracker & Budget',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.meudinheiro',
     coverImage: '/assets/images/sciencebit_playstore_hero_showcase_1796913807036.jpg',
     summary:
-      'Aplicativo Android de controle financeiro pessoal 100% seguro e Offline-First: todos os dados ficam no dispositivo do usuário sem envio a terceiros. Inclui painel de receitas/despesas/patrimônio, gestão completa de cartões de crédito e faturas, contas a vencer e importação de extratos OFX/CSV (Nubank, Itaú, Bradesco, Inter, Caixa, BB).',
+      'Private 100% offline-first expense tracker and personal finance budget app for Android: all records stay strictly on your device with zero cloud lock-in, credit card & due-date control, category budgets, and fast OFX/CSV bank statement imports.',
   },
   wallstreetscanner: {
     id: 'wallstreetscanner',
@@ -1139,21 +1139,21 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
   },
   radarwallstreet: {
     id: 'radarwallstreet',
-    name: 'Radar Wall Street',
-    category: 'Alertas EUA (NYSE & NASDAQ)',
+    name: 'Radar Wall St: Stock Alerts (Radar Wall Street)',
+    category: 'US Stock Alerts (NYSE & NASDAQ)',
     playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
     coverImage: '/playstore/radar-wallstreet-banner.jpg',
     summary:
-      'Aplicativo Android em fase final de produção da ScienceBit Computer voltado a alertas técnicos rápidos e monitoramento contínuo de ações e ETFs norte-americanos (NYSE, NASDAQ, S&P 500 e Nasdaq 100) com foco educacional e compartilhamento ágil via WhatsApp.',
+      'Upcoming ScienceBit Computer Android release: fast US stock alerts for NYSE, NASDAQ, S&P 500, and Nasdaq-100 highlighting RSI pullbacks, breakouts, and volume surges with educational focus and 1-tap WhatsApp sharing.',
   },
   radarb3: {
     id: 'radarb3',
-    name: 'Radar B3',
-    category: 'Alertas B3 · Brasil',
+    name: 'Radar B3: Stock Alerts',
+    category: 'Brazil B3 Stock Alerts',
     playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
     coverImage: '/playstore/monitorb3-sentinel-banner.jpg',
     summary:
-      'Aplicativo Android em fase final de produção da ScienceBit Computer focado em radar técnico e alertas rápidos para ações da B3 (Ibovespa, Small Caps e FIIs), destacando variações de volume, tendências e zonas de sobrevenda com foco analítico e educacional.',
+      'Upcoming ScienceBit Computer Android release: fast Brazil B3 stock alerts for Ibovespa stocks, Small Caps, and FIIs highlighting oversold RSI/IFR zones, breakouts, and unusual volume spikes for educational study.',
   },
   geral: {
     id: 'geral',
