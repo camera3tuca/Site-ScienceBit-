@@ -18,8 +18,10 @@ import { parseArticleVideoUrl } from './media';
 
 export type AppCatalogId =
   | 'climaradarpro'
+  | 'climaradarproplus'
   | 'meudinheiro'
   | 'wallstreetscanner'
+  | 'wallstreetscannerpro'
   | 'monitorb3'
   | 'swingtradeai'
   | 'radarwallstreet'
@@ -53,6 +55,20 @@ export const APP_CATALOG: AppCatalogItem[] = [
     ],
   },
   {
+    id: 'climaradarproplus',
+    name: 'Clima & Radar PRO+',
+    shortName: 'Clima PRO+',
+    category: 'Clima & Telemetria PRO+',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarproplus',
+    iconUrl: '/playstore/climaradarproplus-icon.png',
+    coverImage: '/playstore/climaradarproplus-banner.jpg',
+    suggestedTopics: [
+      'Como usar boletins METAR/TAF e checklist GO/NO-GO para voos de drones no Clima & Radar PRO+',
+      'Qualidade do Ar (US EPA AQI), Bio-UV Escala Fitzpatrick e síntese de Vitamina D3 no celular',
+      'Como simular a geração diária de energia solar fotovoltaica em kWh com previsão meteorológica',
+    ],
+  },
+  {
     id: 'meudinheiro',
     name: 'Meu Dinheiro',
     shortName: 'Meu Dinheiro',
@@ -69,7 +85,7 @@ export const APP_CATALOG: AppCatalogItem[] = [
   {
     id: 'wallstreetscanner',
     name: 'Wall Street Scanner Pro',
-    shortName: 'Wall Street Pro',
+    shortName: 'Wall Street',
     category: 'Mercado EUA (US$)',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
     iconUrl: '/playstore/wallstreetscanner-icon.png',
@@ -78,6 +94,20 @@ export const APP_CATALOG: AppCatalogItem[] = [
       'Como identificar ações sobrevendidas no S&P 500 e Nasdaq 100 usando RSI(14)',
       'Aplicando a estratégia Triple Screen de Alexander Elder em ações americanas',
       'Entendendo a Golden Zone de Fibonacci no monitoramento de ETFs dos EUA',
+    ],
+  },
+  {
+    id: 'wallstreetscannerpro',
+    name: 'Wall Street Scanner Pro+',
+    shortName: 'Wall Street Pro+',
+    category: 'Institucional EUA (US$)',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscannerpro',
+    iconUrl: '/playstore/wallstreetscannerpro-icon.png',
+    coverImage: '/playstore/wallstreetscannerpro-banner.jpg',
+    suggestedTopics: [
+      'Como calcular tamanho de posição em dólares usando Critério de Kelly e Stop ATR no Wall Street Scanner Pro+',
+      'Mesa de Opções US e IV Rank: entendendo Bull Call Spread e Cash-Secured Put no suporte 61,8% de Fibonacci',
+      'Monitorando 320+ ações dos EUA, Russell 2000 e ADRs globais em 8 universos institucionais',
     ],
   },
   {
@@ -200,8 +230,10 @@ const PLAY_URL_REGEX = /^https:\/\/play\.google\.com\/store\/apps\/.*$/;
 const COVER_REGEX = /^(\/[a-zA-Z0-9_./-]+|https:\/\/.*)$/;
 const VALID_APP_IDS: AppCatalogId[] = [
   'climaradarpro',
+  'climaradarproplus',
   'meudinheiro',
   'wallstreetscanner',
+  'wallstreetscannerpro',
   'monitorb3',
   'swingtradeai',
   'radarwallstreet',

@@ -139,6 +139,56 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
       '📈 *Wall Street Scanner (NYSE & NASDAQ) no Google Play!* Comece grátis com 50 ações dos EUA (sem anúncios) e monitore S&P 500 e Nasdaq 100 com RSI(14), Triple Screen de Elder, Minervini e Fibonacci: https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
   },
   {
+    id: 'wallstreetscannerpro',
+    marketingId: 'wallstreet',
+    name: 'Wall Street Scanner Pro+',
+    subtitle: 'Edição Institucional: 320+ Ações US$, Gestão Kelly & Mesa de Opções NY',
+    packageId: 'com.sciencebit.wallstreetscannerpro',
+    category: 'Edição Institucional · US$',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscannerpro',
+    iconUrl: '/playstore/wallstreetscannerpro-icon.png',
+    screenshots: [
+      '/playstore/wallstreetscannerpro-screen-1.jpg',
+      '/playstore/wallstreetscannerpro-screen-2.jpg',
+      '/playstore/wallstreetscannerpro-screen-3.jpg',
+      '/playstore/wallstreetscannerpro-screen-4.jpg',
+    ],
+    description:
+      'Edição institucional completa para operar em dólares: monitora 320+ ações, ADRs globais/brasileiras e ETFs em 8 universos (S&P 500, Nasdaq 100, NYSE, Dow 30, Russell 2000), calculadora de posição/Critério de Kelly, Mesa de Opções US & IV Rank, Elder, Minervini SEPA e Diário CSV.',
+    highlights: [
+      '320+ ações EUA, ADRs Globais/BR e ETFs em 8 universos institucionais',
+      'Calculadora de Posição e Critério de Kelly com Stop ATR/Fibonacci e alvos 1.5R–3R',
+      'Mesa de Opções NY & IV Rank (Bull Call Spread, Cash-Secured Put) + Diário CSV',
+    ],
+    whatsappShareText:
+      '🏆 *Wall Street Scanner Pro+ (Institutional Edition) no Google Play!* Scanner de 320+ ações US$, gestão de lote/Kelly, Mesa de Opções NY & IV Rank, Elder e Minervini: https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscannerpro',
+  },
+  {
+    id: 'climaradarproplus',
+    marketingId: 'clima',
+    name: 'Clima & Radar PRO+',
+    subtitle: 'Suíte Completa Sem Anúncios: Doppler, AQI, METAR/Drones & Solar kWh',
+    packageId: 'com.sciencebit.climaradarproplus',
+    category: 'Edição PRO+ · Sem Anúncios',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarproplus',
+    iconUrl: '/playstore/climaradarproplus-icon.png',
+    screenshots: [
+      '/playstore/climaradarproplus-screen-1.jpg',
+      '/playstore/climaradarproplus-screen-2.jpg',
+      '/playstore/climaradarproplus-screen-3.jpg',
+      '/playstore/climaradarproplus-screen-4.jpg',
+    ],
+    description:
+      'Edição completa e sem anúncios da plataforma meteorológica da ScienceBit com todos os módulos científicos desbloqueados: Radar Doppler ao vivo, Qualidade do Ar (US EPA AQI) e Bio-UV (Escala Fitzpatrick & Vitamina D3), Centro Aeronáutico METAR/TAF e Drones (GO/NO-GO), Simulador Solar kWh, Astronomia/Golden Hour e Rotas.',
+    highlights: [
+      '100% sem anúncios: Radar Doppler ao vivo, sirene de tempestade e previsão 14 dias',
+      'Qualidade do Ar US EPA AQI (PM2.5/O3) + Calculadora Bio-UV (Fitzpatrick I–VI)',
+      'Centro METAR/TAF, cisalhamento 100m para Drones (GO/NO-GO) e Simulador Solar kWh',
+    ],
+    whatsappShareText:
+      '🛰️ *Clima & Radar PRO+ (Sem Anúncios) no Google Play!* Radar Doppler ao vivo, Qualidade do Ar AQI, METAR Aviação & Drones, Energia Solar kWh e Bio-UV: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarproplus',
+  },
+  {
     id: 'monitorb3',
     marketingId: 'monitorb3',
     name: 'Monitor Bolsa de Valores',

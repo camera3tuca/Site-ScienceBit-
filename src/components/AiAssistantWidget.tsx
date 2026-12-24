@@ -46,6 +46,13 @@ const APP_CARDS: Record<string, AssistantAppCard> = {
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
     iconUrl: '/playstore/wallstreetscanner-icon.png',
   },
+  wallstreetscannerpro: {
+    id: 'wallstreetscannerpro',
+    name: 'Wall Street Scanner Pro+',
+    category: 'Institucional · 320+ Ações US$',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscannerpro',
+    iconUrl: '/playstore/wallstreetscannerpro-icon.png',
+  },
   monitorb3: {
     id: 'monitorb3',
     name: 'Monitor Bolsa de Valores',
@@ -67,6 +74,13 @@ const APP_CARDS: Record<string, AssistantAppCard> = {
     category: 'Clima & Radar Doppler',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
     iconUrl: '/playstore/climaradarpro-icon.png',
+  },
+  climaradarproplus: {
+    id: 'climaradarproplus',
+    name: 'Clima & Radar PRO+',
+    category: 'PRO+ Sem Anúncios · AQI & METAR',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarproplus',
+    iconUrl: '/playstore/climaradarproplus-icon.png',
   },
   meudinheiro: {
     id: 'meudinheiro',

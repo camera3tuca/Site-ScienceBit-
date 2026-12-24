@@ -188,6 +188,30 @@ const EN_APPS: Record<string, AppLocalization> = {
       'Auto Fibonacci Golden Zone (61.8%), Trade Risk Simulator & 5 languages',
     ],
   },
+  wallstreetscannerpro: {
+    name: 'Wall Street Scanner Pro+',
+    subtitle: 'Institutional 320+ US Stock Scanner, Half-Kelly Position Sizing & Options Desk',
+    category: 'Institutional Edition · US$',
+    description:
+      'Complete institutional quantitative terminal covering 320+ US equities across 8 universes (S&P 500, Nasdaq 100, NYSE, Dow 30, Russell 2000, Global/BR ADRs & Thematic ETFs), Half-Kelly position sizing, US Options & IV Rank desk, Elder Triple Screen, Minervini SEPA & CSV trade journal.',
+    highlights: [
+      '320+ US stocks, Global ADRs & ETFs across 8 institutional universes',
+      'Half-Kelly position sizing calculator with ATR/Fibonacci stops & 1.5R–3R targets',
+      'US Options & IV Rank desk (Bull Call Spread, Cash-Secured Put, Delta 0.65) + CSV journal',
+    ],
+  },
+  climaradarproplus: {
+    name: 'Weather & Radar PRO+',
+    subtitle: 'Complete Ad-Free Doppler Radar, US EPA AQI, Aviation METAR/Drone & Solar kWh',
+    category: 'PRO+ Weather Telemetry',
+    description:
+      'Complete, 100% ad-free scientific weather intelligence suite unlocked out of the box: live Doppler radar, US EPA Air Quality (AQI) & Bio-UV Fitzpatrick timer, decoded aviation METAR/TAF & drone GO/NO-GO checklist, solar PV kWh yield simulator, astronomy/Golden Hour, highway routes & 8 languages.',
+    highlights: [
+      '100% ad-free live Doppler radar, storm siren & 14-day hyperlocal outlook',
+      'US EPA AQI (PM2.5/O3) + Bio-UV Fitzpatrick skin timer & Vitamin D3 window',
+      'Aviation METAR/TAF, 100m drone wind shear GO/NO-GO & Solar PV kWh simulator',
+    ],
+  },
   climaradarpro: {
     name: 'Clima PRO: Weather Radar',
     subtitle: 'Live Doppler Weather Radar, HD Satellite Maps & 14-Day Forecast',
@@ -249,6 +273,30 @@ const PT_APPS: Record<string, AppLocalization> = {
       'Acesso Grátis (50 ativos) + planos Bronze, Prata e Ouro — sem anúncios',
       'RSI(14), Estocástico Lento, Triple Screen (Elder) e Trend Template (Minervini)',
       'Fibonacci Golden Zone (61,8%), Simulador de Risco e 5 idiomas',
+    ],
+  },
+  wallstreetscannerpro: {
+    name: 'Wall Street Scanner Pro+',
+    subtitle: 'Edição Institucional: 320+ Ações US$, Gestão Kelly & Mesa de Opções NY',
+    category: 'Edição Institucional · US$',
+    description:
+      'Edição institucional completa para operar em dólares: monitora 320+ ações, ADRs globais/brasileiras e ETFs em 8 universos (S&P 500, Nasdaq 100, NYSE, Dow 30, Russell 2000), calculadora de lote e Critério de Kelly, Mesa de Opções US & IV Rank, Elder, Minervini SEPA e Diário CSV.',
+    highlights: [
+      '320+ ações EUA, ADRs Globais/BR e ETFs em 8 universos institucionais',
+      'Calculadora de Posição e Critério de Kelly com Stop ATR/Fibonacci e alvos 1.5R–3R',
+      'Mesa de Opções NY & IV Rank (Bull Call Spread, Cash-Secured Put) + Diário CSV',
+    ],
+  },
+  climaradarproplus: {
+    name: 'Clima & Radar PRO+',
+    subtitle: 'Suíte Meteorológica Completa Sem Anúncios: Doppler, AQI, METAR/Drones & Solar kWh',
+    category: 'Edição PRO+ · Sem Anúncios',
+    description:
+      'Edição completa e sem anúncios com todos os módulos científicos desbloqueados: Radar Doppler ao vivo, Qualidade do Ar (US EPA AQI) e Bio-UV (Escala Fitzpatrick & Vitamina D3), Centro Aeronáutico METAR/TAF e checklist GO/NO-GO para Drones, Simulador Solar kWh, Astronomia/Golden Hour e Rotas.',
+    highlights: [
+      '100% sem anúncios: Radar Doppler ao vivo, sirene de tempestades e previsão de 14 dias',
+      'Qualidade do Ar US EPA AQI (PM2.5/O3) + Calculadora Bio-UV (Fitzpatrick I–VI)',
+      'Centro METAR/TAF, cisalhamento 100m para Drones (GO/NO-GO) e Simulador Solar kWh',
     ],
   },
   climaradarpro: {

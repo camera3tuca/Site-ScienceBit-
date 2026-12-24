@@ -95,8 +95,10 @@ interface CachedPublishedArticle {
 
 const VALID_APP_IDS = new Set([
   'climaradarpro',
+  'climaradarproplus',
   'meudinheiro',
   'wallstreetscanner',
+  'wallstreetscannerpro',
   'monitorb3',
   'swingtradeai',
   'radarwallstreet',
@@ -1023,23 +1025,23 @@ function buildDeterministicAssistantFallback(
     .replace(/[\u0300-\u036f]/g, '');
 
   const recommendedApps: string[] = [];
-  if (/(wall street|nyse|nasdaq|s&p|sp500|eua|us stock|dolar|usa|etf)/.test(lower)) {
-    recommendedApps.push('wallstreetscanner', 'radarwallstreet');
+  if (/(wall street|nyse|nasdaq|s&p|sp500|eua|us stock|dolar|usa|etf|opcoes|options|kelly|adr)/.test(lower)) {
+    recommendedApps.push('wallstreetscannerpro', 'wallstreetscanner', 'radarwallstreet');
   }
   if (/(b3|ibovespa|acoes brasil|fii|bolsa brasil|petr|vale)/.test(lower)) {
     recommendedApps.push('monitorb3', 'radarb3');
   }
   if (/(swing|ia|probabilidade|stop|atr|reversao)/.test(lower)) {
-    recommendedApps.push('swingtradeai');
+    recommendedApps.push('swingtradeai', 'wallstreetscannerpro');
   }
-  if (/(clima|chuva|tempo|doppler|tempestade|satelite|weather|rain|radar)/.test(lower)) {
-    recommendedApps.push('climaradarpro');
+  if (/(clima|chuva|tempo|doppler|tempestade|satelite|weather|rain|radar|metar|drone|aqi|solar|uv|lua|astronomia)/.test(lower)) {
+    recommendedApps.push('climaradarproplus', 'climaradarpro');
   }
   if (/(dinheiro|gasto|orcamento|cartao|ofx|csv|offline|financa pessoal|budget|expense)/.test(lower)) {
     recommendedApps.push('meudinheiro');
   }
   if (recommendedApps.length === 0) {
-    recommendedApps.push('wallstreetscanner', 'monitorb3', 'climaradarpro');
+    recommendedApps.push('wallstreetscannerpro', 'climaradarproplus', 'monitorb3');
   }
 
   const uniqueApps = Array.from(new Set(recommendedApps)).slice(0, 3);
@@ -1064,14 +1066,14 @@ function buildDeterministicAssistantFallback(
     })),
     followUps: isPt
       ? [
-          'Quais indicadores o Wall Street Scanner usa?',
-          'O Meu Dinheiro funciona 100% offline?',
+          'Quais recursos extras existem no Wall Street Scanner Pro+?',
+          'O Clima & Radar PRO+ tem METAR para drones e qualidade do ar AQI?',
           'Qual app monitora ações da B3?',
         ]
       : [
-          'Which indicators does Wall Street Scanner include?',
+          'What institutional features are in Wall Street Scanner Pro+?',
+          'Does Weather & Radar PRO+ include aviation METAR, drones & AQI?',
           'Is Meu Dinheiro 100% offline and private?',
-          'Which app tracks live Doppler rain radar?',
         ],
     poweredBy: 'fallback',
   };
@@ -1101,6 +1103,15 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     summary:
       'Live Doppler weather radar and hyperlocal forecast app for Android: HD orbital satellite maps, real-time rain radar, wind speed and direction overlays, severe storm and lightning alerts, 14-day outlook, and 1-tap WhatsApp weather bulletins.',
   },
+  climaradarproplus: {
+    id: 'climaradarproplus',
+    name: 'Weather & Radar PRO+ (Clima & Radar PRO+)',
+    category: 'Complete Ad-Free PRO+ Weather & Telemetry',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarproplus',
+    coverImage: '/playstore/climaradarproplus-banner.jpg',
+    summary:
+      'Complete, 100% ad-free PRO+ weather intelligence suite for Android unlocked out of the box: live Doppler radar, storm siren, US EPA Air Quality (AQI 0-500, PM2.5/PM10/O3/NO2/CO) & Bio-UV Fitzpatrick skin calculator with Vitamin D3 window, decoded aviation METAR/TAF & drone GO/NO-GO 100m wind shear deck, solar PV kWh yield simulator, lunar astronomy & Golden Hour, highway route comparator, agro Delta-T index, and 8 languages.',
+  },
   meudinheiro: {
     id: 'meudinheiro',
     name: 'Meu Dinheiro: Expense Tracker',
@@ -1118,6 +1129,15 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     coverImage: '/assets/images/monitor_b3_trading_desk_banner_1796913805276.jpg',
     summary:
       'Real-time US stock scanner and stock market tracker for 250+ NYSE, NASDAQ, S&P 500, Nasdaq-100 & ETFs (50 free assets, ad-free, zero data collection, Bronze/Silver/Gold plans) with technical analysis: RSI(14), MACD, Slow Stochastic, Alexander Elder Triple Screen, Mark Minervini Trend Template, Fibonacci Golden Zone (61.8%) and swing trading risk simulator in 5 languages.',
+  },
+  wallstreetscannerpro: {
+    id: 'wallstreetscannerpro',
+    name: 'Wall Street Scanner Pro+ (Institutional Edition)',
+    category: 'Institutional US Stocks, Kelly & Options Desk',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscannerpro',
+    coverImage: '/playstore/wallstreetscannerpro-banner.jpg',
+    summary:
+      'Institutional quantitative terminal for 320+ liquid US stocks, Global & Brazilian ADRs, and Thematic/Crypto/AI ETFs across 8 universes (S&P 500, Nasdaq 100, NYSE, Dow 30, Russell 2000). Includes Half-Kelly Position Sizing calculator (ATR/Fibonacci stops & 1.5R/2R/3R targets), US Options & IV Rank desk (Bull Call Spread, Cash-Secured Put at 61.8% Fib, Delta 0.65 Call), Market Breadth, 1-click Sniper presets, Watchlist Pro, CSV Trade Journal, Elder Triple Screen, Minervini 8-Point SEPA & AI/RL models in 5 languages.',
   },
   monitorb3: {
     id: 'monitorb3',
@@ -1162,7 +1182,7 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
     coverImage: '/assets/images/sciencebit_playstore_hero_showcase_1796913807036.jpg',
     summary:
-      'Ecossistema de aplicativos Android desenvolvidos pela ScienceBit Computer (Wilton P. Soares Jr - Tuca) na Google Play Store: Wall Street Scanner, Monitor Bolsa de Valores (B3), Swing Trade AI, Clima & Radar PRO, Meu Dinheiro, Radar Wall Street e Radar B3.',
+      'Ecossistema de aplicativos Android desenvolvidos pela ScienceBit Computer (Wilton P. Soares Jr - Tuca) na Google Play Store: Wall Street Scanner, Wall Street Scanner Pro+, Clima & Radar PRO, Clima & Radar PRO+, Monitor Bolsa de Valores (B3), Swing Trade AI, Meu Dinheiro, Radar Wall Street e Radar B3.',
   },
 };
 
@@ -1467,8 +1487,8 @@ async function startServer() {
         'Responda SEMPRE no mesmo idioma da pergunta do usuário (ou no idioma preferido indicado pelo parâmetro lang).',
         'Seja claro, direto, amigável e conciso (máximo 120 palavras no campo reply).',
         'Baseie-se ESTRITAMENTE nos dados reais do catálogo de aplicativos e artigos abaixo. Nunca invente recursos ou preços inexistentes.',
-        'Para aplicativos de mercado financeiro (Wall Street Scanner, Monitor Bolsa de Valores, Swing Trade AI, Radar Wall Street, Radar B3), mantenha tom estritamente analítico/educacional e nunca faça promessas de lucro.',
-        'Sempre recomende 1 a 3 app IDs exatos da lista (ex: wallstreetscanner, monitorb3, swingtradeai, climaradarpro, meudinheiro, radarwallstreet, radarb3) no array recommendedApps quando pertinente.',
+        'Para aplicativos de mercado financeiro (Wall Street Scanner, Wall Street Scanner Pro+, Monitor Bolsa de Valores, Swing Trade AI, Radar Wall Street, Radar B3), mantenha tom estritamente analítico/educacional e nunca faça promessas de lucro.',
+        'Sempre recomende 1 a 3 app IDs exatos da lista (ex: wallstreetscanner, wallstreetscannerpro, monitorb3, swingtradeai, climaradarpro, climaradarproplus, meudinheiro, radarwallstreet, radarb3) no array recommendedApps quando pertinente.',
         'Sugira de 0 a 3 slugs exatos dos artigos listados em suggestedSlugs quando relevantes.',
         'Responda EXCLUSIVAMENTE em JSON válido com as chaves: reply (string), recommendedApps (string[]), suggestedSlugs (string[]), followUps (string[] com 2 a 3 perguntas curtas no mesmo idioma).',
       ].join('\n');
