@@ -177,14 +177,14 @@ export interface SiteStrings {
 
 const EN_APPS: Record<string, AppLocalization> = {
   wallstreetscanner: {
-    name: 'Wall Street Scanner',
-    subtitle: 'Quantitative S&P 500, Nasdaq 100 & ETFs Scanner (5 Languages)',
-    category: 'US Stocks (NYSE & NASDAQ)',
+    name: 'Wall Street: Stock Scanner',
+    subtitle: 'Real-Time US Stock Scanner, Technical Analysis & Swing Trading (5 Languages)',
+    category: 'US Stock Scanner (NYSE & NASDAQ)',
     description:
-      'Ad-free, zero-tracking quantitative terminal scanning 250+ US stocks & ETFs in real time (S&P 500, Nasdaq 100, Dow Jones & Russell 2000). Start free with 50 assets and unlock up to 100% of Wall Street via Bronze, Silver & Gold plans.',
+      'Fast, ad-free real-time US stock scanner and stock market tracker scanning 250+ NYSE, NASDAQ, S&P 500 & Nasdaq-100 equities and ETFs. Start free with 50 assets, zero personal data collection, and optional Bronze, Silver & Gold plans.',
     highlights: [
       'Free Access (50 US stocks) + Bronze, Silver & Gold plans — 100% Ad-Free',
-      'RSI(14), Slow Stochastic, Elder Triple Screen & Mark Minervini Trend Template',
+      'RSI(14), MACD, Slow Stochastic, Elder Triple Screen & Minervini Trend Template',
       'Auto Fibonacci Golden Zone (61.8%), Trade Risk Simulator & 5 languages',
     ],
   },
@@ -213,27 +213,27 @@ const EN_APPS: Record<string, AppLocalization> = {
     ],
   },
   monitorb3: {
-    name: 'Monitor Bolsa de Valores',
-    subtitle: 'B3 Brazil Stock Scanner & Quantitative Analytics',
-    category: 'B3 · Brazil Equities',
+    name: 'Monitor B3: Stock Tracker',
+    subtitle: 'Real-Time B3 Brazil Stock Tracker, RSI & Swing Trading Analysis',
+    category: 'B3 · Brazil Stock Tracker',
     description:
-      'Real-time quantitative scanner for B3 Brazilian stocks & FIIs using RSI (14 & 2), Bollinger Bands, Alexander Elder Triple Screen, Mark Minervini & market sentiment.',
+      'Fast, simple stock tracker and technical analysis scanner for Brazilian B3 stocks & FIIs using RSI (14 & 2), Bollinger Bands, Alexander Elder Triple Screen, Mark Minervini & market sentiment.',
     highlights: [
       'RSI (14 & 2 periods), Bollinger Bands, SMA & EMA crossovers',
-      'Alexander Elder Triple Screen & Mark Minervini filters',
+      'Alexander Elder Triple Screen & Mark Minervini swing trading filters',
       'Available on Google Play & Cloud Run Web version',
     ],
   },
   swingtradeai: {
-    name: 'Swing Trade AI',
-    subtitle: 'Predictive Analytics & Risk Management for Traders',
-    category: 'AI & Quantitative',
+    name: 'Swing Trade AI: Swing Trading',
+    subtitle: 'AI Swing Trading Stock Screener, Market Scanner & Risk Terminal',
+    category: 'AI Stock Screener',
     description:
-      'Statistical mean-reversion probabilities, automated technical support/resistance zones, ATR stop-loss calculation, and clean dark-mode ergonomics.',
+      'Fast swing trading stock screener and technical analysis market scanner for NYSE & NASDAQ with automated support/resistance zones, institutional volume profiling, ATR stop-loss calculation, and Trader Academy.',
     highlights: [
-      'Quantitative rebound probabilities & exhaustion filters',
+      'AI swing trading stock screener & daily market drops radar',
       'Automated support, resistance & ATR technical stops',
-      'Abnormal volume spike monitoring in dark mode',
+      'Institutional volume profiling & sector heatmap in dark mode',
     ],
   },
 };

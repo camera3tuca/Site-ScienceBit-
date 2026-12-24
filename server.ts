@@ -1112,30 +1112,30 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
   },
   wallstreetscanner: {
     id: 'wallstreetscanner',
-    name: 'Wall Street Scanner Pro',
-    category: 'Mercado Financeiro EUA',
+    name: 'Wall Street: Stock Scanner',
+    category: 'US Stocks · Stock Scanner (NYSE & NASDAQ)',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner',
     coverImage: '/assets/images/monitor_b3_trading_desk_banner_1796913805276.jpg',
     summary:
-      'Plataforma Android de escaneamento quantitativo de mais de 250 ações e ETFs norte-americanos (S&P 500, Nasdaq 100, Dow Jones, Russell 2000) com RSI(14), Estocástico Lento, estratégia Triple Screen de Alexander Elder, retrações de Fibonacci (Golden Zone 38.2%, 50%, 61.8%) e guia didático para swing trade.',
+      'Real-time US stock scanner and stock market tracker for 250+ NYSE, NASDAQ, S&P 500, Nasdaq-100 & ETFs (50 free assets, ad-free, zero data collection, Bronze/Silver/Gold plans) with technical analysis: RSI(14), MACD, Slow Stochastic, Alexander Elder Triple Screen, Mark Minervini Trend Template, Fibonacci Golden Zone (61.8%) and swing trading risk simulator in 5 languages.',
   },
   monitorb3: {
     id: 'monitorb3',
-    name: 'Monitor Bolsa de Valores',
-    category: 'B3 & Investimentos',
+    name: 'Monitor B3: Stock Tracker (Monitor Bolsa de Valores)',
+    category: 'B3 Brasil · Stock Tracker',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.monitorbolsadevaloresswingtrade',
     coverImage: '/assets/images/monitor_b3_trading_desk_banner_1796913805276.jpg',
     summary:
-      'Aplicativo Android e plataforma web da ScienceBit para investidores e traders da B3 (ações brasileiras). Identifica ações em sobrevenda e oportunidades de repique usando IFR/RSI (14 e 2), Bandas de Bollinger, SMA/EMA, Triple Screen de Alexander Elder, modelo de Mark Minervini e suporte/resistência com IA.',
+      'Real-time Brazilian B3 stock tracker and technical analysis app (Android & Web) for Ibovespa stocks and FIIs: screens oversold stocks and rebound setups using IFR/RSI (14 & 2), Bollinger Bands, SMA/EMA, Alexander Elder Triple Screen, Mark Minervini model, news sentiment, and swing trading probability estimates.',
   },
   swingtradeai: {
     id: 'swingtradeai',
-    name: 'Swing Trade AI',
-    category: 'IA & Finanças Quantitativas',
+    name: 'Swing Trade AI: Swing Trading',
+    category: 'AI Stock Screener & Market Scanner',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.swingtradeai',
     coverImage: '/assets/images/monitor_b3_trading_desk_banner_1796913805276.jpg',
     summary:
-      'Aplicativo Android focado em inteligência artificial e probabilidades para Swing Trade: calcula probabilidades de reversão, zonas técnicas de suporte e resistência, relação Risco/Retorno, stops técnicos automatizados e alertas de volume atípico em interface escura ergonômica.',
+      'AI swing trading stock screener, market scanner, and technical analysis stock market app for Android: tracks daily pullbacks, multi-indicator confluence (SMA 20/50/200, EMA 9, RSI 14, MACD, ATR), automated support/resistance zones, ATR technical stops, institutional volume profiling, and Trader Academy.',
   },
   radarwallstreet: {
     id: 'radarwallstreet',
