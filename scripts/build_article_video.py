@@ -5,6 +5,7 @@ combining an AI cover visual, real app screenshots, key highlights, and Google P
 
 import argparse
 import os
+import shutil
 import subprocess
 import tempfile
 import textwrap
@@ -215,8 +216,54 @@ def build_slide_cta(cover_path: str, icon_path: str | None, app_name: str, categ
     return canvas.convert("RGB")
 
 
+def render_mp4_av(slides: list[Image.Image], output_path: str) -> None:
+    import av
+
+    fps = 25
+    durations = [4.5, 5.0, 4.5, 4.0]
+    fade_dur = 0.5
+    fade_frames = int(fade_dur * fps)
+
+    container = av.open(output_path, mode="w")
+    stream = container.add_stream("libx264", rate=fps)
+    stream.width = WIDTH
+    stream.height = HEIGHT
+    stream.pix_fmt = "yuv420p"
+    stream.options = {"crf": "23", "preset": "veryfast"}
+
+    for idx, slide in enumerate(slides):
+        dur = durations[idx] if idx < len(durations) else 4.0
+        hold_frames = int(dur * fps)
+        if idx < len(slides) - 1:
+            hold_frames -= fade_frames
+            next_slide = slides[idx + 1]
+        else:
+            next_slide = None
+
+        frame = av.VideoFrame.from_image(slide)
+        for _ in range(max(1, hold_frames)):
+            for packet in stream.encode(frame):
+                container.mux(packet)
+
+        if next_slide is not None:
+            for f in range(fade_frames):
+                alpha = (f + 1) / (fade_frames + 1)
+                blended = Image.blend(slide, next_slide, alpha)
+                b_frame = av.VideoFrame.from_image(blended)
+                for packet in stream.encode(b_frame):
+                    container.mux(packet)
+
+    for packet in stream.encode():
+        container.mux(packet)
+    container.close()
+
+
 def render_mp4(slides: list[Image.Image], output_path: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    if not shutil.which("ffmpeg"):
+        render_mp4_av(slides, output_path)
+        return
+
     with tempfile.TemporaryDirectory() as tmpdir:
         clip_paths = []
         durations = [4.5, 5.0, 4.5, 4.0]
