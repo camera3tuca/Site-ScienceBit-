@@ -102,6 +102,24 @@ def draw_wrapped(draw: ImageDraw.ImageDraw, x: int, y: int, text: str, font, fil
     return curr_y
 
 
+SCIENCEBIT_LOGO_PATH = "/home/antigravity/camera3tuca/Site-ScienceBit-/public/sciencebit-logo-clean.png"
+
+
+def paste_sciencebit_logo(canvas: Image.Image, pos: tuple[int, int], max_w: int = 240, max_h: int = 70, alpha_mult: float = 1.0):
+    if not os.path.isfile(SCIENCEBIT_LOGO_PATH):
+        return
+    logo = Image.open(SCIENCEBIT_LOGO_PATH).convert("RGBA")
+    src_w, src_h = logo.size
+    scale = min(max_w / src_w, max_h / src_h)
+    new_w, new_h = max(1, int(src_w * scale)), max(1, int(src_h * scale))
+    logo_resized = logo.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    if alpha_mult < 1.0:
+        r, g, b, a = logo_resized.split()
+        a = a.point(lambda p: int(p * alpha_mult))
+        logo_resized = Image.merge("RGBA", (r, g, b, a))
+    canvas.alpha_composite(logo_resized, pos)
+
+
 def build_slide_1(cover_path: str, icon_path: str | None, app_name: str, category: str, title: str) -> Image.Image:
     canvas = make_dark_backdrop(cover_path, blur=2, darkness=145)
     draw = ImageDraw.Draw(canvas)
@@ -122,6 +140,9 @@ def build_slide_1(cover_path: str, icon_path: str | None, app_name: str, categor
 
     draw.text((text_x, 70), app_name, font=f_app, fill=(255, 255, 255, 255))
     draw.text((text_x, 110), "ScienceBit Computer  •  Google Play", font=f_sub, fill=(148, 163, 184, 255))
+
+    # Official ScienceBit Logo in top-right corner
+    paste_sciencebit_logo(canvas, (WIDTH - 240 - 72, 60), max_w=240, max_h=65)
 
     # Category pill
     draw_pill(draw, x_start, 195, category.upper(), f_badge, (16, 185, 129, 235), (255, 255, 255, 255))
@@ -169,6 +190,7 @@ def build_slide_feature(
         paste_rounded(canvas, shot, (sx, sy), radius=24, border_color=(148, 163, 184, 150))
 
     draw.text((left_x, HEIGHT - 60), "Guia completo em sciencebit.com.br", font=f_footer, fill=(148, 163, 184, 255))
+    paste_sciencebit_logo(canvas, (WIDTH - 220 - 72, HEIGHT - 70), max_w=220, max_h=50, alpha_mult=0.85)
     return canvas.convert("RGB")
 
 
@@ -176,39 +198,42 @@ def build_slide_cta(cover_path: str, icon_path: str | None, app_name: str, categ
     canvas = make_dark_backdrop(cover_path, blur=10, darkness=190)
     draw = ImageDraw.Draw(canvas)
 
-    f_title = load_font(FONT_BOLD, 48)
-    f_sub = load_font(FONT_REG, 28)
-    f_btn = load_font(FONT_BOLD, 30)
-    f_url = load_font(FONT_BOLD, 24)
+    f_title = load_font(FONT_BOLD, 46)
+    f_sub = load_font(FONT_REG, 26)
+    f_btn = load_font(FONT_BOLD, 28)
+    f_url = load_font(FONT_BOLD, 22)
+
+    # ScienceBit brand logo prominent at top center
+    paste_sciencebit_logo(canvas, ((WIDTH - 280) // 2, 45), max_w=280, max_h=75)
 
     center_x = WIDTH // 2
-    y = 110
+    y = 142
     if icon_path and os.path.isfile(icon_path):
-        icon = cover_resize(Image.open(icon_path).convert("RGBA"), 136, 136)
-        paste_rounded(canvas, icon, (center_x - 68, y), radius=30, border_color=(255, 255, 255, 120))
-        y += 168
+        icon = cover_resize(Image.open(icon_path).convert("RGBA"), 118, 118)
+        paste_rounded(canvas, icon, (center_x - 59, y), radius=26, border_color=(255, 255, 255, 120))
+        y += 144
 
     t1 = app_name
     b1 = draw.textbbox((0, 0), t1, font=f_title)
     draw.text((center_x - (b1[2] - b1[0]) // 2, y), t1, font=f_title, fill=(255, 255, 255, 255))
-    y += (b1[3] - b1[1]) + 18
+    y += (b1[3] - b1[1]) + 14
 
-    t2 = f"{category}  •  ScienceBit Computer"
+    t2 = f"{category}  •  Google Play Store"
     b2 = draw.textbbox((0, 0), t2, font=f_sub)
     draw.text((center_x - (b2[2] - b2[0]) // 2, y), t2, font=f_sub, fill=(186, 230, 253, 255))
-    y += (b2[3] - b2[1]) + 46
+    y += (b2[3] - b2[1]) + 34
 
     btn_text = "Baixe agora na Google Play Store"
     bb = draw.textbbox((0, 0), btn_text, font=f_btn)
     bw, bh = bb[2] - bb[0], bb[3] - bb[1]
-    pad_x, pad_y = 42, 22
+    pad_x, pad_y = 38, 18
     draw.rounded_rectangle(
         (center_x - bw // 2 - pad_x, y, center_x + bw // 2 + pad_x, y + bh + pad_y * 2),
-        radius=20,
+        radius=18,
         fill=(16, 185, 129, 255),
     )
     draw.text((center_x - bw // 2, y + pad_y - 3), btn_text, font=f_btn, fill=(255, 255, 255, 255))
-    y += bh + pad_y * 2 + 34
+    y += bh + pad_y * 2 + 28
 
     t3 = "Leia o artigo completo em sciencebit.com.br"
     b3 = draw.textbbox((0, 0), t3, font=f_url)
@@ -216,20 +241,50 @@ def build_slide_cta(cover_path: str, icon_path: str | None, app_name: str, categ
     return canvas.convert("RGB")
 
 
-def render_mp4_av(slides: list[Image.Image], output_path: str) -> None:
+def render_mp4_av(slides: list[Image.Image], output_path: str, audio_path: str | None = None) -> None:
     import av
 
     fps = 25
-    durations = [4.5, 5.0, 4.5, 4.0]
     fade_dur = 0.5
     fade_frames = int(fade_dur * fps)
 
-    container = av.open(output_path, mode="w")
-    stream = container.add_stream("libx264", rate=fps)
-    stream.width = WIDTH
-    stream.height = HEIGHT
-    stream.pix_fmt = "yuv420p"
-    stream.options = {"crf": "23", "preset": "veryfast"}
+    audio_frames = []
+    if audio_path and os.path.isfile(audio_path):
+        in_audio = av.open(audio_path)
+        resampler = av.AudioResampler(format="fltp", layout="stereo", rate=44100)
+        for frame in in_audio.decode(audio=0):
+            for rf in resampler.resample(frame):
+                audio_frames.append(rf)
+        in_audio.close()
+
+    if audio_frames:
+        total_samples = sum(f.samples for f in audio_frames)
+        audio_dur = total_samples / 44100.0
+        durations = [
+            max(3.5, audio_dur * 0.25),
+            max(3.5, audio_dur * 0.28),
+            max(3.5, audio_dur * 0.28),
+            max(3.0, audio_dur * 0.19),
+        ]
+        rem = (audio_dur + 0.5) - sum(durations[:-1])
+        durations[-1] = max(3.0, rem)
+    else:
+        durations = [4.5, 5.0, 4.5, 4.0]
+
+    container = av.open(output_path, mode="w", options={"movflags": "+faststart"})
+    v_stream = container.add_stream("libx264", rate=fps)
+    v_stream.width = WIDTH
+    v_stream.height = HEIGHT
+    v_stream.pix_fmt = "yuv420p"
+    v_stream.options = {"crf": "23", "preset": "veryfast"}
+
+    if audio_frames:
+        a_stream = container.add_stream("aac", rate=44100, layout="stereo")
+        for af in audio_frames:
+            for packet in a_stream.encode(af):
+                container.mux(packet)
+        for packet in a_stream.encode():
+            container.mux(packet)
 
     for idx, slide in enumerate(slides):
         dur = durations[idx] if idx < len(durations) else 4.0
@@ -242,7 +297,7 @@ def render_mp4_av(slides: list[Image.Image], output_path: str) -> None:
 
         frame = av.VideoFrame.from_image(slide)
         for _ in range(max(1, hold_frames)):
-            for packet in stream.encode(frame):
+            for packet in v_stream.encode(frame):
                 container.mux(packet)
 
         if next_slide is not None:
@@ -250,101 +305,22 @@ def render_mp4_av(slides: list[Image.Image], output_path: str) -> None:
                 alpha = (f + 1) / (fade_frames + 1)
                 blended = Image.blend(slide, next_slide, alpha)
                 b_frame = av.VideoFrame.from_image(blended)
-                for packet in stream.encode(b_frame):
+                for packet in v_stream.encode(b_frame):
                     container.mux(packet)
 
-    for packet in stream.encode():
+    for packet in v_stream.encode():
         container.mux(packet)
     container.close()
 
 
-def render_mp4(slides: list[Image.Image], output_path: str) -> None:
+def render_mp4(slides: list[Image.Image], output_path: str, audio_path: str | None = None) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-    if not shutil.which("ffmpeg"):
-        render_mp4_av(slides, output_path)
-        return
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        clip_paths = []
-        durations = [4.5, 5.0, 4.5, 4.0]
-        for idx, slide in enumerate(slides):
-            img_path = os.path.join(tmpdir, f"slide_{idx}.png")
-            clip_path = os.path.join(tmpdir, f"clip_{idx}.mp4")
-            slide.save(img_path, "PNG")
-            dur = durations[idx]
-            frames = int(dur * 25)
-            # Subtle smooth zoom-in motion on each slide
-            vf = (
-                f"scale=1440:810,zoompan=z='min(zoom+0.0006,1.08)':"
-                f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d={frames}:s={WIDTH}x{HEIGHT}:fps=25,format=yuv420p"
-            )
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-y",
-                    "-loglevel",
-                    "error",
-                    "-loop",
-                    "1",
-                    "-i",
-                    img_path,
-                    "-vf",
-                    vf,
-                    "-t",
-                    str(dur),
-                    "-c:v",
-                    "libx264",
-                    "-preset",
-                    "medium",
-                    "-crf",
-                    "22",
-                    "-pix_fmt",
-                    "yuv420p",
-                    clip_path,
-                ],
-                check=True,
-            )
-            clip_paths.append(clip_path)
-
-        # Crossfade all 4 clips smoothly
-        fade = 0.5
-        d0, d1, d2, _d3 = durations
-        o1 = d0 - fade
-        o2 = o1 + d1 - fade
-        o3 = o2 + d2 - fade
-        filter_complex = (
-            f"[0:v][1:v]xfade=transition=fade:duration={fade}:offset={o1}[v01];"
-            f"[v01][2:v]xfade=transition=fade:duration={fade}:offset={o2}[v012];"
-            f"[v012][3:v]xfade=transition=fade:duration={fade}:offset={o3},format=yuv420p[vout]"
-        )
-
-        cmd = ["ffmpeg", "-y", "-loglevel", "error"]
-        for c in clip_paths:
-            cmd.extend(["-i", c])
-        cmd.extend(
-            [
-                "-filter_complex",
-                filter_complex,
-                "-map",
-                "[vout]",
-                "-c:v",
-                "libx264",
-                "-preset",
-                "medium",
-                "-crf",
-                "23",
-                "-movflags",
-                "+faststart",
-                "-an",
-                output_path,
-            ]
-        )
-        subprocess.run(cmd, check=True)
+    # Native PyAV renderer supports H.264, AAC narration, crossfade, and faststart without external dependencies
+    render_mp4_av(slides, output_path, audio_path=audio_path)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build 16:9 MP4 promo video for an article.")
+    parser = argparse.ArgumentParser(description="Build 16:9 MP4 promo video for an article with logo and narration.")
     parser.add_argument("--cover", required=True, help="Path to cover image")
     parser.add_argument("--app-icon", default="", help="Optional path to app icon")
     parser.add_argument("--screenshots", default="", help="Comma-separated paths to app screenshots")
@@ -356,6 +332,8 @@ def main() -> None:
         required=True,
         help="Pipe-separated key highlights (3 to 4 short phrases)",
     )
+    parser.add_argument("--narration-text", default="", help="Text to speak for audio narration via gTTS")
+    parser.add_argument("--narration-audio", default="", help="Path to existing MP3/WAV narration")
     parser.add_argument("--output", required=True, help="Output MP4 path")
     args = parser.parse_args()
 
@@ -387,7 +365,15 @@ def main() -> None:
         build_slide_cta(args.cover, args.app_icon or None, args.app_name, args.category),
     ]
 
-    render_mp4(slides, args.output)
+    audio_path = args.narration_audio
+    if not audio_path and args.narration_text:
+        from gtts import gTTS
+
+        audio_path = os.path.splitext(args.output)[0] + "_narration.mp3"
+        tts = gTTS(args.narration_text, lang="pt", tld="com.br")
+        tts.save(audio_path)
+
+    render_mp4(slides, args.output, audio_path=audio_path)
     size_kb = os.path.getsize(args.output) // 1024
     print(f"Created {args.output} ({size_kb} KB)")
 

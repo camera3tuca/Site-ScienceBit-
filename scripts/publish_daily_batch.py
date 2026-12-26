@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Batch pipeline to generate MP4 videos, upload covers and videos to Firebase Storage,
-publish 9 articles to Firestore, generate HTML summary, and create Gmail draft.
+"""Batch pipeline to generate narrated MP4 videos with official ScienceBit logo,
+upload covers and videos to Firebase Storage, publish/update articles in Firestore,
+generate HTML summary, and send email directly to inbox + save draft in Gmail.
 """
 
 import datetime
@@ -12,6 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 import zoneinfo
+from gtts import gTTS
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from upload_storage_media import upload_to_firebase_storage, get_access_token
@@ -41,11 +43,13 @@ ARTICLES_DATA = [
         "coverLocal": f"{BRAIN_DIR}/cover_climaradar_radar_1798283186582.jpg",
         "title": "Como Interpretar a Reflectividade Doppler em Radares Meteorológicos no Celular",
         "slug": "interpretar-reflectividade-doppler-radares-meteorologicos-celular",
+        "docId": "interpretar-reflectividade-doppler-radares-meteorologicos-celular-my4bm6oz",
         "excerpt": "Entenda os níveis de dBZ em radares meteorológicos Doppler e saiba antecipar granizo, rajadas de vento e tempestades severas pelo celular.",
         "seoTitle": "Interpretar Reflectividade Doppler no Celular | ScienceBit",
         "seoDescription": "Aprenda a decifrar ecos de reflectividade dBZ e prever granizo e frentes de rajada com o aplicativo Clima & Radar PRO para Android.",
         "tags": ["radar meteorologico", "reflectividade dbz", "clima e tempo", "previsao do tempo", "clima radar pro"],
         "highlights": "Escala dBZ descomplicada|Detecção antecipada de granizo|Trajetória de tempestades em tempo real",
+        "narration": "Conheça o Clima e Radar PRO! Aprenda a interpretar a reflectividade Doppler e antecipar granizo e tempestades severas no celular. Baixe agora na Google Play Store e acompanhe o guia em sciencebit ponto com ponto br.",
         "whatsappCopy": "🌦️ *Como decifrar radares meteorológicos Doppler no seu Android!*\n\nVocê sabe o que significa uma mancha roxa ou vermelha no radar de chuva? A escala dBZ mede a reflectividade e indica a severidade das precipitações e granizo.\n\nConfira o guia completo e aprenda a rastrear células de tempestade:\nhttps://sciencebit.com.br/artigo/interpretar-reflectividade-doppler-radares-meteorologicos-celular\n\n📲 Baixe o Clima & Radar PRO na Google Play:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro",
         "instagramCopy": "🌦️ Você sabe o que as cores do radar de chuva realmente significam?\n\nA escala de reflectividade Doppler (dBZ) é a ferramenta que separa uma garoa passageira de uma tempestade severa com risco de granizo e vendavais:\n- 20 a 30 dBZ: Chuva fraca a moderada\n- 40 a 50 dBZ: Chuva forte com pancadas intensas\n- Acima de 55 dBZ: Alto potencial de granizo e ventos destrutivos\n\nCom o Clima & Radar PRO, você acompanha imagens de satélite e camadas de radar de alta definição diretamente no seu Android.\n\nLeia o artigo completo em sciencebit.com.br e acompanhe na Google Play!\n\n#radarclima #meteorologia #climaradarpro #previsaodotempo #tempestades #tecnologia #sciencebit #radar",
         "content": """## O que é a reflectividade radar e por que ela importa
@@ -91,11 +95,13 @@ O satélite meteorológico captura o topo das nuvens visto do espaço (temperatu
         "coverLocal": f"{BRAIN_DIR}/cover_climaradar_pro_1798283186725.jpg",
         "title": "Planejamento de Voo de Drones e Radiação Solar com Dados METAR e AQI",
         "slug": "planejamento-voo-drones-radiacao-solar-metar-aqi",
+        "docId": "planejamento-voo-drones-radiacao-solar-metar-aqi-my4bmbzv",
         "excerpt": "Como operadores de drones e sistemas fotovoltaicos utilizam dados de teto, ventos em altitude, índice de qualidade do ar e irradiação solar.",
         "seoTitle": "Voo de Drones e Energia Solar com METAR e AQI | ScienceBit",
         "seoDescription": "Saiba como integrar telemetria METAR, qualidade do ar AQI e radiação solar para operações seguras de drones e energia fotovoltaica.",
         "tags": ["voo de drone uav", "dados metar", "qualidade do ar aqi", "energia solar kwh", "clima radar pro plus"],
         "highlights": "Parâmetros METAR e teto de nuvens|Índice de Qualidade do Ar AQI|Monitoramento de geração solar kWh",
+        "narration": "Conheça o Clima e Radar PRO Plus! Tenha telemetria meteorológica avançada para voo de drones, boletins METAR, qualidade do ar e radiação solar em tempo real. Disponível na Google Play Store e em sciencebit ponto com ponto br.",
         "whatsappCopy": "🚁☀️ *Telemetria meteorológica para drones e energia solar no Android!*\n\nSe você opera aeronaves não tripuladas (drones) ou gerencia usinas solares, dados básicos de temperatura não são suficientes. Você precisa de teto de nuvens, rajadas em altitude, METAR e irradiação em kWh.\n\nVeja como planejar missões com precisão:\nhttps://sciencebit.com.br/artigo/planejamento-voo-drones-radiacao-solar-metar-aqi\n\n📲 Conheça o Clima & Radar PRO+ na Play Store:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.climaradarproplus",
         "instagramCopy": "🚁 Operações profissionais de drones e usinas solares exigem dados meteorológicos de nível aeronáutico.\n\nCom o Clima & Radar PRO+, você monitora parâmetros essenciais para máxima segurança e produtividade:\n- Teto de nuvens e visibilidade horizontal com dados METAR oficiais\n- Rajadas de vento e turbulência por nível de altitude\n- Índice de Qualidade do Ar (AQI) com particulados PM2.5 e PM10\n- Irradiação solar direta e difusa em kWh/m² para previsão fotovoltaica\n\nDescubra o potencial da telemetria avançada no seu celular!\n\n#drones #uav #metar #energiasolar #qualidadedoar #climaradarproplus #telemetria #sciencebit",
         "content": """## A importância dos dados aerotécnicos na aviação leve e UAVs
@@ -141,11 +147,13 @@ Sim, o módulo de planejamento cruza projeções numéricas de vento, probabilid
         "coverLocal": f"{BRAIN_DIR}/cover_meudinheiro_app_1798283192510.jpg",
         "title": "Planejamento Orçamentário de Fim de Ano: Como Organizar Custos Fixos e Reservas",
         "slug": "planejamento-orcamentario-fim-de-ano-custos-fixos-reservas",
+        "docId": "planejamento-orcamentario-fim-de-ano-custos-fixos-reservas-my4bmgzh",
         "excerpt": "Estratégias práticas para mapear despesas recorrentes de início de ano (IPVA, IPTU) e estruturar uma reserva financeira resiliente no app.",
         "seoTitle": "Organizar Orçamento e Reservas de Fim de Ano | ScienceBit",
         "seoDescription": "Descubra como organizar compromissos financeiros de início de ano e planejar metas de economia com o aplicativo Meu Dinheiro para Android.",
         "tags": ["orcamento pessoal", "planejamento financeiro", "reserva de emergencia", "controle de gastos", "meu dinheiro app"],
         "highlights": "Mapeamento antecipado de despesas sazonais|Construção de reserva de emergência|Categorização intuitiva de gastos",
+        "narration": "Organize suas finanças com o aplicativo Meu Dinheiro! Mapeie custos fixos de início de ano, proteja sua reserva de emergência e alcance metas financeiras com total controle. Instale na Google Play Store e acesse sciencebit ponto com ponto br.",
         "whatsappCopy": "💰 *Como começar o novo ano com as contas 100% sob controle!*\n\nJaneiro chega trazendo despesas sazonais pesadas: IPVA, IPTU, matrícula e material escolar. Mapear esses custos com antecedência evita o endividamento e protege sua reserva de emergência.\n\nConfira dicas práticas de organização orçamentária:\nhttps://sciencebit.com.br/artigo/planejamento-orcamentario-fim-de-ano-custos-fixos-reservas\n\n📲 Baixe o app Meu Dinheiro na Google Play Store:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.meudinheiro",
         "instagramCopy": "💰 O início de ano não precisa ser um pesadelo financeiro!\n\nCom a chegada de impostos sazonais e compromissos anuais, estruturar um planejamento orçamentário claro é o melhor presente que você pode dar ao seu futuro:\n- Mapeie previamente despesas pontuais como IPVA, IPTU e seguros\n- Estabeleça tetos de gastos para categorias discricionárias\n- Automatize aportes regulares para a sua reserva de emergência\n- Acompanhe o fluxo de caixa diário sem planilhas complexas\n\nO app Meu Dinheiro coloca o controle do seu patrimônio na palma da mão.\n\n#financas #planejamentofinanceiro #meudinheiro #orcamento #economizar #investimentos #sciencebit",
         "content": """## O desafio das despesas concentradas na virada de ano
@@ -193,11 +201,13 @@ Geralmente, se o desconto oferecido para pagamento à vista superar o rendimento
         "coverLocal": f"{BRAIN_DIR}/cover_wallstreet_scan_1798283190677.jpg",
         "title": "Identificando Padrões de Reversão com Médias Móveis em Ações de Wall Street",
         "slug": "identificando-padroes-reversao-medias-moveis-acoes-wall-street",
+        "docId": "identificando-padroes-reversao-medias-moveis-acoes-wall-street-my4bmmb6",
         "excerpt": "Como rastrear cruzamentos de médias exponenciais e distorções de preço no S&P 500 e Nasdaq para identificar pivôs em ações americanas.",
         "seoTitle": "Médias Móveis em Ações de Wall Street | ScienceBit",
         "seoDescription": "Entenda o papel das médias móveis rápidas e lentas para detectar reversões de tendência em ações americanas no Wall Street Scanner.",
         "tags": ["wall street scanner", "acoes eua", "medias moveis", "analise tecnica", "nasdaq sp500"],
         "highlights": "Rastreamento algorítmico no S&P 500|Cruzamento de médias EMA e SMA|Identificação de exaustão de tendência",
+        "narration": "Acompanhe o mercado norte-americano com o Wall Street Scanner! Identifique padrões de reversão de tendência e médias móveis em ações do S&P 500 e Nasdaq. Baixe na Google Play Store e leia o artigo em sciencebit ponto com ponto br.",
         "whatsappCopy": "📈🇺🇸 *Médias móveis e rastreamento de reversão em ações nos EUA!*\n\nIdentificar o esgotamento de tendências nas bolsas americanas (NYSE e NASDAQ) exige rapidez. Médias móveis exponenciais e algoritmos de varredura ajudam a mapear pivôs técnicos com objetividade.\n\nLeia o artigo completo em nosso portal:\nhttps://sciencebit.com.br/artigo/identificando-padroes-reversao-medias-moveis-acoes-wall-street\n\n📲 Acompanhe o Wall Street Scanner no Google Play:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscanner",
         "instagramCopy": "📈🇺🇸 Como os traders em Wall Street identificam o fim de uma tendência e o início de um novo ciclo?\n\nO rastreamento técnico automatizado analisa centenas de ativos do S&P 500 e Nasdaq simultaneamente, destacando:\n- O clássico Golden Cross e Death Cross (médias de 50 e 200 períodos)\n- Afastamentos extremos da média móvel exponencial de 21 períodos\n- Filtros de volume para confirmação de reversão de fluxo\n- Estruturas de topo duplo e fundo duplo com suporte dinâmico\n\nAprenda a aplicar análises quantitativas no seu dia a dia!\n\nAviso: Conteúdo educacional.\n\n#wallstreet #acoesamericanas #sp500 #nasdaq #analisetecnica #wallstreetscanner #sciencebit",
         "content": """## O papel das médias móveis na filtragem de ruído de mercado
@@ -244,11 +254,13 @@ O aplicativo realiza varreduras automáticas em mais de 300 ativos norte-america
         "coverLocal": f"{BRAIN_DIR}/cover_wallstreet_pro_1798283186487.jpg",
         "title": "Volatilidade Implícita e IV Rank: Estratégias Institucionais no Mercado de Opções",
         "slug": "volatilidade-implicita-iv-rank-estrategias-institucionais-opcoes",
+        "docId": "volatilidade-implicita-iv-rank-estrategias-institucionais-opcoes-my4bmref",
         "excerpt": "Aprenda a avaliar superfícies de volatilidade implícita e a métrica de IV Rank para calcular riscos e probabilidades matemáticas em opções nos EUA.",
         "seoTitle": "IV Rank e Volatilidade Implícita em Opções | ScienceBit",
         "seoDescription": "Domine a leitura de volatilidade implícita e IV Rank para mensurar assimetria e risco em contratos de opções com o Wall Street Scanner Pro+.",
         "tags": ["opcoes eua", "volatilidade implicita", "iv rank", "criterio de kelly", "wall street scanner pro"],
         "highlights": "Leitura de IV Rank e IV Percentile|Cálculo de dimensionamento com Critério de Kelly|Mesa de opções com gregas em tempo real",
+        "narration": "Opere no nível institucional com o Wall Street Scanner Pro Plus! Monitore volatilidade implícita, IV Rank e dimensione riscos com o Critério de Kelly na mesa de opções dos EUA. Conheça na Google Play Store e em sciencebit ponto com ponto br.",
         "whatsappCopy": "🎯📊 *Volatilidade Implícita, IV Rank e dimensionamento matemático em Opções!*\n\nNegociar opções nos EUA sem analisar a volatilidade implícita é operar às cegas. Entenda como o IV Rank e o Critério de Kelly ajudam a identificar prêmios caros ou baratos com rigor institucional.\n\nConfira a análise técnica completa:\nhttps://sciencebit.com.br/artigo/volatilidade-implicita-iv-rank-estrategias-institucionais-opcoes\n\n📲 Instale o Wall Street Scanner Pro+ na Google Play:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.wallstreetscannerpro",
         "instagramCopy": "🎯📊 O segredo dos traders institucionais no mercado de derivativos dos EUA não é prever o futuro, mas precificar a volatilidade.\n\nCom o Wall Street Scanner Pro+, você tem acesso a ferramentas quantitativas profissionais:\n- Monitoramento de Volatilidade Implícita (IV) e IV Rank em tempo real\n- Rastreamento de distorções na superfície de volatilidade (volatility skew)\n- Mesa de opções com gregas (Delta, Gamma, Theta, Vega)\n- Modelos de dimensionamento de posição com o Critério de Kelly\n\nEleve sua gestão de risco a outro patamar.\n\nAviso: Conteúdo educacional sobre finanças.\n\n#opcoes #mercadofinanceiro #wallstreetscannerpro #ivrank #derivativos #volatilidade #sciencebit",
         "content": """## Por que a volatilidade implícita supera a previsão de preços
@@ -297,11 +309,13 @@ Sim, o aplicativo integra cotações e modelos matemáticos atualizados para mai
         "coverLocal": f"{BRAIN_DIR}/cover_monitorb3_app_1798283191095.jpg",
         "title": "Leitura de VWAP e Volume Financeiro no Swing Trade de Ações da B3",
         "slug": "leitura-vwap-volume-financeiro-swing-trade-acoes-b3",
+        "docId": "leitura-vwap-volume-financeiro-swing-trade-acoes-b3-my4bmwa1",
         "excerpt": "Descubra como o Preço Médio Ponderado por Volume (VWAP) sinaliza zonas de suporte e defesa de players institucionais nas ações da B3.",
         "seoTitle": "VWAP e Volume Financeiro na B3 | ScienceBit",
         "seoDescription": "Aprenda a usar a VWAP e o volume financeiro para calibrar pontos de entrada e suporte em ações brasileiras no Monitor Bolsa de Valores.",
         "tags": ["b3 brasil", "vwap swing trade", "volume financeiro", "ibovespa acoes", "monitor b3"],
         "highlights": "Definição e cálculo da VWAP intraday e diária|Confirmação de rompimentos por volume financeiro|Filtro de oportunidades na B3",
+        "narration": "Acompanhe as ações da bolsa brasileira com o Monitor Bolsa de Valores! Utilize a VWAP e a confirmação por volume financeiro para calibrar suas operações no Ibovespa. Disponível na Google Play Store e em sciencebit ponto com ponto br.",
         "whatsappCopy": "📊🇧🇷 *Como usar a VWAP e o volume financeiro para calibrar operações na B3!*\n\nNo mercado brasileiro, acompanhar onde os investidores institucionais estão montando suas posições faz toda a diferença. A VWAP (Preço Médio Ponderado por Volume) revela os níveis reais de defesa do Ibovespa.\n\nLeia o artigo completo em nosso portal:\nhttps://sciencebit.com.br/artigo/leitura-vwap-volume-financeiro-swing-trade-acoes-b3\n\n📲 Baixe o Monitor Bolsa de Valores no Google Play:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.monitorbolsadevaloresswingtrade",
         "instagramCopy": "📊🇧🇷 Você sabe por que a VWAP é o indicador mais observado pelas tesourarias e fundos de investimento na B3?\n\nDiferente de médias móveis comuns, a VWAP pondera cada negócio pelo volume financeiro transacionado:\n- Indica o preço médio real pago pelos grandes participantes no pregão\n- Atua como poderoso suporte e resistência dinâmica\n- Sinaliza desvios excessivos em relação ao preço justo do dia\n- Ajuda a validar rompimentos legítimos no Ibovespa\n\nAcompanhe as ações mais líquidas da B3 com dados confiáveis no seu Android!\n\nAviso: Conteúdo educacional.\n\n#b3 #ibovespa #acoes #swingtrade #monitorb3 #investimentos #sciencebit",
         "content": """## O que é a VWAP e por que ela baliza o mercado institucional
@@ -348,11 +362,13 @@ O aplicativo exibe indicadores técnicos consolidados, variações percentuais, 
         "coverLocal": f"{BRAIN_DIR}/cover_swingtrade_ai_1798283189581.jpg",
         "title": "Modelos Quantitativos e Machine Learning no Rastreamento de Tendências no Swing Trade",
         "slug": "modelos-quantitativos-machine-learning-tendencias-swing-trade",
+        "docId": "modelos-quantitativos-machine-learning-tendencias-swing-trade-my4bn2fi",
         "excerpt": "Como algoritmos neurais eliminam ruídos de mercado e identificam padrões de continuação e reversão com rigor estatístico.",
         "seoTitle": "Machine Learning e Análise Quantitativa | ScienceBit",
         "seoDescription": "Veja como a inteligência artificial quantitativa identifica padrões probabilísticos de preço e volatilidade no Swing Trade AI.",
         "tags": ["swing trade ai", "inteligencia artificial", "analise quantitativa", "algoritmos mercado", "machine learning fin"],
         "highlights": "Filtragem de ruído de mercado via IA|Detecção estatística de probabilidade de continuação|Gestão de risco baseada em volatilidade",
+        "narration": "Descubra o potencial da inteligência artificial no mercado com o Swing Trade AI! Modelos quantitativos e aprendizado de máquina para rastrear tendências e filtrar ruídos com rigor estatístico. Instale na Google Play Store e acesse sciencebit ponto com ponto br.",
         "whatsappCopy": "🤖📈 *Inteligência Artificial e modelos quantitativos no Swing Trade!*\n\nComo a IA ajuda a eliminar vieses emocionais e filtrar oportunidades estatísticas no mercado financeiro? Algoritmos de aprendizado de máquina identificam anomalias e probabilidades de continuação de tendência.\n\nConheça os fundamentos da abordagem quantitativa:\nhttps://sciencebit.com.br/artigo/modelos-quantitativos-machine-learning-tendencias-swing-trade\n\n📲 Baixe o Swing Trade AI na Google Play Store:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.swingtradeai",
         "instagramCopy": "🤖📈 O mercado financeiro moderno é dominado por dados, algoritmos e modelos estatísticos.\n\nNo Swing Trade AI, técnicas de aprendizado de máquina e modelagem quantitativa trabalham a seu favor:\n- Filtragem contínua de ruídos intradiários e falsos rompimentos\n- Identificação de padrões de candle e consolidação com base histórica\n- Cálculo probabilístico de assimetria de retorno versus risco\n- Gestão algorítmica de volatilidade para posicionamento estratégico\n\nDescubra o futuro da análise técnica orientada por dados!\n\nAviso: Conteúdo educacional.\n\n#inteligenciaartificial #swingtradeai #quant #machinelearning #mercadofinanceiro #fintech #sciencebit",
         "content": """## A evolução da análise técnica para a modelagem orientada a dados
@@ -399,11 +415,13 @@ O app disponibiliza classificações analíticas, scores de probabilidade de ten
         "coverLocal": f"{BRAIN_DIR}/cover_radar_wallst_1798283196161.jpg",
         "title": "Alertas de Fluxo Atípico e Rompimentos de Canais no Mercado Americano",
         "slug": "alertas-fluxo-atipico-rompimentos-canais-mercado-americano",
+        "docId": "alertas-fluxo-atipico-rompimentos-canais-mercado-americano-my4bn7ct",
         "excerpt": "Como monitorar picos de volume e breakouts de consolidações na NYSE e Nasdaq sem precisar passar horas na frente do monitor.",
         "seoTitle": "Alertas de Fluxo Atípico em Wall Street | ScienceBit",
         "seoDescription": "Receba alertas imediatos de aceleração de fluxo e rompimento de canais técnicos na NYSE e NASDAQ com o Radar Wall Street.",
         "tags": ["radar wall street", "alertas bolsa eua", "fluxo atipico", "breakout acoes", "nyse nasdaq"],
         "highlights": "Monitoramento contínuo sem gastar bateria|Alertas de aceleração de volume anormal|Rompimento de resistências históricas",
+        "narration": "Nunca mais perca um movimento em Nova York com o Radar Wall Street! Sentinelas automatizados que alertam rompimentos de suporte, resistência e fluxo atípico na NYSE e Nasdaq. Baixe na Google Play Store e confira em sciencebit ponto com ponto br.",
         "whatsappCopy": "🔔🇺🇸 *Nunca mais perca um rompimento importante na NYSE e NASDAQ!*\n\nMonitorar centenas de ações americanas durante o pregão é humanamente impossível. Sentinelas algorítmicos em tempo real avisam no celular quando ocorrem disparos de volume ou quebras de canais de preço.\n\nSaiba como funcionam os alertas de fluxo em Wall Street:\nhttps://sciencebit.com.br/artigo/alertas-fluxo-atipico-rompimentos-canais-mercado-americano\n\n📲 Conheça o Radar Wall Street no Google Play:\nhttps://play.google.com/store/apps/dev?id=7167093111467129927",
         "instagramCopy": "🔔🇺🇸 Você ainda passa horas olhando dezenas de gráficos para não perder o momento exato de entrada?\n\nO Radar Wall Street vigia o pregão norte-americano para você:\n- Notificações instantâneas de volume atípico nas ações mais negociadas\n- Detecção automatizada de rompimentos de resistências e suportes de canais\n- Monitoramento de pré-mercado e pós-mercado em Nova York\n- Alertas customizados diretamente no seu Android sem consumir sua bateria\n\nTenha a agilidade dos profissionais na ponta dos seus dedos.\n\nAviso: Conteúdo educacional.\n\n#radarwallstreet #acoesamericanas #nyse #nasdaq #alertasfinanceiros #trading #sciencebit",
         "content": """## Por que a vigilância contínua é essencial no pregão norte-americano
@@ -451,11 +469,13 @@ Sim, o mercado de Nova York opera em horários estendidos, abrangendo o pré-mer
         "coverLocal": f"{BRAIN_DIR}/cover_radar_b3_1798283189369.jpg",
         "title": "Sentinela de Ativos na B3: Como Programar Gatilhos de Suporte e Resistência",
         "slug": "sentinela-ativos-b3-programar-gatilhos-suporte-resistencia",
+        "docId": "sentinela-ativos-b3-programar-gatilhos-suporte-resistencia-my4bncdn",
         "excerpt": "Entenda como configurar sentinelas algorítmicos para vigiar suportes e resistências nos ativos mais negociados do Ibovespa.",
         "seoTitle": "Sentinela de Ativos e Alertas na B3 | ScienceBit",
         "seoDescription": "Configure disparadores inteligentes de suporte, resistência e IFR extremo para ações brasileiras no aplicativo Radar B3.",
         "tags": ["radar b3", "sentinela bolsa", "alertas ibovespa", "suporte e resistencia", "acoes b3 alertas"],
         "highlights": "Gatilhos técnicos automatizados na B3|Vigilância de níveis de sobrevenda no IFR|Notificações push instantâneas no Android",
+        "narration": "Monitore suas ações favoritas com o Radar B3! Configure gatilhos automáticos de suporte, resistência e sobrevenda no IFR para receber alertas em tempo real no seu Android. Acesse na Google Play Store e leia o guia em sciencebit ponto com ponto br.",
         "whatsappCopy": "🔔🇧🇷 *Sentinela inteligente para monitorar ações da B3 no seu Android!*\n\nChega de perder entradas e saídas no Ibovespa por falta de tempo. Com o Radar B3, você recebe alertas quando seus papéis favoritos atingem suportes cruciais, resistências ou níveis de sobrevenda no IFR.\n\nVeja o guia de configuração de sentinelas:\nhttps://sciencebit.com.br/artigo/sentinela-ativos-b3-programar-gatilhos-suporte-resistencia\n\n📲 Conheça o Radar B3 na Google Play Store:\nhttps://play.google.com/store/apps/dev?id=7167093111467129927",
         "instagramCopy": "🔔🇧🇷 Deixe a tecnologia vigiar o pregão da B3 enquanto você cuida da sua rotina!\n\nO aplicativo Radar B3 monitora as principais ações do mercado brasileiro e avisa no seu celular:\n- Toque e teste de suportes e resistências históricas\n- Cruzamentos técnicos de médias e reversão de tendência\n- Níveis extremos de sobrevenda e sobrecompra no IFR\n- Notificações ágeis para você nunca mais perder um ponto de decisão\n\nTransforme seu smartphone em uma central de inteligência de mercado.\n\nAviso: Conteúdo educacional.\n\n#radarb3 #b3 #ibovespa #acoesbrasil #alertasfinanceiros #mercadodecapitais #sciencebit",
         "content": """## A automação de sentinelas no pregão brasileiro
@@ -496,15 +516,6 @@ Basta conceder as permissões normais de notificação push e desativar a otimiz
 ]
 
 
-def base36_encode(n: int) -> str:
-    alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
-    res = ""
-    while n:
-        res = alphabet[n % 36] + res
-        n //= 36
-    return res or "0"
-
-
 def generate_video(item: dict, out_mp4: str) -> None:
     shots = [s for s in item["screens"] if os.path.isfile(s)]
     highlights = [h.strip() for h in item["highlights"].split("|") if h.strip()]
@@ -521,13 +532,58 @@ def generate_video(item: dict, out_mp4: str) -> None:
         build_slide_feature(item["coverLocal"], shots[1] if len(shots) > 1 else (shots[0] if shots else None), item["appName"], "Prático no seu Android", b_slide3),
         build_slide_cta(item["coverLocal"], item.get("icon"), item["appName"], item["category"]),
     ]
-    render_mp4(slides, out_mp4)
+
+    audio_path = None
+    if item.get("narration"):
+        os.makedirs("/tmp/narrations", exist_ok=True)
+        audio_path = f"/tmp/narrations/{item['slug']}.mp3"
+        tts = gTTS(item["narration"], lang="pt", tld="com.br")
+        tts.save(audio_path)
+
+    render_mp4(slides, out_mp4, audio_path=audio_path)
 
 
-def post_firestore_article(token: str, doc_id: str, item: dict, cover_url: str, video_url: str) -> dict:
-    url = f"{BASE_URL}/articles?documentId={doc_id}"
+def update_or_create_firestore_article(token: str, item: dict, cover_url: str, video_url: str) -> str:
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc_id = item.get("docId")
 
+    # If docId exists, PATCH videoUrl and updatedAt
+    if doc_id:
+        url = f"{BASE_URL}/articles/{doc_id}?updateMask.fieldPaths=videoUrl&updateMask.fieldPaths=updatedAt"
+        payload = {
+            "fields": {
+                "videoUrl": {"stringValue": video_url},
+                "updatedAt": {"timestampValue": now_utc},
+            }
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            method="PATCH",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Goog-User-Project": PROJECT_ID,
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                return data.get("name", doc_id)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+
+    # Otherwise create via POST
+    alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
+    ts = int(time.time() * 1000)
+    b36 = ""
+    while ts:
+        b36 = alphabet[ts % 36] + b36
+        ts //= 36
+    new_doc_id = f"{item['slug'][:80]}-{b36 or '0'}"
+
+    url = f"{BASE_URL}/articles?documentId={new_doc_id}"
     payload = {
         "fields": {
             "title": {"stringValue": item["title"]},
@@ -552,11 +608,9 @@ def post_firestore_article(token: str, doc_id: str, item: dict, cover_url: str, 
             "updatedAt": {"timestampValue": now_utc},
         }
     }
-
-    body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         url,
-        data=body,
+        data=json.dumps(payload).encode("utf-8"),
         method="POST",
         headers={
             "Authorization": f"Bearer {token}",
@@ -564,16 +618,15 @@ def post_firestore_article(token: str, doc_id: str, item: dict, cover_url: str, 
             "Content-Type": "application/json; charset=UTF-8",
         },
     )
-
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        data = json.loads(resp.read().decode("utf-8"))
+        return data.get("name", new_doc_id)
 
 
 def build_email_html(published_items: list[dict], date_str: str) -> str:
-    # Build WhatsApp URL encoded text for direct WhatsApp message
-    full_wa_summary = f"🚀 *Resumo ScienceBit ({date_str}) - {len(published_items)} Novos Artigos Publicados!*\n\n"
+    full_wa_summary = f"🚀 *Resumo ScienceBit ({date_str}) - {len(published_items)} Artigos com Vídeos Narrados & Logo!*\n\n"
     for idx, p in enumerate(published_items, 1):
-        full_wa_summary += f"{idx}. *{p['appName']}*: {p['title']}\n🔗 https://sciencebit.com.br/artigo/{p['slug']}\n\n"
+        full_wa_summary += f"{idx}. *{p['appName']}*: {p['title']}\n🎬 Vídeo MP4: {p['videoUrl']}\n🔗 https://sciencebit.com.br/artigo/{p['slug']}\n\n"
     full_wa_summary += "Confira no portal https://sciencebit.com.br"
     
     encoded_wa_summary = urllib.parse.quote(full_wa_summary)
@@ -583,16 +636,21 @@ def build_email_html(published_items: list[dict], date_str: str) -> str:
     cards_html = ""
     for idx, item in enumerate(published_items, 1):
         article_url = f"https://sciencebit.com.br/artigo/{item['slug']}"
-        encoded_single = urllib.parse.quote(f"*{item['appName']}*: {item['title']}\n{article_url}")
+        encoded_single = urllib.parse.quote(f"*{item['appName']}*: {item['title']}\n🎬 {item['videoUrl']}\n{article_url}")
         wa_item_link = f"https://wa.me/5562999755774?text={encoded_single}"
         
         cards_html += f"""
         <div style="background-color: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 24px; border: 1px solid #334155;">
-          <div style="display: flex; align-items: center; margin-bottom: 12px;">
-            <span style="background-color: #0284c7; color: #ffffff; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; margin-right: 10px;">
-              {item['category']}
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center;">
+              <span style="background-color: #0284c7; color: #ffffff; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; margin-right: 10px;">
+                {item['category']}
+              </span>
+              <span style="color: #94a3b8; font-size: 13px; font-weight: 600;">{item['appName']}</span>
+            </div>
+            <span style="background-color: #059669; color: #d1fae5; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px;">
+              🎙️ Vídeo com Narração
             </span>
-            <span style="color: #94a3b8; font-size: 13px; font-weight: 600;">{item['appName']}</span>
           </div>
 
           <h3 style="margin: 0 0 10px 0; color: #f8fafc; font-size: 18px; line-height: 1.4;">
@@ -607,15 +665,21 @@ def build_email_html(published_items: list[dict], date_str: str) -> str:
             <img src="{item['coverUrl']}" alt="{item['title']}" style="width: 100%; height: auto; display: block; object-fit: cover;" />
           </div>
 
+          <div style="background-color: #0f172a; border-radius: 8px; padding: 12px; margin-bottom: 16px; border-left: 3px solid #38bdf8;">
+            <p style="margin: 0; color: #94a3b8; font-size: 12px; font-style: italic;">
+              🎙️ <strong>Narração do vídeo:</strong> "{item.get('narration', '')}"
+            </p>
+          </div>
+
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+            <a href="{item['videoUrl']}" style="background-color: #7c3aed; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block;">
+              🎬 Assistir Vídeo Narrado MP4
+            </a>
             <a href="{article_url}" style="background-color: #2563eb; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block;">
               🌐 Ver Artigo
             </a>
             <a href="{item['appPlayUrl']}" style="background-color: #059669; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block;">
               📲 Google Play
-            </a>
-            <a href="{item['videoUrl']}" style="background-color: #7c3aed; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block;">
-              🎬 Assistir Vídeo MP4
             </a>
             <a href="{item['coverUrl']}" style="background-color: #475569; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block;">
               🖼️ Capa HD
@@ -627,21 +691,21 @@ def build_email_html(published_items: list[dict], date_str: str) -> str:
         </div>
         """
 
-    # Instagram Carousel / Post text block
     ig_summary = (
-        "🚀 9 NOVIDADES SCIENCEBIT | TECNOLOGIA, MERCADOS E CLIMA\n\n"
+        "🚀 9 NOVIDADES SCIENCEBIT | TECNOLOGIA, MERCADOS E CLIMA\n"
+        "✨ Agora com Vídeos Narrados & Logo Oficial ScienceBit!\n\n"
         "Hoje publicamos 9 análises completas e vídeos demonstrativos cobrindo nossos apps no Google Play:\n"
-        "1. Clima & Radar PRO: Reflectividade Doppler e dBZ\n"
-        "2. Clima & Radar PRO+: Telemetria METAR, AQI e Solar kWh\n"
-        "3. Meu Dinheiro: Planejamento Orçamentário e Reservas\n"
-        "4. Wall Street Scanner: Médias Móveis e Reversões nos EUA\n"
-        "5. Wall Street Scanner Pro+: IV Rank e Opções Institucionais\n"
-        "6. Monitor B3: VWAP e Volume Financeiro em Ações B3\n"
-        "7. Swing Trade AI: Machine Learning e Modelos Quant\n"
-        "8. Radar Wall Street: Alertas de Fluxo Atípico na NYSE/NASDAQ\n"
-        "9. Radar B3: Sentinela de Suporte e Resistência no Ibovespa\n\n"
+        "1. Clima & Radar PRO: Reflectividade Doppler e dBZ no Celular\n"
+        "2. Clima & Radar PRO+: Telemetria METAR, AQI e Monitoramento Solar kWh\n"
+        "3. Meu Dinheiro: Planejamento Orçamentário e Reservas de Início de Ano\n"
+        "4. Wall Street Scanner: Médias Móveis e Reversões em Ações nos EUA\n"
+        "5. Wall Street Scanner Pro+: IV Rank e Opções com Critério de Kelly\n"
+        "6. Monitor B3: VWAP e Confirmação de Volume Financeiro na B3\n"
+        "7. Swing Trade AI: Machine Learning e Modelos Quantitativos\n"
+        "8. Radar Wall Street: Alertas de Fluxo Atípico na NYSE e NASDAQ\n"
+        "9. Radar B3: Sentinela de Suporte, Resistência e IFR no Ibovespa\n\n"
         "📲 Todos os apps disponíveis no Google Play Store!\n"
-        "🌐 Artigos completos em sciencebit.com.br\n\n"
+        "🌐 Leia os artigos completos em sciencebit.com.br\n\n"
         "#sciencebit #tecnologia #clima #bolsadevalores #mercadofinanceiro #wallstreet #ibovespa #investimentos"
     )
 
@@ -649,17 +713,20 @@ def build_email_html(published_items: list[dict], date_str: str) -> str:
 <html>
 <head>
   <meta charset="utf-8">
-  <title>ScienceBit: {len(published_items)} Novos Artigos ({date_str})</title>
+  <title>ScienceBit: {len(published_items)} Artigos com Vídeos Narrados ({date_str})</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0b1120; color: #e2e8f0; margin: 0; padding: 24px;">
   <div style="max-width: 760px; margin: 0 auto; background-color: #0f172a; border-radius: 16px; padding: 32px; border: 1px solid #1e293b;">
     
-    <!-- Header -->
+    <!-- Header with ScienceBit brand -->
     <div style="border-bottom: 2px solid #1e293b; padding-bottom: 20px; margin-bottom: 28px; text-align: center;">
       <h1 style="color: #38bdf8; margin: 0 0 8px 0; font-size: 26px;">ScienceBit Daily Digest</h1>
-      <p style="color: #94a3b8; margin: 0; font-size: 15px;">
-        📅 Publicação Diária Oficial — <strong>{date_str}</strong> | <strong>{len(published_items)} Artigos Publicados</strong>
+      <p style="color: #94a3b8; margin: 0 0 10px 0; font-size: 15px;">
+        📅 Publicação Diária Oficial — <strong>{date_str}</strong> | <strong>{len(published_items)} Artigos & Vídeos Narrados</strong>
       </p>
+      <span style="background-color: #1e3a8a; color: #93c5fd; font-size: 12px; font-weight: bold; padding: 4px 12px; border-radius: 20px; display: inline-block;">
+        🎙️ Vídeos MP4 com Narração em Áudio & Logo Oficial ScienceBit
+      </span>
     </div>
 
     <!-- Quick Action WhatsApp Buttons -->
@@ -682,7 +749,7 @@ def build_email_html(published_items: list[dict], date_str: str) -> str:
         <span style="font-size: 20px; margin-right: 8px;">📸</span>
         <h3 style="color: #a5b4fc; margin: 0; font-size: 18px;">POST PRONTO INSTAGRAM (Copie & Cole)</h3>
       </div>
-      <p style="color: #cbd5e1; font-size: 13px; margin: 0 0 12px 0;">Legenda estruturada pronta para publicação imediata no feed ou carrossel:</p>
+      <p style="color: #cbd5e1; font-size: 13px; margin: 0 0 12px 0;">Legenda estruturada com menção aos novos vídeos narrados e links:</p>
       <pre style="background-color: #090d16; color: #e2e8f0; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13px; white-space: pre-wrap; word-break: break-word; border: 1px solid #312e81;">{ig_summary}</pre>
       <div style="margin-top: 14px; text-align: right;">
         <a href="{wa_direct_wilton}" style="color: #818cf8; text-decoration: none; font-size: 13px; font-weight: 600;">
@@ -714,62 +781,56 @@ def build_email_html(published_items: list[dict], date_str: str) -> str:
 
 def main() -> None:
     print("=" * 60)
-    print("Iniciando Pipeline de Publicação ScienceBit (9 Apps)")
+    print("Iniciando Pipeline de Vídeos com Narração e Logo ScienceBit")
     print("=" * 60)
 
     tz_sp = zoneinfo.ZoneInfo("America/Sao_Paulo")
     now_sp = datetime.datetime.now(tz_sp)
     date_str = now_sp.strftime("%d/%m/%Y")
-    print(f"Data de publicação (SP): {date_str} {now_sp.strftime('%H:%M:%S')}")
+    print(f"Data: {date_str} {now_sp.strftime('%H:%M:%S')}")
 
     token = get_access_token()
     print("OAuth Token obtido com sucesso.")
 
-    os.makedirs("/tmp/videos", exist_ok=True)
+    os.makedirs("/tmp/videos_narrated", exist_ok=True)
     published_results = []
 
     for idx, item in enumerate(ARTICLES_DATA, 1):
         slug = item["slug"]
         app_id = item["appId"]
-        print(f"\n[{idx}/9] Processando {item['appName']} ({app_id})...")
+        print(f"\n[{idx}/9] Processando vídeo narrado para {item['appName']} ({app_id})...")
 
-        # 1. Render Video MP4
-        video_local = f"/tmp/videos/{slug}.mp4"
-        print(f"  -> Renderizando vídeo MP4 em {video_local}...")
+        # 1. Render Narrated Video MP4 with ScienceBit logo
+        video_local = f"/tmp/videos_narrated/{slug}.mp4"
+        print(f"  -> Renderizando vídeo MP4 narrado em {video_local}...")
         t0 = time.time()
         generate_video(item, video_local)
         t_video = time.time() - t0
         vid_size_kb = os.path.getsize(video_local) // 1024
-        print(f"  -> Vídeo renderizado em {t_video:.1f}s ({vid_size_kb} KB)")
+        print(f"  -> Vídeo narrado concluído em {t_video:.1f}s ({vid_size_kb} KB)")
 
-        # 2. Upload Cover Image
-        cover_dest = f"articles/covers/{slug}.jpg"
-        print(f"  -> Fazendo upload da capa ({cover_dest})...")
-        cover_url = upload_to_firebase_storage(item["coverLocal"], cover_dest, "image/jpeg")
-        print(f"  -> Capa URL: {cover_url[:80]}...")
-
-        # 3. Upload Video MP4
+        # 2. Upload Narrated Video to Firebase Storage
         video_dest = f"articles/videos/{slug}.mp4"
-        print(f"  -> Fazendo upload do vídeo ({video_dest})...")
+        print(f"  -> Fazendo upload do vídeo narrado ({video_dest})...")
         video_url = upload_to_firebase_storage(video_local, video_dest, "video/mp4")
         print(f"  -> Vídeo URL: {video_url[:80]}...")
 
-        # 4. Generate Document ID & Post to Firestore
-        ts_ms = int(time.time() * 1000)
-        doc_id = f"{slug[:80]}-{base36_encode(ts_ms)}"
-        print(f"  -> Publicando no Firestore: {doc_id}...")
-        resp = post_firestore_article(token, doc_id, item, cover_url, video_url)
-        print(f"  -> Publicado com sucesso! Doc: {resp.get('name', 'OK')}")
+        # 3. Use existing cover
+        cover_url = f"https://firebasestorage.googleapis.com/v0/b/agro-482723.firebasestorage.app/o/articles%2Fcovers%2F{slug}.jpg?alt=media"
+
+        # 4. Update Firestore Article
+        print(f"  -> Atualizando documento no Firestore...")
+        doc_name = update_or_create_firestore_article(token, item, cover_url, video_url)
+        print(f"  -> Firestore atualizado! Doc: {doc_name}")
 
         published_results.append({
             **item,
-            "docId": doc_id,
             "coverUrl": cover_url,
             "videoUrl": video_url,
         })
 
     print("\n" + "=" * 60)
-    print(f"Todos os {len(published_results)} artigos foram publicados no Firestore!")
+    print("Todos os 9 vídeos narrados com logo foram gerados e atualizados no Firestore!")
     print("=" * 60)
 
     # 5. Build HTML Summary & Save to /tmp/resumo_diario.html
@@ -779,8 +840,8 @@ def main() -> None:
         f.write(html_content)
     print(f"Arquivo HTML gerado em {html_path} ({len(html_content)} bytes)")
 
-    # 6. Send email directly to Inbox (camera3.tuca@gmail.com) and save draft
-    subject = f"ScienceBit: {len(published_results)} Novos Artigos Hoje ({date_str}) + Instagram, Vídeos e WhatsApp"
+    # 6. Send email directly to Inbox AND create draft in Gmail
+    subject = f"ScienceBit: 9 Vídeos Narrados & Novos Artigos ({date_str}) + Logo Oficial, Instagram e WhatsApp"
     print(f"\nEnviando e-mail diretamente para a Caixa de Entrada (camera3.tuca@gmail.com)...")
     cmd_send = [
         "gmail",
@@ -819,7 +880,7 @@ def main() -> None:
     except Exception as e:
         print("Aviso ao criar rascunho:", e)
 
-    print("\nPipeline diário concluído com 100% de sucesso!")
+    print("\nProcesso de atualização com vídeos narrados concluído com 100% de sucesso!")
 
 
 if __name__ == "__main__":
