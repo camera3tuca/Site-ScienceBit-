@@ -677,8 +677,8 @@ const HOME_FAQ_ITEMS = [
     a: 'Não. O Meu Dinheiro usa arquitetura 100% Offline-First: todos os lançamentos, cartões e extratos OFX/CSV importados permanecem exclusivamente no dispositivo Android do usuário, sem envio a terceiros.',
   },
   {
-    q: 'O Clima & Radar PRO mostra chuva ao vivo por Radar Doppler?',
-    a: 'Sim. O Clima & Radar PRO combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
+    q: 'O Clima Pro ScienceBit mostra chuva ao vivo por Radar Doppler?',
+    a: 'Sim. O Clima Pro ScienceBit combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
   },
   {
     q: 'O que são os novos aplicativos Radar Wall Street e Radar B3?',
@@ -1096,7 +1096,7 @@ interface AppContextInfo {
 const APP_CONTEXTS: Record<string, AppContextInfo> = {
   climaradarpro: {
     id: 'climaradarpro',
-    name: 'Clima PRO: Weather Radar (Clima & Radar PRO)',
+    name: 'Clima Pro ScienceBit',
     category: 'Live Doppler Weather Radar & Forecast',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
     coverImage: '/assets/images/clima_radar_doppler_satellite_1796913806074.jpg',
@@ -1182,7 +1182,7 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
     coverImage: '/assets/images/sciencebit_playstore_hero_showcase_1796913807036.jpg',
     summary:
-      'Ecossistema de aplicativos Android desenvolvidos pela ScienceBit Computer (Wilton P. Soares Jr - Tuca) na Google Play Store: Wall Street Scanner, Wall Street Scanner Pro+, Clima & Radar PRO, Clima & Radar PRO+, Monitor Bolsa de Valores (B3), Swing Trade AI, Meu Dinheiro, Radar Wall Street e Radar B3.',
+      'Ecossistema de aplicativos Android desenvolvidos pela ScienceBit Computer (Wilton P. Soares Jr - Tuca) na Google Play Store: Wall Street Scanner, Wall Street Scanner Pro+, Clima Pro ScienceBit, Clima & Radar PRO+, Monitor Bolsa de Valores (B3), Swing Trade AI, Meu Dinheiro, Radar Wall Street e Radar B3.',
   },
 };
 

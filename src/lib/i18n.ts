@@ -300,7 +300,7 @@ const PT_APPS: Record<string, AppLocalization> = {
     ],
   },
   climaradarpro: {
-    name: 'Clima & Radar PRO',
+    name: 'Clima Pro ScienceBit',
     subtitle: 'Central Meteorológica & Radar Doppler ao Vivo',
     category: 'Clima & Meteorologia',
     description:

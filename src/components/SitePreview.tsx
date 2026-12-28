@@ -243,7 +243,7 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
   {
     id: 'climaradarpro',
     marketingId: 'clima',
-    name: 'Clima & Radar PRO',
+    name: 'Clima Pro ScienceBit',
     subtitle: 'Central Meteorológica & Radar Doppler ao Vivo',
     packageId: 'com.sciencebit.climaradarpro',
     category: 'Clima & Meteorologia',
@@ -263,7 +263,7 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
       'Gerador de boletins meteorológicos para WhatsApp',
     ],
     whatsappShareText:
-      '🌧️ *Clima & Radar PRO no Google Play!* Previsão hiperlocal, satélite HD, radar Doppler ao vivo e boletins para WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
+      '🌧️ *Clima Pro ScienceBit no Google Play!* Previsão hiperlocal, satélite HD, radar Doppler ao vivo e boletins para WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
   },
   {
     id: 'meudinheiro',
@@ -1241,8 +1241,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   ? 'Acompanhe chuva ao vivo no Radar Doppler, satélite orbital HD, alertas de tempestades severas e gere boletins para WhatsApp.'
                   : 'Track live Doppler rain radar, HD orbital satellite maps, severe storm alerts, and shareable weather bulletins.',
                 aiQuestion: isPt
-                  ? 'Quais recursos o Clima & Radar PRO oferece?'
-                  : 'What features does Clima & Radar PRO include?',
+                  ? 'Quais recursos o Clima Pro ScienceBit oferece?'
+                  : 'What features does Clima Pro ScienceBit include?',
               },
             ];
             const chosenGoal = goals.find((g) => g.id === recommenderGoal) || goals[0];
@@ -2260,8 +2260,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                     a: 'Não. O Meu Dinheiro usa arquitetura 100% Offline-First: todos os lançamentos, cartões e extratos OFX/CSV importados permanecem exclusivamente no dispositivo Android do usuário, sem envio a terceiros.',
                   },
                   {
-                    q: 'O Clima & Radar PRO mostra chuva ao vivo por Radar Doppler?',
-                    a: 'Sim. O Clima & Radar PRO combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
+                    q: 'O Clima Pro ScienceBit mostra chuva ao vivo por Radar Doppler?',
+                    a: 'Sim. O Clima Pro ScienceBit combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
                   },
                   {
                     q: 'O que são os novos aplicativos Radar Wall Street e Radar B3?',
@@ -2282,8 +2282,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                     a: 'No. Meu Dinheiro is 100% Offline-First: all budgets, credit cards, and imported OFX/CSV statements remain exclusively on your Android device with zero third-party cloud storage.',
                   },
                   {
-                    q: 'Does Clima & Radar PRO include live Doppler rain radar?',
-                    a: 'Yes. Clima & Radar PRO combines live Doppler rain radar, HD orbital satellite maps, severe storm alerts, 14-day outlooks, and shareable WhatsApp weather bulletins.',
+                    q: 'Does Clima Pro ScienceBit include live Doppler rain radar?',
+                    a: 'Yes. Clima Pro ScienceBit combines live Doppler rain radar, HD orbital satellite maps, severe storm alerts, 14-day outlooks, and shareable WhatsApp weather bulletins.',
                   },
                   {
                     q: 'What are Radar Wall Street and Radar B3?',

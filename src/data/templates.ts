@@ -106,7 +106,7 @@ export const TEMPLATE_PRESETS: Record<SiteTemplateType, SiteContent> = {
     aboutDescription: 'A ScienceBit Computer é a desenvolvedora oficial de aplicativos Android no Google Play e plataformas analíticas em nuvem criada por Wilton de Paula Soares Junior (Tuca). Unindo a sólida base acadêmica da Universidade Federal de Goiás (UFG) com a especialização prática pelo EAD Senac, nossos aplicativos entregam ferramentas rápidas, seguras e intuitivas para investidores, traders e usuários em todo o Brasil.',
     aboutHighlights: [
       'Desenvolvedor Oficial Verificado na Google Play Store (Science Bit Computer - ID: 7167093111467129927)',
-      'Aplicativos Android Publicados: Clima & Radar PRO, Meu Dinheiro, Wall Street Scanner Pro, Monitor Bolsa de Valores e Swing Trade AI',
+      'Aplicativos Android Publicados: Clima Pro ScienceBit, Meu Dinheiro, Wall Street Scanner Pro, Monitor Bolsa de Valores e Swing Trade AI',
       'Graduação em Ciência da Computação / TI na Universidade Federal de Goiás (UFG)',
       'Pós-Graduação especializada no EAD Senac',
       'Mais de 10 aplicações e monitores analíticos ativos no Streamlit Cloud e Google Cloud Run',
@@ -131,7 +131,7 @@ export const TEMPLATE_PRESETS: Record<SiteTemplateType, SiteContent> = {
     projects: [
       {
         id: 'play-1',
-        title: 'Clima & Radar PRO',
+        title: 'Clima Pro ScienceBit',
         category: 'App Ativo / No Ar',
         description: 'Central meteorológica completa no Google Play. Previsão do tempo hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo, alertas inteligentes antes das tempestades e geração de boletins para compartilhar direto no WhatsApp.',
         techStack: ['Android • Google Play', 'Radar Doppler Ao Vivo', 'Mapas de Satélite HD', 'Boletins para WhatsApp', 'Gráficos UV / Vento / Pressão'],
@@ -376,7 +376,7 @@ export const TEMPLATE_PRESETS: Record<SiteTemplateType, SiteContent> = {
       },
       {
         id: '2',
-        title: 'Clima & Radar PRO',
+        title: 'Clima Pro ScienceBit',
         category: 'App Ativo / No Ar',
         description: 'Central meteorológica com radar Doppler ao vivo, satélite em alta definição e boletins para WhatsApp.',
         techStack: ['Android', 'Google Play', 'Radar Doppler', 'Weather APIs'],

@@ -106,7 +106,7 @@ export const AppMarketingModal: React.FC<AppMarketingModalProps> = ({
   const apps: AppInfo[] = [
     {
       id: 'clima',
-      name: 'Clima & Radar PRO',
+      name: 'Clima Pro ScienceBit',
       packageId: 'com.sciencebit.climaradarpro',
       category: 'Clima & Meteorologia',
       icon: CloudSun,
@@ -116,13 +116,13 @@ export const AppMarketingModal: React.FC<AppMarketingModalProps> = ({
       playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
       tagline: 'Central meteorológica com Radar Doppler, mapas de satélite HD e boletins para WhatsApp',
       description: 'Acompanhe a previsão do tempo com precisão hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo, alertas de tempestade e gere boletins prontos para compartilhar no WhatsApp.',
-      whatsappMessage: '🌧️ *Clima & Radar PRO no Google Play!*\n\nAcompanhe a previsão do tempo hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo e alertas inteligentes antes das tempestades chegarem. Gere também boletins prontos para o WhatsApp!\n\n📲 *Baixe grátis no Google Play:*\nhttps://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
-      linkedinPost: '🚀 Apresento o aplicativo **Clima & Radar PRO**, disponível na Google Play Store!\n\nDesenvolvido pela ScienceBit Computer, o app entrega previsão hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo, gráficos detalhados de temperatura/umidade/vento/pressão e gerador de boletins climáticos para WhatsApp.\n\nConfira na Play Store: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro\n\n#Android #GooglePlay #SoftwareEngineering #Meteorologia #RadarDoppler #ScienceBit',
-      communityPost: 'Fala pessoal! Desenvolvi um app Android completo de previsão do tempo com radar Doppler ao vivo, satélite HD e gerador de boletins para WhatsApp (Clima & Radar PRO).\n\nQuem puder testar e avaliar na Play Store: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
+      whatsappMessage: '🌧️ *Clima Pro ScienceBit no Google Play!*\n\nAcompanhe a previsão do tempo hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo e alertas inteligentes antes das tempestades chegarem. Gere também boletins prontos para o WhatsApp!\n\n📲 *Baixe grátis no Google Play:*\nhttps://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
+      linkedinPost: '🚀 Apresento o aplicativo **Clima Pro ScienceBit**, disponível na Google Play Store!\n\nDesenvolvido pela ScienceBit Computer, o app entrega previsão hiperlocal, mapas de satélite em alta definição, radar Doppler de chuva ao vivo, gráficos detalhados de temperatura/umidade/vento/pressão e gerador de boletins climáticos para WhatsApp.\n\nConfira na Play Store: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro\n\n#Android #GooglePlay #SoftwareEngineering #Meteorologia #RadarDoppler #ScienceBit',
+      communityPost: 'Fala pessoal! Desenvolvi um app Android completo de previsão do tempo com radar Doppler ao vivo, satélite HD e gerador de boletins para WhatsApp (Clima Pro ScienceBit).\n\nQuem puder testar e avaliar na Play Store: https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
       asoKeywords: ['radar meteorologico tempo', 'previsao do tempo chuva', 'radar de chuva brasil', 'alerta tempestade', 'satelite meteorologico', 'radar doppler'],
-      recommendedTitle: 'Clima & Radar PRO: Chuva Ao Vivo',
+      recommendedTitle: 'Clima Pro ScienceBit: Chuva Ao Vivo',
       shortDescIdea: 'Radar Doppler de chuva ao vivo, satélite HD, alertas e boletins para WhatsApp.',
-      fullPlayStoreDescription: `Clima & Radar PRO é a sua central meteorológica completa no Android, desenvolvida pela ScienceBit Computer para entregar previsão do tempo hiperlocal, radar Doppler em tempo real e alertas antecipados de tempestades.
+      fullPlayStoreDescription: `Clima Pro ScienceBit é a sua central meteorológica completa no Android, desenvolvida pela ScienceBit Computer para entregar previsão do tempo hiperlocal, radar Doppler em tempo real e alertas antecipados de tempestades.
 
 🌧️ PRINCIPAIS RECURSOS:
 • Radar Doppler de Chuva Ao Vivo: acompanhe o deslocamento de nuvens carregadas, células de tempestade e intensidade de precipitação em tempo real no mapa interativo.

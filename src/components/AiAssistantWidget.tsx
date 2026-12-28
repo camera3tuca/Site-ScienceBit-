@@ -70,7 +70,7 @@ const APP_CARDS: Record<string, AssistantAppCard> = {
   },
   climaradarpro: {
     id: 'climaradarpro',
-    name: 'Clima & Radar PRO',
+    name: 'Clima Pro ScienceBit',
     category: 'Clima & Radar Doppler',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
     iconUrl: '/playstore/climaradarpro-icon.png',
@@ -125,14 +125,14 @@ const ASSISTANT_COPY: Record<
     title: 'Assistente IA ScienceBit',
     subtitle: 'Tire dúvidas sobre nossos apps, indicadores técnicos e artigos',
     welcome:
-      'Olá! Sou a IA da ScienceBit Computer. Pergunte sobre qualquer aplicativo (Wall Street Scanner, Monitor B3, Swing Trade AI, Clima & Radar PRO, Meu Dinheiro, Radar Wall Street ou Radar B3) ou sobre indicadores técnicos.',
+      'Olá! Sou a IA da ScienceBit Computer. Pergunte sobre qualquer aplicativo (Wall Street Scanner, Monitor B3, Swing Trade AI, Clima Pro ScienceBit, Meu Dinheiro, Radar Wall Street ou Radar B3) ou sobre indicadores técnicos.',
     placeholder: 'Ex: Qual app analisa ações dos EUA com RSI e Fibonacci?',
     thinking: 'Consultando catálogo e artigos ScienceBit...',
     starters: [
       'Qual app analisa ações dos EUA (Wall Street)?',
       'Quais indicadores o Monitor B3 usa?',
       'O Meu Dinheiro funciona 100% offline?',
-      'Como funciona o Clima & Radar PRO?',
+      'Como funciona o Clima Pro ScienceBit?',
     ],
     openPlay: 'Google Play',
     relatedArticles: 'Artigos relacionados no blog:',
@@ -143,7 +143,7 @@ const ASSISTANT_COPY: Record<
     title: 'ScienceBit AI Assistant',
     subtitle: 'Ask about our Android apps, technical indicators & guides',
     welcome:
-      'Hi! I am the ScienceBit Computer AI Assistant. Ask me about Wall Street Scanner, Monitor B3, Swing Trade AI, Clima & Radar PRO, Meu Dinheiro, or upcoming Radar apps.',
+      'Hi! I am the ScienceBit Computer AI Assistant. Ask me about Wall Street Scanner, Monitor B3, Swing Trade AI, Clima Pro ScienceBit, Meu Dinheiro, or upcoming Radar apps.',
     placeholder: 'Ask: Which app scans S&P 500 & Nasdaq stocks?',
     thinking: 'Searching ScienceBit apps & knowledge base...',
     starters: [
@@ -161,7 +161,7 @@ const ASSISTANT_COPY: Record<
     title: 'Asistente IA ScienceBit',
     subtitle: 'Pregunta sobre nuestras apps Android, indicadores y guías',
     welcome:
-      '¡Hola! Soy la IA de ScienceBit Computer. Pregunta sobre Wall Street Scanner, Monitor B3, Swing Trade AI, Clima & Radar PRO o Meu Dinheiro.',
+      '¡Hola! Soy la IA de ScienceBit Computer. Pregunta sobre Wall Street Scanner, Monitor B3, Swing Trade AI, Clima Pro ScienceBit o Meu Dinheiro.',
     placeholder: 'Ej: ¿Qué app analiza acciones de EE. UU.?',
     thinking: 'Consultando catálogo y artículos ScienceBit...',
     starters: [

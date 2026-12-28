@@ -73,7 +73,7 @@ const EMPTY_FORM: ArticleDraftInput = {
   excerpt: '',
   content: '',
   appId: 'climaradarpro',
-  appName: 'Clima & Radar PRO',
+  appName: 'Clima Pro ScienceBit',
   appPlayUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.climaradarpro',
   category: 'Clima & Meteorologia',
   tags: ['Clima', 'Radar Doppler', 'ScienceBit'],
@@ -949,7 +949,7 @@ export const ContentStudioModal: React.FC<ContentStudioModalProps> = ({
                               slug: editingId ? prev.slug : slugifyText(val),
                             }));
                           }}
-                          placeholder="Ex: Como acompanhar chuvas ao vivo com o Clima & Radar PRO"
+                          placeholder="Ex: Como acompanhar chuvas ao vivo com o Clima Pro ScienceBit"
                           className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
