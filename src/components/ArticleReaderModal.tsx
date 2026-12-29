@@ -145,17 +145,37 @@ function renderYouTubePlayer(
   );
 }
 
+function inferVideoLanguageBadge(videoUrl: string): string {
+  const lower = videoUrl.toLowerCase();
+  if (lower.includes('-en.mp4') || lower.includes('_en.mp4')) {
+    return 'English Video (EN)';
+  }
+  return 'Vídeo em Português (PT-BR)';
+}
+
 function renderMp4VideoPlayer(
   videoUrl: string,
   posterUrl: string | undefined,
   title: string,
   key: React.Key
 ): React.ReactNode {
+  const langLabel = inferVideoLanguageBadge(videoUrl);
   return (
     <div
       key={key}
       className="my-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm"
     >
+      <div className="flex items-center justify-between gap-2 px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs">
+        <span className="font-bold text-emerald-400">{langLabel}</span>
+        <a
+          href={videoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-slate-300 hover:text-white font-semibold underline underline-offset-2"
+        >
+          MP4
+        </a>
+      </div>
       <video
         src={videoUrl}
         poster={posterUrl}

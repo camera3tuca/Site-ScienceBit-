@@ -120,7 +120,41 @@ def paste_sciencebit_logo(canvas: Image.Image, pos: tuple[int, int], max_w: int 
     canvas.alpha_composite(logo_resized, pos)
 
 
-def build_slide_1(cover_path: str, icon_path: str | None, app_name: str, category: str, title: str) -> Image.Image:
+LANG_STRINGS = {
+    "pt": {
+        "brand_sub": "ScienceBit Computer  •  Google Play",
+        "site_footer": "sciencebit.com.br",
+        "slide2_heading": "Principais destaques",
+        "slide3_heading": "Prático no seu Android",
+        "guide_footer": "Guia completo em sciencebit.com.br",
+        "cta_sub": "Google Play Store",
+        "cta_button": "Baixe agora na Google Play Store",
+        "cta_footer": "Leia o artigo completo em sciencebit.com.br",
+        "default_highlight": "Disponível para Android na Google Play Store",
+    },
+    "en": {
+        "brand_sub": "ScienceBit Computer  •  Google Play",
+        "site_footer": "sciencebit.com.br",
+        "slide2_heading": "Key Highlights",
+        "slide3_heading": "Built for Android",
+        "guide_footer": "Full guide at sciencebit.com.br",
+        "cta_sub": "Google Play Store",
+        "cta_button": "Download now on Google Play",
+        "cta_footer": "Read the full article at sciencebit.com.br",
+        "default_highlight": "Available for Android on Google Play",
+    },
+}
+
+
+def build_slide_1(
+    cover_path: str,
+    icon_path: str | None,
+    app_name: str,
+    category: str,
+    title: str,
+    lang: str = "pt",
+) -> Image.Image:
+    strings = LANG_STRINGS.get(lang, LANG_STRINGS["pt"])
     canvas = make_dark_backdrop(cover_path, blur=2, darkness=145)
     draw = ImageDraw.Draw(canvas)
 
@@ -139,20 +173,22 @@ def build_slide_1(cover_path: str, icon_path: str | None, app_name: str, categor
         text_x = x_start
 
     draw.text((text_x, 70), app_name, font=f_app, fill=(255, 255, 255, 255))
-    draw.text((text_x, 110), "ScienceBit Computer  •  Google Play", font=f_sub, fill=(148, 163, 184, 255))
+    draw.text((text_x, 110), strings["brand_sub"], font=f_sub, fill=(148, 163, 184, 255))
 
     # Official ScienceBit Logo in top-right corner
     paste_sciencebit_logo(canvas, (WIDTH - 240 - 72, 60), max_w=240, max_h=65)
 
-    # Category pill
-    draw_pill(draw, x_start, 195, category.upper(), f_badge, (16, 185, 129, 235), (255, 255, 255, 255))
+    # Category pill + language pill
+    pill_w = draw_pill(draw, x_start, 195, category.upper(), f_badge, (16, 185, 129, 235), (255, 255, 255, 255))
+    lang_badge = "PT-BR" if lang == "pt" else "ENGLISH"
+    draw_pill(draw, x_start + pill_w + 14, 195, lang_badge, f_badge, (30, 41, 59, 230), (186, 230, 253, 255))
 
     # Main article headline
     draw_wrapped(draw, x_start, 275, title, f_title, (255, 255, 255, 255), max_chars=34, line_gap=16)
 
     # Bottom accent bar
     draw.rounded_rectangle((x_start, HEIGHT - 82, x_start + 340, HEIGHT - 74), radius=4, fill=(56, 189, 248, 255))
-    draw.text((x_start, HEIGHT - 60), "sciencebit.com.br", font=f_sub, fill=(186, 230, 253, 255))
+    draw.text((x_start, HEIGHT - 60), strings["site_footer"], font=f_sub, fill=(186, 230, 253, 255))
     return canvas.convert("RGB")
 
 
@@ -162,7 +198,9 @@ def build_slide_feature(
     app_name: str,
     heading: str,
     bullets: list[str],
+    lang: str = "pt",
 ) -> Image.Image:
+    strings = LANG_STRINGS.get(lang, LANG_STRINGS["pt"])
     canvas = make_dark_backdrop(cover_path, blur=14, darkness=195)
     draw = ImageDraw.Draw(canvas)
 
@@ -189,12 +227,19 @@ def build_slide_feature(
         sy = (HEIGHT - shot.size[1]) // 2
         paste_rounded(canvas, shot, (sx, sy), radius=24, border_color=(148, 163, 184, 150))
 
-    draw.text((left_x, HEIGHT - 60), "Guia completo em sciencebit.com.br", font=f_footer, fill=(148, 163, 184, 255))
+    draw.text((left_x, HEIGHT - 60), strings["guide_footer"], font=f_footer, fill=(148, 163, 184, 255))
     paste_sciencebit_logo(canvas, (WIDTH - 220 - 72, HEIGHT - 70), max_w=220, max_h=50, alpha_mult=0.85)
     return canvas.convert("RGB")
 
 
-def build_slide_cta(cover_path: str, icon_path: str | None, app_name: str, category: str) -> Image.Image:
+def build_slide_cta(
+    cover_path: str,
+    icon_path: str | None,
+    app_name: str,
+    category: str,
+    lang: str = "pt",
+) -> Image.Image:
+    strings = LANG_STRINGS.get(lang, LANG_STRINGS["pt"])
     canvas = make_dark_backdrop(cover_path, blur=10, darkness=190)
     draw = ImageDraw.Draw(canvas)
 
@@ -218,12 +263,12 @@ def build_slide_cta(cover_path: str, icon_path: str | None, app_name: str, categ
     draw.text((center_x - (b1[2] - b1[0]) // 2, y), t1, font=f_title, fill=(255, 255, 255, 255))
     y += (b1[3] - b1[1]) + 14
 
-    t2 = f"{category}  •  Google Play Store"
+    t2 = f"{category}  •  {strings['cta_sub']}"
     b2 = draw.textbbox((0, 0), t2, font=f_sub)
     draw.text((center_x - (b2[2] - b2[0]) // 2, y), t2, font=f_sub, fill=(186, 230, 253, 255))
     y += (b2[3] - b2[1]) + 34
 
-    btn_text = "Baixe agora na Google Play Store"
+    btn_text = strings["cta_button"]
     bb = draw.textbbox((0, 0), btn_text, font=f_btn)
     bw, bh = bb[2] - bb[0], bb[3] - bb[1]
     pad_x, pad_y = 38, 18
@@ -235,7 +280,7 @@ def build_slide_cta(cover_path: str, icon_path: str | None, app_name: str, categ
     draw.text((center_x - bw // 2, y + pad_y - 3), btn_text, font=f_btn, fill=(255, 255, 255, 255))
     y += bh + pad_y * 2 + 28
 
-    t3 = "Leia o artigo completo em sciencebit.com.br"
+    t3 = strings["cta_footer"]
     b3 = draw.textbbox((0, 0), t3, font=f_url)
     draw.text((center_x - (b3[2] - b3[0]) // 2, y), t3, font=f_url, fill=(148, 163, 184, 255))
     return canvas.convert("RGB")
@@ -332,37 +377,41 @@ def main() -> None:
         required=True,
         help="Pipe-separated key highlights (3 to 4 short phrases)",
     )
+    parser.add_argument("--lang", choices=["pt", "en"], default="pt", help="Video text and narration language (pt or en)")
     parser.add_argument("--narration-text", default="", help="Text to speak for audio narration via gTTS")
     parser.add_argument("--narration-audio", default="", help="Path to existing MP3/WAV narration")
     parser.add_argument("--output", required=True, help="Output MP4 path")
     args = parser.parse_args()
 
+    strings = LANG_STRINGS.get(args.lang, LANG_STRINGS["pt"])
     shots = [s.strip() for s in args.screenshots.split(",") if s.strip() and os.path.isfile(s.strip())]
     highlights = [h.strip() for h in args.highlights.split("|") if h.strip()]
     if len(highlights) < 2:
-        highlights = [args.title, f"Disponível para Android na Google Play Store"]
+        highlights = [args.title, strings["default_highlight"]]
 
     mid = max(1, (len(highlights) + 1) // 2)
     b_slide2 = highlights[:mid]
     b_slide3 = highlights[mid:] or highlights[-1:]
 
     slides = [
-        build_slide_1(args.cover, args.app_icon or None, args.app_name, args.category, args.title),
+        build_slide_1(args.cover, args.app_icon or None, args.app_name, args.category, args.title, lang=args.lang),
         build_slide_feature(
             args.cover,
             shots[0] if len(shots) >= 1 else None,
             args.app_name,
-            "Principais destaques",
+            strings["slide2_heading"],
             b_slide2,
+            lang=args.lang,
         ),
         build_slide_feature(
             args.cover,
             shots[1] if len(shots) >= 2 else (shots[0] if shots else None),
             args.app_name,
-            "Prático no seu Android",
+            strings["slide3_heading"],
             b_slide3,
+            lang=args.lang,
         ),
-        build_slide_cta(args.cover, args.app_icon or None, args.app_name, args.category),
+        build_slide_cta(args.cover, args.app_icon or None, args.app_name, args.category, lang=args.lang),
     ]
 
     audio_path = args.narration_audio
@@ -370,7 +419,9 @@ def main() -> None:
         from gtts import gTTS
 
         audio_path = os.path.splitext(args.output)[0] + "_narration.mp3"
-        tts = gTTS(args.narration_text, lang="pt", tld="com.br")
+        tts_lang = "en" if args.lang == "en" else "pt"
+        tts_tld = "com" if args.lang == "en" else "com.br"
+        tts = gTTS(args.narration_text, lang=tts_lang, tld=tts_tld)
         tts.save(audio_path)
 
     render_mp4(slides, args.output, audio_path=audio_path)

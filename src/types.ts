@@ -5,7 +5,7 @@ export type ColorThemeId = 'indigo' | 'cyan' | 'emerald' | 'amber' | 'slate' | '
 export interface AppProjectItem {
   id: string;
   title: string;
-  category: 'App Ativo / No Ar' | 'Em Desenvolvimento' | 'Projeto Futuro / Roadmap' | 'Dispositivo IoT / Cloud';
+  category: 'App Ativo / No Ar' | 'Edição PRO+ / No Ar' | 'Em Desenvolvimento' | 'Projeto Futuro / Roadmap' | 'Dispositivo IoT / Cloud';
   description: string;
   techStack: string[];
   status: 'online' | 'beta' | 'planned';
