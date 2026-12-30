@@ -681,8 +681,8 @@ const HOME_FAQ_ITEMS = [
     a: 'Sim. O Clima Pro ScienceBit combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
   },
   {
-    q: 'O que são os novos aplicativos Radar Wall Street e Radar B3?',
-    a: 'Radar Wall Street (focado em ações e ETFs da NYSE/NASDAQ) e Radar B3 (focado em ações e FIIs da bolsa brasileira) são os novos aplicativos de alertas técnicos da ScienceBit Computer em fase final de produção para a Google Play Store.',
+    q: 'O Radar B3 já está disponível e o que é o Radar Wall Street?',
+    a: 'O RadarB3 já está disponível na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): acompanha o pregão da B3 em tempo real, com cotações de ações, FIIs, BDRs e ETFs, monitor de oscilação intradia e preço-alvo com avisos no WhatsApp, boletim de encerramento, agenda de proventos e taxas do Tesouro Direto. O Radar Wall Street (ações e ETFs da NYSE/NASDAQ) continua em fase final de produção.',
   },
 ];
 
@@ -1170,10 +1170,10 @@ const APP_CONTEXTS: Record<string, AppContextInfo> = {
     id: 'radarb3',
     name: 'Radar B3: Stock Alerts',
     category: 'Brazil B3 Stock Alerts',
-    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
-    coverImage: '/playstore/monitorb3-sentinel-banner.jpg',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+    coverImage: '/playstore/radarb3-screen-4.jpg',
     summary:
-      'Upcoming ScienceBit Computer Android release: fast Brazil B3 stock alerts for Ibovespa stocks, Small Caps, and FIIs highlighting oversold RSI/IFR zones, breakouts, and unusual volume spikes for educational study.',
+      'RadarB3 on Google Play: real-time B3 quotes for stocks, FIIs, BDRs and ETFs, intraday swing and target-price monitor with WhatsApp alerts, closing bulletin on WhatsApp, dividend calendar (dividends, JCP and FII income) and Tesouro Direto rates.',
   },
   geral: {
     id: 'geral',

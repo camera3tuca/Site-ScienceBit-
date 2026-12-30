@@ -290,6 +290,31 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
     whatsappShareText:
       '💰 *Meu Dinheiro no Google Play!* Controle financeiro pessoal 100% seguro, cartões de crédito, metas e importação OFX/CSV: https://play.google.com/store/apps/details?id=com.sciencebit.meudinheiro',
   },
+  {
+    id: 'radarb3',
+    marketingId: 'radarb3',
+    name: 'RadarB3',
+    subtitle: 'Cotações da B3 ao vivo, agenda de dividendos, Tesouro e boletins no WhatsApp',
+    packageId: 'com.sciencebit.radarb3',
+    category: 'Bolsa B3 · Cotações & WhatsApp',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+    iconUrl: '/playstore/radarb3-icon.png',
+    screenshots: [
+      '/playstore/radarb3-screen-1.jpg',
+      '/playstore/radarb3-screen-2.jpg',
+      '/playstore/radarb3-screen-3.jpg',
+      '/playstore/radarb3-screen-4.jpg',
+    ],
+    description:
+      'Acompanhe o pregão da B3 em tempo real e receba boletins informativos da sua carteira no WhatsApp: cotações e amplitude intradia de ações, FIIs, BDRs e ETFs, agenda de proventos e taxas do Tesouro Direto.',
+    highlights: [
+      'Monitor de oscilação intradia (de ±1,0% a ±5,0%) e preço-alvo com tetos e pisos por ativo, com aviso no WhatsApp',
+      'Boletim de encerramento no WhatsApp com a carteira, Ibovespa, IFIX, S&P 500, dólar e Bitcoin',
+      'Agenda de proventos (dividendos, JCP e rendimentos de FIIs), taxas do Tesouro Prefixado e IPCA+ e fatos relevantes',
+    ],
+    whatsappShareText:
+      '📡 *RadarB3 no Google Play!* Cotações da B3 ao vivo, agenda de dividendos, Tesouro Direto e boletins da carteira no WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+  },
 ];
 
 export const SitePreview: React.FC<SitePreviewProps> = ({
@@ -1102,7 +1127,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
             </div>
           </div>
 
-          {/* Upcoming Releases: Radar Wall Street & Radar B3 (Final Production) */}
+          {/* Upcoming Release: Radar Wall Street (Final Production) */}
           <div className="bg-slate-950/90 rounded-2xl p-5 sm:p-6 border border-blue-500/30 shadow-xl space-y-4">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400">
@@ -1117,17 +1142,12 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
               {[
                 {
                   key: 'radarwallstreet',
                   copy: COMING_SOON_STRINGS[lang].radarWallStreet,
                   iconUrl: '/playstore/radar-wallstreet-icon.png',
-                },
-                {
-                  key: 'radarb3',
-                  copy: COMING_SOON_STRINGS[lang].radarB3,
-                  iconUrl: '/playstore/monitorb3-sentinel-icon.png',
                 },
               ].map((item) => {
                 const notifyUrl = `https://wa.me/${cleanWhatsappNumber}?text=${encodeURIComponent(
@@ -1216,8 +1236,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                 label: isPt ? '🇧🇷 Ações Brasil (B3 & FIIs)' : '🇧🇷 Brazil Stocks (B3 & FIIs)',
                 appId: 'monitorb3',
                 reason: isPt
-                  ? 'Monitore sobrevenda na B3 em tempo real com IFR/RSI, Bollinger, Elder e Minervini, além do Swing Trade AI e do futuro Radar B3.'
-                  : 'Scan oversold B3 Brazilian stocks in real time with RSI, Bollinger Bands, Elder & Minervini, plus Swing Trade AI and upcoming Radar B3.',
+                  ? 'Monitore sobrevenda na B3 em tempo real com IFR/RSI, Bollinger, Elder e Minervini, além do Swing Trade AI e do Radar B3, com cotações da B3 e boletins no WhatsApp.'
+                  : 'Scan oversold B3 Brazilian stocks in real time with RSI, Bollinger Bands, Elder & Minervini, plus Swing Trade AI and Radar B3, with B3 quotes and WhatsApp bulletins.',
                 aiQuestion: isPt
                   ? 'Qual a diferença entre Monitor B3 e Swing Trade AI?'
                   : 'What is the difference between Monitor B3 and Swing Trade AI?',
@@ -2264,8 +2284,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                     a: 'Sim. O Clima Pro ScienceBit combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
                   },
                   {
-                    q: 'O que são os novos aplicativos Radar Wall Street e Radar B3?',
-                    a: 'Radar Wall Street (focado em ações e ETFs da NYSE/NASDAQ) e Radar B3 (focado em ações e FIIs da bolsa brasileira) são os novos aplicativos de alertas técnicos da ScienceBit Computer em fase final de produção para a Google Play Store.',
+                    q: 'O Radar B3 já está disponível e o que é o Radar Wall Street?',
+                    a: 'O RadarB3 já está disponível na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): acompanha o pregão da B3 em tempo real, com cotações de ações, FIIs, BDRs e ETFs, monitor de oscilação intradia e preço-alvo com avisos no WhatsApp, boletim de encerramento, agenda de proventos e taxas do Tesouro Direto. O Radar Wall Street (ações e ETFs da NYSE/NASDAQ) continua em fase final de produção.',
                   },
                 ]
               : [
@@ -2286,8 +2306,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                     a: 'Yes. Clima Pro ScienceBit combines live Doppler rain radar, HD orbital satellite maps, severe storm alerts, 14-day outlooks, and shareable WhatsApp weather bulletins.',
                   },
                   {
-                    q: 'What are Radar Wall Street and Radar B3?',
-                    a: 'Radar Wall Street (US equities on NYSE/NASDAQ) and Radar B3 (Brazilian stocks & FIIs) are ScienceBit Computer’s upcoming technical alert apps currently in final production for Google Play.',
+                    q: 'Is Radar B3 available, and what is Radar Wall Street?',
+                    a: 'RadarB3 is now available on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): it follows the B3 trading session in real time, with quotes for stocks, FIIs, BDRs and ETFs, an intraday swing and target-price monitor with WhatsApp alerts, a closing bulletin, a dividend calendar and Tesouro Direto rates. Radar Wall Street (NYSE/NASDAQ stocks and ETFs) is still in final production.',
                   },
                 ]
             ).map((item, idx) => {

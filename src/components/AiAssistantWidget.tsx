@@ -99,9 +99,9 @@ const APP_CARDS: Record<string, AssistantAppCard> = {
   radarb3: {
     id: 'radarb3',
     name: 'Radar B3',
-    category: 'Alertas B3 · Brasil',
+    category: 'Disponível · B3 & WhatsApp',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
-    iconUrl: '/playstore/monitorb3-sentinel-icon.png',
+    iconUrl: '/playstore/radarb3-icon.png',
   },
 };
 
@@ -143,7 +143,7 @@ const ASSISTANT_COPY: Record<
     title: 'ScienceBit AI Assistant',
     subtitle: 'Ask about our Android apps, technical indicators & guides',
     welcome:
-      'Hi! I am the ScienceBit Computer AI Assistant. Ask me about Wall Street Scanner, Monitor B3, Swing Trade AI, Clima Pro ScienceBit, Meu Dinheiro, or upcoming Radar apps.',
+      'Hi! I am the ScienceBit Computer AI Assistant. Ask me about Wall Street Scanner, Monitor B3, Swing Trade AI, Clima Pro ScienceBit, Meu Dinheiro, Radar B3, or the upcoming Radar Wall Street.',
     placeholder: 'Ask: Which app scans S&P 500 & Nasdaq stocks?',
     thinking: 'Searching ScienceBit apps & knowledge base...',
     starters: [

@@ -1017,9 +1017,9 @@ export interface ComingSoonSectionCopy {
 export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   pt: {
     eyebrow: 'Em Breve no Google Play · Fase Final de Produção',
-    title: 'Próximos Lançamentos: Radar Wall Street & Radar B3',
+    title: 'Próximo Lançamento: Radar Wall Street',
     subtitle:
-      'Dois novos aplicativos focados em alertas automáticos e monitoramento rápido de mercado já estão nos ajustes finais. Entre na lista de aviso pelo WhatsApp (+55 62 94263-2021) para receber o link assim que forem liberados.',
+      'Um novo aplicativo focado em alertas automáticos e monitoramento rápido do mercado americano já está nos ajustes finais. Entre na lista de aviso pelo WhatsApp (+55 62 94263-2021) para receber o link assim que forem liberados.',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: 'Fase Final · Mercado EUA',
@@ -1041,9 +1041,9 @@ export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   },
   en: {
     eyebrow: 'Coming Soon to Google Play · Final Production Stage',
-    title: 'Upcoming Releases: Radar Wall Street & Radar B3',
+    title: 'Upcoming Release: Radar Wall Street',
     subtitle:
-      'Two new Android apps focused on real-time market alerts and fast technical screening are in final production. Join our WhatsApp launch alert (+55 62 94263-2021) to get notified the moment they go live.',
+      'A new Android app focused on real-time US market alerts and fast technical screening is in final production. Join our WhatsApp launch alert (+55 62 94263-2021) to get notified the moment they go live.',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: 'Final Production · US Markets',
@@ -1065,9 +1065,9 @@ export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   },
   es: {
     eyebrow: 'Próximamente en Google Play · Fase Final de Producción',
-    title: 'Próximos Lanzamientos: Radar Wall Street y Radar B3',
+    title: 'Próximo Lanzamiento: Radar Wall Street',
     subtitle:
-      'Dos nuevas apps Android enfocadas en alertas rápidas y monitoreo de mercado están en fase final. Solicita aviso por WhatsApp (+55 62 94263-2021) para recibir el enlace al lanzamiento.',
+      'Una nueva app Android enfocada en alertas rápidas y monitoreo del mercado estadounidense está en fase final. Solicita aviso por WhatsApp (+55 62 94263-2021) para recibir el enlace al lanzamiento.',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: 'Fase Final · Mercado EEUU',
@@ -1089,9 +1089,9 @@ export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   },
   ja: {
     eyebrow: 'Google Play 近日公開 · 最終開発フェーズ',
-    title: '近日リリース予定：Radar Wall Street & Radar B3',
+    title: '近日リリース予定：Radar Wall Street',
     subtitle:
-      'リアルタイム相場アラートと高速テクニカル監視に特化した2つの新アプリが最終調整中です。WhatsApp（+55 62 94263-2021）で公開通知を受け取れます。',
+      'リアルタイムの米国市場アラートと高速テクニカル監視に特化した新アプリが最終調整中です。WhatsApp（+55 62 94263-2021）で公開通知を受け取れます。',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: '最終調整中 · 米国株',
@@ -1113,9 +1113,9 @@ export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   },
   zh: {
     eyebrow: '即将上线 Google Play · 最终打磨阶段',
-    title: '即将发布：Radar Wall Street 与 Radar B3',
+    title: '即将发布：Radar Wall Street',
     subtitle:
-      '两款专注于实时行情提醒与高速技术监测的全新安卓应用已进入最终生产阶段。通过 WhatsApp（+55 62 94263-2021）预约上线通知。',
+      '一款专注于美股实时行情提醒与高速技术监测的全新安卓应用已进入最终生产阶段。通过 WhatsApp（+55 62 94263-2021）预约上线通知。',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: '即将上线 · 美股市场',
@@ -1135,9 +1135,9 @@ export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   },
   de: {
     eyebrow: 'Bald bei Google Play · Finale Produktionsphase',
-    title: 'Kommende Releases: Radar Wall Street & Radar B3',
+    title: 'Kommender Release: Radar Wall Street',
     subtitle:
-      'Zwei neue Android-Apps für schnelle Markt-Alerts und technisches Monitoring befinden sich im Feinschliff. Lass dich per WhatsApp (+55 62 94263-2021) zum Start benachrichtigen.',
+      'Eine neue Android-App für schnelle US-Markt-Alerts und technisches Monitoring befindet sich im Feinschliff. Lass dich per WhatsApp (+55 62 94263-2021) zum Start benachrichtigen.',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: 'Finale Phase · US-Märkte',
@@ -1157,9 +1157,9 @@ export const COMING_SOON_STRINGS: Record<SiteLang, ComingSoonSectionCopy> = {
   },
   fr: {
     eyebrow: 'Bientôt sur Google Play · Phase Finale de Production',
-    title: 'Prochaines Sorties : Radar Wall Street & Radar B3',
+    title: 'Prochaine Sortie : Radar Wall Street',
     subtitle:
-      'Deux nouvelles applications Android dédiées aux alertes de marché en temps réel sont en phase finale. Recevez le lien de lancement sur WhatsApp (+55 62 94263-2021).',
+      'Une nouvelle application Android dédiée aux alertes du marché américain en temps réel est en phase finale. Recevez le lien de lancement sur WhatsApp (+55 62 94263-2021).',
     radarWallStreet: {
       name: 'Radar Wall Street',
       badge: 'Phase Finale · Marchés US',
