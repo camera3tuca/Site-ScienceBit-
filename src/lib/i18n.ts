@@ -260,6 +260,18 @@ const EN_APPS: Record<string, AppLocalization> = {
       'Institutional volume profiling & sector heatmap in dark mode',
     ],
   },
+  radarb3: {
+    name: 'RadarB3: B3 Stocks, FIIs & Alerts',
+    subtitle: 'Live B3 Quotes, Fundamental X-Ray (Graham & Bazin), Dividends, Tesouro Direto & WhatsApp Bulletins',
+    category: 'B3 · Stocks, FIIs & Alerts',
+    description:
+      'Track Brazilian B3 stocks, FIIs, BDRs, ETFs and Tesouro Direto live on Android. Start free with up to 4 assets or unlock unlimited assets, ad-free mode and custom alerts with RadarB3 PRO (monthly or lifetime one-time purchase).',
+    highlights: [
+      'Live B3 quotes, intraday swing monitor & custom target-price alerts',
+      'Fundamental X-Ray (P/E, P/B, ROE, Dividend Yield, Graham & Bazin models)',
+      'Dividends & FIIs calendar, Tesouro Direto rates & 1-tap WhatsApp closing bulletin',
+    ],
+  },
 };
 
 const PT_APPS: Record<string, AppLocalization> = {
@@ -345,6 +357,18 @@ const PT_APPS: Record<string, AppLocalization> = {
       'Probabilidades quantitativas de reversão e força relativa',
       'Cálculo automático de suporte, resistência e stop técnico',
       'Monitoramento de aceleração de volume em interface Dark Mode',
+    ],
+  },
+  radarb3: {
+    name: 'RadarB3: Bolsa, FIIs e Alertas',
+    subtitle: 'Cotações B3 ao vivo, Raio-X Graham & Bazin, Proventos, Tesouro e Boletim WhatsApp',
+    category: 'Bolsa B3 · FIIs & Alertas',
+    description:
+      'Acompanhe ações da B3, FIIs, BDRs, ETFs e Tesouro Direto ao vivo no Android. Comece grátis com até 4 ativos ou desbloqueie ativos ilimitados, alertas personalizados e modo sem anúncios com o RadarB3 PRO (mensal R$ 9,90 ou vitalício R$ 39,90).',
+    highlights: [
+      'Grátis para começar (4 ativos) + PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90)',
+      'Raio-X Fundamentalista (P/L, P/VP, ROE, Dividend Yield, Fórmulas de Graham e Bazin)',
+      'Agenda de dividendos e FIIs, taxas do Tesouro Direto e boletim pronto para WhatsApp',
     ],
   },
 };

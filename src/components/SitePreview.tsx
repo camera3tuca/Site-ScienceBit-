@@ -293,10 +293,10 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
   {
     id: 'radarb3',
     marketingId: 'radarb3',
-    name: 'RadarB3',
-    subtitle: 'Cotações da B3 ao vivo, agenda de dividendos, Tesouro e boletins no WhatsApp',
+    name: 'RadarB3: Bolsa, FIIs e Alertas',
+    subtitle: 'Cotações B3 ao vivo, Raio-X Graham & Bazin, Proventos, Tesouro e Boletim WhatsApp',
     packageId: 'com.sciencebit.radarb3',
-    category: 'Bolsa B3 · Cotações & WhatsApp',
+    category: 'Bolsa B3 · FIIs & Alertas',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
     iconUrl: '/playstore/radarb3-icon.png',
     screenshots: [
@@ -306,14 +306,14 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
       '/playstore/radarb3-screen-4.jpg',
     ],
     description:
-      'Acompanhe o pregão da B3 em tempo real e receba boletins informativos da sua carteira no WhatsApp: cotações e amplitude intradia de ações, FIIs, BDRs e ETFs, agenda de proventos e taxas do Tesouro Direto.',
+      'Acompanhe ações da B3, FIIs, BDRs, ETFs e Tesouro Direto ao vivo no Android. Comece grátis com até 4 ativos ou desbloqueie ativos ilimitados, alertas personalizados e modo sem anúncios com o RadarB3 PRO (mensal R$ 9,90 ou vitalício R$ 39,90).',
     highlights: [
-      'Monitor de oscilação intradia (de ±1,0% a ±5,0%) e preço-alvo com tetos e pisos por ativo, com aviso no WhatsApp',
-      'Boletim de encerramento no WhatsApp com a carteira, Ibovespa, IFIX, S&P 500, dólar e Bitcoin',
-      'Agenda de proventos (dividendos, JCP e rendimentos de FIIs), taxas do Tesouro Prefixado e IPCA+ e fatos relevantes',
+      'Grátis para começar (4 ativos) + PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90)',
+      'Raio-X Fundamentalista (P/L, P/VP, ROE, Dividend Yield, Fórmulas de Graham e Bazin)',
+      'Agenda de dividendos e FIIs, taxas do Tesouro Direto e boletim pronto para WhatsApp',
     ],
     whatsappShareText:
-      '📡 *RadarB3 no Google Play!* Cotações da B3 ao vivo, agenda de dividendos, Tesouro Direto e boletins da carteira no WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+      '📡 *RadarB3 grátis no Google Play!* Cotações da B3 ao vivo, Raio-X Graham e Bazin, agenda de dividendos, Tesouro Direto e boletim da carteira para WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
   },
 ];
 
@@ -340,7 +340,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     }
     return '';
   });
-  const [recommenderGoal, setRecommenderGoal] = useState<'us' | 'b3' | 'finance' | 'weather'>('us');
+  const [recommenderGoal, setRecommenderGoal] = useState<'us' | 'b3' | 'radarb3' | 'finance' | 'weather'>('us');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [aiOpenSignal, setAiOpenSignal] = useState<number>(0);
   const [aiPrefill, setAiPrefill] = useState<string>('');
@@ -1214,7 +1214,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
           {(() => {
             const isPt = lang === 'pt';
             const goals: Array<{
-              id: 'us' | 'b3' | 'finance' | 'weather';
+              id: 'us' | 'b3' | 'radarb3' | 'finance' | 'weather';
               label: string;
               appId: string;
               reason: string;
@@ -1233,14 +1233,25 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               },
               {
                 id: 'b3',
-                label: isPt ? '🇧🇷 Ações Brasil (B3 & FIIs)' : '🇧🇷 Brazil Stocks (B3 & FIIs)',
+                label: isPt ? '🇧🇷 Scanner Técnico B3' : '🇧🇷 B3 Technical Scanner',
                 appId: 'monitorb3',
                 reason: isPt
-                  ? 'Monitore sobrevenda na B3 em tempo real com IFR/RSI, Bollinger, Elder e Minervini, além do Swing Trade AI e do Radar B3, com cotações da B3 e boletins no WhatsApp.'
-                  : 'Scan oversold B3 Brazilian stocks in real time with RSI, Bollinger Bands, Elder & Minervini, plus Swing Trade AI and Radar B3, with B3 quotes and WhatsApp bulletins.',
+                  ? 'Monitore sobrevenda na B3 em tempo real com IFR/RSI, Bollinger, Elder e Minervini, além do Swing Trade AI.'
+                  : 'Scan oversold B3 Brazilian stocks in real time with RSI, Bollinger Bands, Elder & Minervini, plus Swing Trade AI.',
                 aiQuestion: isPt
-                  ? 'Qual a diferença entre Monitor B3 e Swing Trade AI?'
-                  : 'What is the difference between Monitor B3 and Swing Trade AI?',
+                  ? 'Qual a diferença entre Monitor B3 e RadarB3?'
+                  : 'What is the difference between Monitor B3 and RadarB3?',
+              },
+              {
+                id: 'radarb3',
+                label: isPt ? '📡 Dividendos, FIIs & Alertas B3' : '📡 B3 Dividends, FIIs & Alerts',
+                appId: 'radarb3',
+                reason: isPt
+                  ? 'Comece grátis na Google Play Store: cotações ao vivo de ações, FIIs, BDRs e Tesouro Direto, Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos e boletim pronto para WhatsApp (PRO Mensal R$ 9,90 ou Vitalício R$ 39,90).'
+                  : 'Start free on Google Play: live B3 stocks, FIIs, BDRs & Tesouro Direto quotes, Fundamental X-Ray (Graham & Bazin), dividend calendar and WhatsApp closing bulletins (PRO Monthly or Lifetime).',
+                aiQuestion: isPt
+                  ? 'O que o aplicativo RadarB3 oferece na versão grátis e no PRO?'
+                  : 'What does RadarB3 offer in its free and PRO plans?',
               },
               {
                 id: 'finance',
@@ -2285,7 +2296,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   },
                   {
                     q: 'O Radar B3 já está disponível e o que é o Radar Wall Street?',
-                    a: 'O RadarB3 já está disponível na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): acompanha o pregão da B3 em tempo real, com cotações de ações, FIIs, BDRs e ETFs, monitor de oscilação intradia e preço-alvo com avisos no WhatsApp, boletim de encerramento, agenda de proventos e taxas do Tesouro Direto. O Radar Wall Street (ações e ETFs da NYSE/NASDAQ) continua em fase final de produção.',
+                    a: 'Sim! O RadarB3 já está disponível gratuitamente na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): acompanha ações da B3, FIIs, BDRs e ETFs em tempo real, com Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos, taxas do Tesouro Direto, alertas de preço-alvo e boletim pronto para WhatsApp — com opção PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90). O Radar Wall Street (ações e ETFs da NYSE/NASDAQ) continua em fase final de produção.',
                   },
                 ]
               : [
@@ -2307,7 +2318,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   },
                   {
                     q: 'Is Radar B3 available, and what is Radar Wall Street?',
-                    a: 'RadarB3 is now available on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): it follows the B3 trading session in real time, with quotes for stocks, FIIs, BDRs and ETFs, an intraday swing and target-price monitor with WhatsApp alerts, a closing bulletin, a dividend calendar and Tesouro Direto rates. Radar Wall Street (NYSE/NASDAQ stocks and ETFs) is still in final production.',
+                    a: 'Yes! RadarB3 is available free on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): it tracks B3 stocks, FIIs, BDRs and ETFs live with a Fundamental X-Ray (Graham & Bazin), dividend calendar, Tesouro Direto rates, target-price alerts and WhatsApp closing bulletins, plus optional PRO Monthly or Lifetime plans. Radar Wall Street (NYSE/NASDAQ stocks and ETFs) is still in final production.',
                   },
                 ]
             ).map((item, idx) => {

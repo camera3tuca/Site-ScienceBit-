@@ -155,16 +155,16 @@ export const APP_CATALOG: AppCatalogItem[] = [
   },
   {
     id: 'radarb3',
-    name: 'Radar B3',
-    shortName: 'Radar B3',
-    category: 'Bolsa B3 · Cotações & WhatsApp',
+    name: 'RadarB3',
+    shortName: 'RadarB3',
+    category: 'Bolsa B3 · FIIs & Alertas',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
     iconUrl: '/playstore/radarb3-icon.png',
-    coverImage: '/playstore/radarb3-screen-4.jpg',
+    coverImage: '/playstore/radarb3-banner.jpg',
     suggestedTopics: [
-      'Como acompanhar cotações da B3 e oscilações intradia da carteira pelo celular',
-      'Boletim de encerramento e alertas de preço da B3 no WhatsApp com o RadarB3',
-      'Agenda de dividendos, JCP e rendimentos de FIIs e taxas do Tesouro Direto no RadarB3',
+      'Como acompanhar ações da B3, FIIs, BDRs e dividendos em tempo real com o RadarB3',
+      'Raio-X Fundamentalista (Graham e Bazin) e alertas de preço-alvo na B3 no celular',
+      'Agenda de proventos, taxas do Tesouro Direto e boletim diário da carteira no WhatsApp',
     ],
   },
   {
@@ -677,6 +677,42 @@ Experimente o **Monitor Bolsa de Valores** diretamente no seu smartphone Android
     instagramCopy:
       '📊 Economize horas no estudo gráfico da B3!\n\nO app Monitor Bolsa de Valores identifica ações em sobrevenda com IFR/RSI, Bandas de Bollinger, Alexander Elder e Mark Minervini direto no Android.\n\n📲 Baixe no Google Play (link em sciencebit.com.br).\n\n#BolsaDeValores #B3 #SwingTrade #AnaliseTecnica #AcoesBrasileiras #ScienceBit',
     coverImage: '/assets/images/monitor_b3_trading_desk_banner_1796913805276.jpg',
+    status: 'published',
+  },
+  {
+    title: 'RadarB3: acompanhe ações da B3, FIIs, dividendos e Tesouro Direto ao vivo no celular',
+    slug: 'radarb3-acoes-b3-fiis-dividendos-tesouro-direto-celular',
+    excerpt:
+      'Conheça o RadarB3 na Google Play Store: cotações ao vivo da B3, Raio-X Fundamentalista (Graham e Bazin), agenda de proventos, Tesouro Direto e boletim diário para WhatsApp.',
+    content: `## Central completa da Bolsa Brasileira no seu Android
+
+Acompanhar cotações de ações, Fundos Imobiliários (FIIs), BDRs, ETFs, agenda de dividendos e taxas do Tesouro Direto em vários sites diferentes consome tempo todos os dias. O **RadarB3**, da ScienceBit Computer, reúne tudo em um painel rápido, moderno e desenvolvido sob medida para o investidor da B3.
+
+## O que você encontra no RadarB3
+
+- **Painel B3 ao vivo**: monitore Ibovespa, IFIX, dólar, ações, FIIs, BDRs e ETFs com variação intradia em tempo real.
+- **Raio-X Fundamentalista (Graham e Bazin)**: estude indicadores como P/L, P/VP, ROE, Dividend Yield e modelos clássicos de preço teto e valor intrínseco para fins educacionais.
+- **Agenda de Proventos & Tesouro Direto**: visualize datas-com, pagamentos de dividendos, JCP e rendimentos de FIIs, além das taxas atualizadas do Tesouro Prefixado, Selic e IPCA+.
+- **Alertas de Preço-Alvo e Boletim para WhatsApp**: configure tetos e pisos de acompanhamento e gere o resumo formatado da sua carteira pronto para enviar ou compartilhar no WhatsApp em 1 toque.
+
+## Comece grátis e escolha o PRO do seu jeito
+
+Você pode baixar o **RadarB3 gratuitamente** na Google Play Store e monitorar até 4 ativos sem custo. Quando quiser expandir sua carteira para ativos ilimitados, liberar todos os alertas e remover anúncios, escolha entre **RadarB3 PRO Mensal (R$ 9,90/mês)** ou **PRO Vitalício (pagamento único de R$ 39,90)** direto pelo Google Play Billing.
+
+*Aviso: Conteúdo exclusivamente analítico e educacional sobre mercado financeiro — não constitui recomendação de compra ou venda de ativos.*`,
+    appId: 'radarb3',
+    appName: 'RadarB3',
+    appPlayUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+    category: 'Bolsa B3 · FIIs & Alertas',
+    tags: ['RadarB3', 'B3', 'FIIs', 'Dividendos', 'Tesouro Direto', 'Graham e Bazin'],
+    seoTitle: 'RadarB3: Ações da B3, FIIs, Dividendos e Tesouro Direto no Android',
+    seoDescription:
+      'Acompanhe ações da B3, FIIs, Raio-X Graham e Bazin, agenda de dividendos, Tesouro Direto e boletim para WhatsApp no app RadarB3.',
+    whatsappCopy:
+      '📡 *RadarB3 na Google Play Store!*\n\nAcompanhe ações da B3, FIIs, BDRs, Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos, taxas do Tesouro Direto e boletim da carteira para WhatsApp.\n\n📲 Baixe grátis no Google Play: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+    instagramCopy:
+      '📡 Tudo da B3 em um só painel no seu celular!\n\nCom o RadarB3 você acompanha ações, FIIs, BDRs, Raio-X Fundamentalista (P/L, P/VP, ROE, Graham e Bazin), agenda de dividendos, Tesouro Direto e gera boletins prontos para WhatsApp.\n\n📲 Comece grátis na Google Play Store (link em sciencebit.com.br).\n\n#RadarB3 #BolsaDeValores #B3 #FIIs #Dividendos #TesouroDireto #ScienceBit',
+    coverImage: '/playstore/radarb3-banner.jpg',
     status: 'published',
   },
 ];

@@ -461,57 +461,49 @@ Sim, o mercado de Nova York opera em horários estendidos, abrangendo o pré-mer
     },
     {
         "appId": "radarb3",
-        "appName": "Radar B3",
-        "appPlayUrl": "https://play.google.com/store/apps/dev?id=7167093111467129927",
-        "category": "Alertas B3",
-        "icon": f"{PLAYSTORE_DIR}/monitorb3-sentinel-icon.png",
-        "screens": [f"{PLAYSTORE_DIR}/monitorb3-sentinel-banner.jpg", f"{PLAYSTORE_DIR}/monitorb3-screen-1.jpg"],
-        "coverLocal": f"{BRAIN_DIR}/cover_radar_b3_1798283189369.jpg",
+        "appName": "RadarB3",
+        "appPlayUrl": "https://play.google.com/store/apps/details?id=com.sciencebit.radarb3",
+        "category": "Bolsa B3 · FIIs & Alertas",
+        "icon": f"{PLAYSTORE_DIR}/radarb3-icon.png",
+        "screens": [f"{PLAYSTORE_DIR}/radarb3-screen-1.jpg", f"{PLAYSTORE_DIR}/radarb3-screen-2.jpg"],
+        "coverLocal": f"{PLAYSTORE_DIR}/radarb3-banner.jpg",
         "title": "Sentinela de Ativos na B3: Como Programar Gatilhos de Suporte e Resistência",
         "slug": "sentinela-ativos-b3-programar-gatilhos-suporte-resistencia",
         "docId": "sentinela-ativos-b3-programar-gatilhos-suporte-resistencia-my4bncdn",
-        "excerpt": "Entenda como configurar sentinelas algorítmicos para vigiar suportes e resistências nos ativos mais negociados do Ibovespa.",
-        "seoTitle": "Sentinela de Ativos e Alertas na B3 | ScienceBit",
-        "seoDescription": "Configure disparadores inteligentes de suporte, resistência e IFR extremo para ações brasileiras no aplicativo Radar B3.",
-        "tags": ["radar b3", "sentinela bolsa", "alertas ibovespa", "suporte e resistencia", "acoes b3 alertas"],
-        "highlights": "Gatilhos técnicos automatizados na B3|Vigilância de níveis de sobrevenda no IFR|Notificações push instantâneas no Android",
-        "narration": "Monitore suas ações favoritas com o Radar B3! Configure gatilhos automáticos de suporte, resistência e sobrevenda no IFR para receber alertas em tempo real no seu Android. Acesse na Google Play Store e leia o guia em sciencebit ponto com ponto br.",
-        "whatsappCopy": "🔔🇧🇷 *Sentinela inteligente para monitorar ações da B3 no seu Android!*\n\nChega de perder entradas e saídas no Ibovespa por falta de tempo. Com o Radar B3, você recebe alertas quando seus papéis favoritos atingem suportes cruciais, resistências ou níveis de sobrevenda no IFR.\n\nVeja o guia de configuração de sentinelas:\nhttps://sciencebit.com.br/artigo/sentinela-ativos-b3-programar-gatilhos-suporte-resistencia\n\n📲 Conheça o Radar B3 na Google Play Store:\nhttps://play.google.com/store/apps/dev?id=7167093111467129927",
-        "instagramCopy": "🔔🇧🇷 Deixe a tecnologia vigiar o pregão da B3 enquanto você cuida da sua rotina!\n\nO aplicativo Radar B3 monitora as principais ações do mercado brasileiro e avisa no seu celular:\n- Toque e teste de suportes e resistências históricas\n- Cruzamentos técnicos de médias e reversão de tendência\n- Níveis extremos de sobrevenda e sobrecompra no IFR\n- Notificações ágeis para você nunca mais perder um ponto de decisão\n\nTransforme seu smartphone em uma central de inteligência de mercado.\n\nAviso: Conteúdo educacional.\n\n#radarb3 #b3 #ibovespa #acoesbrasil #alertasfinanceiros #mercadodecapitais #sciencebit",
+        "excerpt": "Entenda como configurar alertas de preço-alvo, Raio-X Fundamentalista e agenda de dividendos nos ativos mais negociados da B3.",
+        "seoTitle": "RadarB3: Alertas de Preço, Dividendos e FIIs na B3 | ScienceBit",
+        "seoDescription": "Acompanhe ações da B3, FIIs, Raio-X Graham e Bazin, agenda de dividendos e alertas de preço no aplicativo RadarB3.",
+        "tags": ["radarb3", "radar b3", "bolsa b3", "dividendos", "fiis", "tesouro direto"],
+        "highlights": "Cotações da B3, FIIs, BDRs e Tesouro Direto ao vivo|Raio-X Fundamentalista (Graham e Bazin) e agenda de proventos|Grátis para começar + PRO Mensal ou Vitalício no Android",
+        "narration": "Acompanhe ações da B3, fundos imobiliários, dividendos e taxas do Tesouro Direto com o RadarB3! Consulte o Raio-X Fundamentalista e compartilhe o boletim da sua carteira no WhatsApp. Baixe grátis na Google Play Store e leia o guia em sciencebit ponto com ponto br.",
+        "whatsappCopy": "📡🇧🇷 *RadarB3 na Google Play Store: ações, FIIs, dividendos e alertas da B3 no seu Android!*\n\nAcompanhe cotações da B3 em tempo real, Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos, taxas do Tesouro Direto e boletim da carteira pronto para WhatsApp.\n\nVeja o guia completo:\nhttps://sciencebit.com.br/artigo/sentinela-ativos-b3-programar-gatilhos-suporte-resistencia\n\n📲 Baixe grátis o RadarB3 na Google Play Store:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.radarb3",
+        "instagramCopy": "📡🇧🇷 Acompanhe a Bolsa Brasileira de forma prática e inteligente no seu celular!\n\nO aplicativo RadarB3 reúne tudo o que o investidor da B3 precisa:\n- Cotações ao vivo de ações, FIIs, BDRs e ETFs\n- Raio-X Fundamentalista com P/L, P/VP, ROE, Graham e Bazin\n- Agenda de dividendos, JCP e taxas do Tesouro Direto\n- Alertas de preço-alvo e boletim pronto para WhatsApp\n\nComece grátis na Google Play Store (link em sciencebit.com.br).\n\nAviso: Conteúdo analítico e educacional.\n\n#radarb3 #b3 #ibovespa #acoesbrasil #fiis #dividendos #tesourodireto #sciencebit",
         "content": """## A automação de sentinelas no pregão brasileiro
 
-Acompanhar as oscilações do Ibovespa ao longo das quase oito horas de pregão da B3 exige atenção constante. Muitos investidores perdem excelentes oportunidades de entrada em suportes relevantes ou demoram a estancar prejuízos simplesmente porque não estavam atentos ao gráfico no exato momento em que um nível crítico de preço foi testado.
+Acompanhar as oscilações do Ibovespa ao longo das quase oito horas de pregão da B3 exige atenção constante. Muitos investidores perdem excelentes oportunidades de estudo em suportes relevantes ou demoram a reavaliar suas posições simplesmente porque não estavam atentos ao painel no momento em que um nível crítico de preço foi atingido.
 
-A utilização de sentinelas de mercado descentralizados — sistemas que vigiam as cotações em tempo real e disparam notificações sonoras e visuais no celular — equaliza as condições operacionais do investidor pessoa física em relação às mesas profissionais.
+Com o **RadarB3**, da ScienceBit Computer, você reúne cotações da B3 em tempo real, alertas de preço-alvo, Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos e taxas do Tesouro Direto em um único aplicativo Android — gratuito para começar e com opção **PRO Mensal ou Vitalício**.
 
 Aviso: Conteúdo meramente analítico e educacional sobre tecnologia e mercados, não constituindo recomendação de investimento.
 
 ## Configuração estratégica de gatilhos na B3
 
-Para extrair o máximo proveito dos alertas automáticos, recomenda-se combinar critérios de preço e osciladores técnicos:
+Para extrair o máximo proveito dos alertas e do Raio-X do RadarB3, recomenda-se combinar critérios de preço e fundamentos:
 
-- **Gatilhos em suportes e fundos prévios:** Estabelecer alertas ligeiramente acima de regiões de suporte histórico permite abrir o gráfico com antecedência e avaliar o comportamento do book de ofertas antes da tomada de decisão.
-- **Rompimento de resistências com confirmação:** Notificações disparadas no fechamento de candles acima de topos consolidados alertam para o início de impulsos compradores.
-- **Sobrevenda no Índice de Força Relativa (IFR / RSI):** Quando o IFR de 14 períodos atinge níveis inferiores a 30 em ações sólidas e lucrativas, o ativo entra em zona de exaustão vendedora com potencial assimetria positiva.
-- **Alertas de variação percentual atípica:** Disparadores que sinalizam quando uma ação da carteira sobe ou cai mais de 3% no dia sem motivo aparente no book.
-
-## Vantagens operacionais da vigilância via celular
-
-A mobilidade proporcionada pelas notificações push traz benefícios diretos para a qualidade de vida e a consistência do investidor:
-
-- **Redução do estresse e do overtrading:** Não ficar olhando cotações segundo a segundo diminui a ansiedade e evita operações por impulso fora do plano original.
-- **Agilidade na gestão de riscos:** Caso uma ação perca um suporte vital, o alerta imediato permite reavaliar a tese ou executar o stop planejado sem delongas.
-- **Acompanhamento de múltiplas empresas simultaneamente:** Monitore dezenas de papéis dos mais diversos setores (commodities, bancos, varejo, utilidades públicas) com a mesma facilidade.
+- **Alertas de preço-alvo (teto e piso):** Estabelecer faixas de acompanhamento por ativo permite abrir o painel na hora certa e avaliar o movimento sem precisar olhar o celular a cada minuto.
+- **Raio-X Fundamentalista (Graham e Bazin):** Compare P/L, P/VP, ROE, Dividend Yield e estimativas clássicas de valor intrínseco e preço teto de forma didática.
+- **Agenda de Proventos e FIIs:** Acompanhe datas-com e datas de pagamento de dividendos, JCP e rendimentos mensais de Fundos Imobiliários.
+- **Tesouro Direto e Boletim WhatsApp:** Consulte as taxas atualizadas do Tesouro Prefixado, Selic e IPCA+ e compartilhe o resumo diário da carteira no WhatsApp em 1 toque.
 
 ## Perguntas Frequentes (FAQ)
 
-### Os alertas do Radar B3 funcionam para fundos imobiliários (FIIs)?
-O sistema de sentinelas foi desenhado para abranger os ativos de maior liquidez negociados na B3, incluindo as ações do índice Ibovespa e os principais Fundos de Investimento Imobiliário.
+### Os alertas do RadarB3 funcionam para fundos imobiliários (FIIs)?
+Sim! O RadarB3 acompanha ações da B3, FIIs, BDRs, ETFs e títulos do Tesouro Direto no mesmo painel.
 
-### Como garantir que receberei os alertas mesmo com o celular bloqueado?
-Basta conceder as permissões normais de notificação push e desativar a otimização restritiva de bateria para o aplicativo nas configurações do seu sistema Android.
+### O RadarB3 é gratuito para baixar?
+Sim. Você pode instalar gratuitamente na Google Play Store e monitorar até 4 ativos, com upgrade opcional para o **RadarB3 PRO** (mensal ou pagamento único vitalício) para liberar ativos ilimitados e remover anúncios.
 
-📲 [Acompanhar / Instalar Radar B3 na Google Play Store](https://play.google.com/store/apps/dev?id=7167093111467129927)"""
+📲 [Baixar RadarB3 grátis na Google Play Store](https://play.google.com/store/apps/details?id=com.sciencebit.radarb3)"""
     }
 ]
 
