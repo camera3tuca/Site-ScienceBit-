@@ -99,8 +99,8 @@ const APP_CARDS: Record<string, AssistantAppCard> = {
   radarb3: {
     id: 'radarb3',
     name: 'Radar B3',
-    category: 'Pré-lançamento · B3',
-    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    category: 'Alertas B3 · Brasil',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
     iconUrl: '/playstore/monitorb3-sentinel-icon.png',
   },
 };

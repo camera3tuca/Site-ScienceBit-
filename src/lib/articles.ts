@@ -158,7 +158,7 @@ export const APP_CATALOG: AppCatalogItem[] = [
     name: 'Radar B3',
     shortName: 'Radar B3',
     category: 'Alertas B3 · Brasil',
-    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
     iconUrl: '/playstore/monitorb3-sentinel-icon.png',
     coverImage: '/playstore/monitorb3-sentinel-banner.jpg',
     suggestedTopics: [
