@@ -11,6 +11,7 @@ import {
   type SiteLang,
 } from '../lib/i18n';
 import { AiAssistantWidget } from './AiAssistantWidget';
+import { FreeInvestorTools } from './FreeInvestorTools';
 import {
   Phone,
   Mail,
@@ -527,6 +528,12 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               {t.navApps}
+            </a>
+            <a
+              href="#ferramentas"
+              className="hover:text-emerald-300 text-cyan-300 font-semibold transition-colors whitespace-nowrap shrink-0"
+            >
+              {lang === 'pt' ? 'Calculadoras' : 'Calculators'}
             </a>
             <a
               href="#artigos"
@@ -1361,6 +1368,9 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               </div>
             );
           })()}
+
+          {/* Free Interactive Investor Calculators (Graham & Dividends/FIIs) */}
+          <FreeInvestorTools lang={lang} />
 
           {/* Slim Official Developer Banner & Asset Download Bar */}
           <div className="bg-slate-950 rounded-2xl p-4 sm:p-5 border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
