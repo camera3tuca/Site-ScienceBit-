@@ -155,7 +155,7 @@ export const APP_CATALOG: AppCatalogItem[] = [
   },
   {
     id: 'radarb3',
-    name: 'RadarB3',
+    name: 'RadarB3 ScienceBit',
     shortName: 'RadarB3',
     category: 'Bolsa B3 · Alertas WhatsApp',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',

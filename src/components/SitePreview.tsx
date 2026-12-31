@@ -294,7 +294,7 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
   {
     id: 'radarb3',
     marketingId: 'radarb3',
-    name: 'RadarB3: Alertas B3 no WhatsApp',
+    name: 'RadarB3 ScienceBit',
     subtitle: 'Alertas de preço-alvo e oscilação da B3, Boletim no WhatsApp, Proventos e Tesouro',
     packageId: 'com.sciencebit.radarb3',
     category: 'Bolsa B3 · Alertas WhatsApp',

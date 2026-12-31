@@ -261,7 +261,7 @@ const EN_APPS: Record<string, AppLocalization> = {
     ],
   },
   radarb3: {
-    name: 'RadarB3: B3 Alerts & WhatsApp',
+    name: 'RadarB3 ScienceBit',
     subtitle: 'Live B3 Quotes, Target-Price & Intraday Alerts, Dividends, Tesouro Direto & WhatsApp Bulletins',
     category: 'B3 · WhatsApp Alerts',
     description:
@@ -360,7 +360,7 @@ const PT_APPS: Record<string, AppLocalization> = {
     ],
   },
   radarb3: {
-    name: 'RadarB3: Alertas B3 no WhatsApp',
+    name: 'RadarB3 ScienceBit',
     subtitle: 'Alertas de preço-alvo e oscilação da B3, Boletim no WhatsApp, Proventos e Tesouro',
     category: 'Bolsa B3 · Alertas WhatsApp',
     description:
