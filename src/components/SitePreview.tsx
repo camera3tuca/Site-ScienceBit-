@@ -293,10 +293,10 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
   {
     id: 'radarb3',
     marketingId: 'radarb3',
-    name: 'RadarB3: Bolsa, FIIs e Alertas',
-    subtitle: 'Cotações B3 ao vivo, Raio-X Graham & Bazin, Proventos, Tesouro e Boletim WhatsApp',
+    name: 'RadarB3: Alertas B3 no WhatsApp',
+    subtitle: 'Alertas de preço-alvo e oscilação da B3, Boletim no WhatsApp, Proventos e Tesouro',
     packageId: 'com.sciencebit.radarb3',
-    category: 'Bolsa B3 · FIIs & Alertas',
+    category: 'Bolsa B3 · Alertas WhatsApp',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
     iconUrl: '/playstore/radarb3-icon.png',
     screenshots: [
@@ -306,14 +306,14 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
       '/playstore/radarb3-screen-4.jpg',
     ],
     description:
-      'Acompanhe ações da B3, FIIs, BDRs, ETFs e Tesouro Direto ao vivo no Android. Comece grátis com até 4 ativos ou desbloqueie ativos ilimitados, alertas personalizados e modo sem anúncios com o RadarB3 PRO (mensal R$ 9,90 ou vitalício R$ 39,90).',
+      'Acompanhe sua carteira da B3 (Ações, FIIs, BDRs e ETFs) com foco em alertas e boletins no WhatsApp: preço-alvo (teto e piso), oscilação intradia (±1,0% a ±5,0%), agenda de dividendos e taxas do Tesouro Direto. Comece grátis com até 5 ativos ou desbloqueie o RadarB3 PRO (mensal R$ 9,90 ou vitalício R$ 39,90).',
     highlights: [
-      'Grátis para começar (4 ativos) + PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90)',
-      'Raio-X Fundamentalista (P/L, P/VP, ROE, Dividend Yield, Fórmulas de Graham e Bazin)',
-      'Agenda de dividendos e FIIs, taxas do Tesouro Direto e boletim pronto para WhatsApp',
+      'Alertas de preço-alvo (teto e piso) e oscilação intradia (±1,0% a ±5,0%) na B3',
+      'Boletim de encerramento da B3 e resumo do ativo prontos em 1 toque no WhatsApp',
+      'Grátis até 5 ativos + Agenda de Proventos e Tesouro Direto (PRO Mensal R$ 9,90 ou Vitalício R$ 39,90)',
     ],
     whatsappShareText:
-      '📡 *RadarB3 grátis no Google Play!* Cotações da B3 ao vivo, Raio-X Graham e Bazin, agenda de dividendos, Tesouro Direto e boletim da carteira para WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
+      '📡 *RadarB3 grátis no Google Play!* Alertas de preço-alvo e oscilação da B3, boletim de encerramento no WhatsApp, agenda de dividendos e Tesouro Direto: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
   },
 ];
 
@@ -1244,14 +1244,14 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
               },
               {
                 id: 'radarb3',
-                label: isPt ? '📡 Dividendos, FIIs & Alertas B3' : '📡 B3 Dividends, FIIs & Alerts',
+                label: isPt ? '📡 Alertas B3 & Boletim WhatsApp' : '📡 B3 Alerts & WhatsApp Bulletins',
                 appId: 'radarb3',
                 reason: isPt
-                  ? 'Comece grátis na Google Play Store: cotações ao vivo de ações, FIIs, BDRs e Tesouro Direto, Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos e boletim pronto para WhatsApp (PRO Mensal R$ 9,90 ou Vitalício R$ 39,90).'
-                  : 'Start free on Google Play: live B3 stocks, FIIs, BDRs & Tesouro Direto quotes, Fundamental X-Ray (Graham & Bazin), dividend calendar and WhatsApp closing bulletins (PRO Monthly or Lifetime).',
+                  ? 'Diferente do Monitor B3 (scanner técnico), o RadarB3 acompanha sua carteira na B3 (Ações, FIIs, BDRs e ETFs) com alertas de preço-alvo/oscilação, agenda de proventos, Tesouro Direto e boletim pronto para WhatsApp — grátis até 5 ativos (PRO Mensal R$ 9,90 ou Vitalício R$ 39,90).'
+                  : 'Unlike Monitor B3 (technical scanner), RadarB3 tracks your B3 portfolio (Stocks, FIIs, BDRs & ETFs) with target-price/swing alerts, dividend calendar, Tesouro Direto rates and 1-tap WhatsApp bulletins — free up to 5 assets (PRO Monthly or Lifetime).',
                 aiQuestion: isPt
-                  ? 'O que o aplicativo RadarB3 oferece na versão grátis e no PRO?'
-                  : 'What does RadarB3 offer in its free and PRO plans?',
+                  ? 'Qual a diferença entre o RadarB3 (alertas WhatsApp) e o Monitor B3?'
+                  : 'What is the difference between RadarB3 (WhatsApp alerts) and Monitor B3?',
               },
               {
                 id: 'finance',
@@ -2295,8 +2295,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                     a: 'Sim. O Clima Pro ScienceBit combina Radar Doppler de precipitação ao vivo, imagens de satélite orbital em alta definição, alertas de tempestades severas, previsão estendida de 14 dias e gerador de boletins prontos para WhatsApp.',
                   },
                   {
-                    q: 'O Radar B3 já está disponível e o que é o Radar Wall Street?',
-                    a: 'Sim! O RadarB3 já está disponível gratuitamente na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): acompanha ações da B3, FIIs, BDRs e ETFs em tempo real, com Raio-X Fundamentalista (Graham e Bazin), agenda de dividendos, taxas do Tesouro Direto, alertas de preço-alvo e boletim pronto para WhatsApp — com opção PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90). O Radar Wall Street (ações e ETFs da NYSE/NASDAQ) continua em fase final de produção.',
+                    q: 'O Radar B3 já está disponível e qual a diferença para o Monitor B3?',
+                    a: 'Sim! O RadarB3 já está disponível gratuitamente na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3). Enquanto o Monitor B3 é um scanner técnico para estudos de Swing Trade, o RadarB3 é focado na sua carteira da B3 (Ações, FIIs, BDRs e ETFs) e em alertas e boletins no WhatsApp: preço-alvo (teto e piso), oscilação intradia (±1% a ±5%), agenda de dividendos e taxas do Tesouro Direto — grátis até 5 ativos, com PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90).',
                   },
                 ]
               : [
@@ -2317,8 +2317,8 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                     a: 'Yes. Clima Pro ScienceBit combines live Doppler rain radar, HD orbital satellite maps, severe storm alerts, 14-day outlooks, and shareable WhatsApp weather bulletins.',
                   },
                   {
-                    q: 'Is Radar B3 available, and what is Radar Wall Street?',
-                    a: 'Yes! RadarB3 is available free on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3): it tracks B3 stocks, FIIs, BDRs and ETFs live with a Fundamental X-Ray (Graham & Bazin), dividend calendar, Tesouro Direto rates, target-price alerts and WhatsApp closing bulletins, plus optional PRO Monthly or Lifetime plans. Radar Wall Street (NYSE/NASDAQ stocks and ETFs) is still in final production.',
+                    q: 'Is Radar B3 available, and how is it different from Monitor B3?',
+                    a: 'Yes! RadarB3 is available free on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3). While Monitor B3 is a technical Swing Trade scanner, RadarB3 is focused on your B3 portfolio (Stocks, FIIs, BDRs & ETFs) and WhatsApp alerts & closing bulletins — target price (ceiling/floor), intraday swings (±1% to ±5%), dividend calendar and Tesouro Direto rates (free up to 5 assets, plus PRO Monthly or Lifetime).',
                   },
                 ]
             ).map((item, idx) => {

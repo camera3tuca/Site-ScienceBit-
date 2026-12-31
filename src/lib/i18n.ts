@@ -261,15 +261,15 @@ const EN_APPS: Record<string, AppLocalization> = {
     ],
   },
   radarb3: {
-    name: 'RadarB3: B3 Stocks, FIIs & Alerts',
-    subtitle: 'Live B3 Quotes, Fundamental X-Ray (Graham & Bazin), Dividends, Tesouro Direto & WhatsApp Bulletins',
-    category: 'B3 · Stocks, FIIs & Alerts',
+    name: 'RadarB3: B3 Alerts & WhatsApp',
+    subtitle: 'Live B3 Quotes, Target-Price & Intraday Alerts, Dividends, Tesouro Direto & WhatsApp Bulletins',
+    category: 'B3 · WhatsApp Alerts',
     description:
-      'Track Brazilian B3 stocks, FIIs, BDRs, ETFs and Tesouro Direto live on Android. Start free with up to 4 assets or unlock unlimited assets, ad-free mode and custom alerts with RadarB3 PRO (monthly or lifetime one-time purchase).',
+      'Monitor your Brazilian B3 portfolio (Stocks, FIIs, BDRs & ETFs) with target-price alerts, intraday swing alerts (±1% to ±5%), dividend calendar, Tesouro Direto rates and 1-tap closing bulletins for WhatsApp. Start free with up to 5 assets or unlock RadarB3 PRO (monthly or lifetime).',
     highlights: [
-      'Live B3 quotes, intraday swing monitor & custom target-price alerts',
-      'Fundamental X-Ray (P/E, P/B, ROE, Dividend Yield, Graham & Bazin models)',
-      'Dividends & FIIs calendar, Tesouro Direto rates & 1-tap WhatsApp closing bulletin',
+      'Target-price alerts (ceiling & floor) + intraday swing monitor (±1.0% to ±5.0%)',
+      '1-tap B3 closing bulletin & asset summary formatted directly for WhatsApp',
+      'Free up to 5 B3 assets, dividends calendar & Tesouro Direto — PRO Monthly or Lifetime',
     ],
   },
 };
@@ -360,15 +360,15 @@ const PT_APPS: Record<string, AppLocalization> = {
     ],
   },
   radarb3: {
-    name: 'RadarB3: Bolsa, FIIs e Alertas',
-    subtitle: 'Cotações B3 ao vivo, Raio-X Graham & Bazin, Proventos, Tesouro e Boletim WhatsApp',
-    category: 'Bolsa B3 · FIIs & Alertas',
+    name: 'RadarB3: Alertas B3 no WhatsApp',
+    subtitle: 'Alertas de preço-alvo e oscilação da B3, Boletim no WhatsApp, Proventos e Tesouro',
+    category: 'Bolsa B3 · Alertas WhatsApp',
     description:
-      'Acompanhe ações da B3, FIIs, BDRs, ETFs e Tesouro Direto ao vivo no Android. Comece grátis com até 4 ativos ou desbloqueie ativos ilimitados, alertas personalizados e modo sem anúncios com o RadarB3 PRO (mensal R$ 9,90 ou vitalício R$ 39,90).',
+      'Acompanhe sua carteira da B3 (Ações, FIIs, BDRs e ETFs) com foco em alertas e boletins no WhatsApp: preço-alvo (teto e piso), oscilação intradia (±1,0% a ±5,0%), agenda de dividendos e taxas do Tesouro Direto. Comece grátis com até 5 ativos ou desbloqueie o RadarB3 PRO (mensal R$ 9,90 ou vitalício R$ 39,90).',
     highlights: [
-      'Grátis para começar (4 ativos) + PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90)',
-      'Raio-X Fundamentalista (P/L, P/VP, ROE, Dividend Yield, Fórmulas de Graham e Bazin)',
-      'Agenda de dividendos e FIIs, taxas do Tesouro Direto e boletim pronto para WhatsApp',
+      'Alertas de preço-alvo (teto e piso) e oscilação intradia (±1,0% a ±5,0%) na B3',
+      'Boletim de encerramento da B3 e resumo do ativo prontos em 1 toque no WhatsApp',
+      'Grátis até 5 ativos + Agenda de Proventos e Tesouro Direto (PRO Mensal R$ 9,90 ou Vitalício R$ 39,90)',
     ],
   },
 };
