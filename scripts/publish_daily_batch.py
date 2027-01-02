@@ -407,57 +407,51 @@ O app disponibiliza classificações analíticas, scores de probabilidade de ten
     },
     {
         "appId": "radarwallstreet",
-        "appName": "Radar Wall Street",
-        "appPlayUrl": "https://play.google.com/store/apps/dev?id=7167093111467129927",
-        "category": "Alertas EUA",
+        "appName": "Radar Wall Street ScienceBit",
+        "appPlayUrl": "https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet",
+        "category": "Wall Street · Alertas WhatsApp",
         "icon": f"{PLAYSTORE_DIR}/radar-wallstreet-icon.png",
-        "screens": [f"{PLAYSTORE_DIR}/radar-wallstreet-banner.jpg", f"{PLAYSTORE_DIR}/wallstreetscanner-screen-1.jpg"],
-        "coverLocal": f"{BRAIN_DIR}/cover_radar_wallst_1798283196161.jpg",
-        "title": "Alertas de Fluxo Atípico e Rompimentos de Canais no Mercado Americano",
-        "slug": "alertas-fluxo-atipico-rompimentos-canais-mercado-americano",
-        "docId": "alertas-fluxo-atipico-rompimentos-canais-mercado-americano-my4bn7ct",
-        "excerpt": "Como monitorar picos de volume e breakouts de consolidações na NYSE e Nasdaq sem precisar passar horas na frente do monitor.",
-        "seoTitle": "Alertas de Fluxo Atípico em Wall Street | ScienceBit",
-        "seoDescription": "Receba alertas imediatos de aceleração de fluxo e rompimento de canais técnicos na NYSE e NASDAQ com o Radar Wall Street.",
-        "tags": ["radar wall street", "alertas bolsa eua", "fluxo atipico", "breakout acoes", "nyse nasdaq"],
-        "highlights": "Monitoramento contínuo sem gastar bateria|Alertas de aceleração de volume anormal|Rompimento de resistências históricas",
-        "narration": "Nunca mais perca um movimento em Nova York com o Radar Wall Street! Sentinelas automatizados que alertam rompimentos de suporte, resistência e fluxo atípico na NYSE e Nasdaq. Baixe na Google Play Store e confira em sciencebit ponto com ponto br.",
-        "whatsappCopy": "🔔🇺🇸 *Nunca mais perca um rompimento importante na NYSE e NASDAQ!*\n\nMonitorar centenas de ações americanas durante o pregão é humanamente impossível. Sentinelas algorítmicos em tempo real avisam no celular quando ocorrem disparos de volume ou quebras de canais de preço.\n\nSaiba como funcionam os alertas de fluxo em Wall Street:\nhttps://sciencebit.com.br/artigo/alertas-fluxo-atipico-rompimentos-canais-mercado-americano\n\n📲 Conheça o Radar Wall Street no Google Play:\nhttps://play.google.com/store/apps/dev?id=7167093111467129927",
-        "instagramCopy": "🔔🇺🇸 Você ainda passa horas olhando dezenas de gráficos para não perder o momento exato de entrada?\n\nO Radar Wall Street vigia o pregão norte-americano para você:\n- Notificações instantâneas de volume atípico nas ações mais negociadas\n- Detecção automatizada de rompimentos de resistências e suportes de canais\n- Monitoramento de pré-mercado e pós-mercado em Nova York\n- Alertas customizados diretamente no seu Android sem consumir sua bateria\n\nTenha a agilidade dos profissionais na ponta dos seus dedos.\n\nAviso: Conteúdo educacional.\n\n#radarwallstreet #acoesamericanas #nyse #nasdaq #alertasfinanceiros #trading #sciencebit",
-        "content": """## Por que a vigilância contínua é essencial no pregão norte-americano
+        "screens": [f"{PLAYSTORE_DIR}/radar-wallstreet-screen-1.jpg", f"{PLAYSTORE_DIR}/radar-wallstreet-screen-3.jpg"],
+        "coverLocal": f"{PLAYSTORE_DIR}/radar-wallstreet-banner.jpg",
+        "title": "Radar Wall Street ScienceBit: Alertas de Preço-Alvo na NYSE e NASDAQ e Boletim no WhatsApp",
+        "slug": "radar-wall-street-sciencebit-alertas-nyse-nasdaq-whatsapp",
+        "docId": "radar-wall-street-sciencebit-alertas-nyse-nasdaq-whatsapp",
+        "excerpt": "Como monitorar ações americanas, ETFs, REITs, dividendos em dólar e US Treasuries com alertas de teto/piso e boletim diário em 1 toque no WhatsApp.",
+        "seoTitle": "Radar Wall Street ScienceBit: Alertas NYSE, NASDAQ e WhatsApp | ScienceBit",
+        "seoDescription": "Configure alertas de preço-teto, piso e volatilidade na NYSE e NASDAQ, acompanhe dividendos em dólar e US Treasuries e gere boletins no WhatsApp com o Radar Wall Street ScienceBit.",
+        "tags": ["radar wall street sciencebit", "alertas nyse nasdaq", "boletim whatsapp wall street", "dividendos em dolar", "us treasuries"],
+        "highlights": "Grátis até 5 ativos americanos (NYSE/NASDAQ, ETFs, REITs)|Alertas de preço-teto, piso e volatilidade intradiária|Boletim de fechamento (16h ET) em 1 toque no WhatsApp",
+        "narration": "Acompanhe sua carteira em dólar com disciplina no Radar Wall Street ScienceBit! Defina alertas de preço-teto, piso e oscilação na NYSE e NASDAQ, consulte dividendos, REITs e US Treasuries, e gere o boletim de fechamento das 16 horas de Nova York em 1 toque no WhatsApp. Baixe grátis no Google Play.",
+        "whatsappCopy": "🔔🇺🇸 *Radar Wall Street ScienceBit grátis no Google Play!*\n\nAcompanhe sua carteira americana (ações NYSE/NASDAQ, ETFs, REITs e ADRs) sem ficar preso à tela:\n• Alertas de preço-teto, preço-piso e volatilidade intradiária (±1% a ±5%)\n• Boletim de fechamento de Wall Street (16h ET) pronto em 1 toque no WhatsApp\n• Dividendos em dólar, REITs, curva US Treasuries (2Y a 30Y) e Raio-X com Fibonacci, RSI e Graham\n• Comece grátis com até 5 ativos ou PRO sem anúncios (US$ 2,99/mês ou US$ 9,99 vitalício)\n\nLeia o guia completo:\nhttps://sciencebit.com.br/artigo/radar-wall-street-sciencebit-alertas-nyse-nasdaq-whatsapp\n\n📲 Baixe no Google Play:\nhttps://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet",
+        "instagramCopy": "🔔🇺🇸 Investe em ações americanas, ETFs ou REITs e quer acompanhar sua carteira em dólar sem passar o dia olhando gráficos?\n\nO Radar Wall Street ScienceBit monitora o que importa para você:\n- Pulso ao vivo do S&P 500, NASDAQ 100, DOW 30 e US 10Y Treasury\n- Alertas de preço-teto, piso e volatilidade intradiária (±1% a ±5%)\n- Boletim de fechamento de Wall Street (16h ET) pronto em 1 toque no WhatsApp\n- Dividendos em dólar, REITs, curva completa de US Treasuries e Raio-X do ativo\n- Grátis até 5 ativos ou PRO sem anúncios (US$ 2,99/mês ou US$ 9,99 vitalício)\n\nAviso: Ferramenta informativa e educacional.\n\n#radarwallstreet #wallstreet #acoesamericanas #nyse #nasdaq #dividendosemdolar #sciencebit",
+        "content": """## Como acompanhar sua carteira em dólar sem ficar preso à tela o dia todo
 
-O mercado financeiro dos Estados Unidos negocia em alta velocidade, impulsionado por notícias corporativas globais, decisões de política monetária e fluxos maciços de capital institucional. Para quem acompanha ações da NYSE e da NASDAQ enquanto exerce outras atividades profissionais, tentar manter dezenas de telas e gráficos abertos em tempo integral é desgastante e ineficiente.
+Investidores que possuem ações na NYSE e na NASDAQ, ETFs americanos (como SPY e SCHD) ou REITs (como Realty Income) enfrentam um desafio diário: acompanhar os movimentos de Nova York enquanto conciliam trabalho, família e outras atividades.
 
-Os sentinelas algorítmicos resolvem esse dilema tecnológico: eles processam milhões de dados em nuvem e enviam alertas seletivos para o smartphone somente quando critérios técnicos pré-estabelecidos são rigorosamente satisfeitos.
+O **Radar Wall Street ScienceBit** foi desenvolvido justamente para simplificar essa rotina com foco em disciplina e agilidade: em vez de sobrecarregar a tela com ruído, o app concentra sua carteira monitorada em dólar, seus gatilhos de preço-alvo e um **boletim de fechamento de Wall Street pronto em 1 toque no WhatsApp**.
 
-Aviso: Conteúdo meramente analítico e educacional sobre tecnologia e mercados, não constituindo recomendação de investimento.
+> Aviso: O Radar Wall Street ScienceBit é uma ferramenta informativa, analítica e educacional de monitoramento de mercado. Não oferece serviços de corretagem nem recomendações personalizadas de investimento.
 
-## Tipos de alertas que antecipam grandes movimentos
+## O que você encontra no Radar Wall Street ScienceBit
 
-Dentre os eventos gráficos e quantitativos mais relevantes monitorados em tempo real, destacam-se:
+- **Pulso de Wall Street ao vivo:** S&P 500, NASDAQ 100, DOW 30 e a taxa do título do Tesouro Americano de 10 anos (US 10Y Yield) no topo do painel.
+- **Alertas de Preço-Teto, Piso e Volatilidade Intradiária:** configure limites superiores (teto), inferiores (piso) e gatilhos de oscilação diária (±1,0% a ±5,0%) para cada ativo da sua lista.
+- **Boletim de Fechamento no WhatsApp (16h ET):** com um toque, gere um texto limpo e formatado com a variação da sua carteira, índices americanos e alertas acionados no pregão para enviar ao seu próprio WhatsApp ou grupo de estudos.
+- **Raio-X Instantâneo do Ativo:** consulte zona de Fibonacci 61,8%, RSI (14 dias), estimativa de valor intrínseco de Benjamin Graham, faixa de 52 semanas e suporte das médias EMA 20/50.
+- **Dividendos em Dólar, REITs e Curva de US Treasuries:** acompanhe datas ex-dividendo, yields de REITs e a curva completa de juros americanos (2Y, 5Y, 10Y e 30Y), além de notícias curadas de Wall Street.
+- **Interface Multilíngue:** alterne instantaneamente entre Português, Inglês e Espanhol.
 
-- **Pico de volume relativo (RVOL):** Quando o volume transacionado em uma fração de tempo supera em mais de 300% a média histórica para aquele mesmo horário, indicando entrada coordenada de ordens institucionais.
-- **Rompimento de canais de consolidação (Breakouts):** Superações de faixas horizontais de preço onde o ativo acumulou energia durante dias ou semanas tendem a gerar movimentos direcionais velozes.
-- **Reversões em zonas de suporte semanal:** Testes de mínimas prévias com imediata resposta compradora em ativos de alta capitalização.
-- **Gaps de abertura com sustentação:** Ativos que abrem em forte alta no pré-mercado e mantêm a cotação acima da primeira barra do pregão regular.
+## Plano Gratuito e Planos PRO (Google Play Billing)
 
-## Boas práticas na gestão de notificações de mercado
+- **Gratuito:** monitore até **5 ativos americanos** com cotações, alertas de preço, dividendos e boletins de fechamento no WhatsApp.
+- **PRO Mensal (US$ 2,99/mês) ou PRO Vitalício (US$ 9,99 pagamento único):** ativos ilimitados na NYSE/NASDAQ, todos os alertas de volatilidade e experiência **100% sem anúncios**.
 
-Configurar alertas com sabedoria é o segredo para evitar a sobrecarga de informações e tomar decisões lúcidas:
+## Diferença entre Wall Street Scanner e Radar Wall Street ScienceBit
 
-- **Filtrar por liquidez mínima diária:** Concentre-se em ativos com volume financeiro robusto para assegurar facilidade de execução e spreads estreitos.
-- **Definir regras de confirmação:** Aguarde o fechamento do candle para confirmar o rompimento e descartar falsas violações temporárias.
-- **Planejar o trade antes do disparo:** Saber de antemão qual será o ponto de stop loss e o objetivo de lucro permite agir com serenidade assim que a notificação soar.
+- **Wall Street Scanner:** scanner técnico quantitativo focado em filtrar centenas de ações dos EUA por RSI, Triple Screen de Elder, Mark Minervini e Fibonacci.
+- **Radar Wall Street ScienceBit:** focado na **sua carteira em dólar**, com alertas de preço-alvo (teto/piso), dividendos, US Treasuries e boletins diários prontos para WhatsApp.
 
-## Perguntas Frequentes (FAQ)
-
-### O monitoramento de alertas consome a bateria do celular?
-Não, pois o processamento pesado de dados de cotações ocorre inteiramente em servidores de nuvem de alta disponibilidade. O smartphone recebe apenas as notificações push leves quando as condições técnicas são atendidas.
-
-### É possível acompanhar os alertas fora do horário comercial do Brasil?
-Sim, o mercado de Nova York opera em horários estendidos, abrangendo o pré-mercado matinal e o pós-mercado, e o aplicativo cobre todas as fases ativas de negociação.
-
-📲 [Acompanhar / Instalar Radar Wall Street na Google Play Store](https://play.google.com/store/apps/dev?id=7167093111467129927)"""
+📲 [Instalar Radar Wall Street ScienceBit grátis na Google Play Store](https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet)"""
     },
     {
         "appId": "radarb3",
