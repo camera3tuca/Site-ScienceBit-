@@ -141,16 +141,16 @@ export const APP_CATALOG: AppCatalogItem[] = [
   },
   {
     id: 'radarwallstreet',
-    name: 'Radar Wall Street',
+    name: 'Radar Wall Street ScienceBit',
     shortName: 'Radar Wall St.',
-    category: 'Alertas EUA (NYSE & NASDAQ)',
-    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    category: 'NYSE & NASDAQ · Alertas WhatsApp',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet',
     iconUrl: '/playstore/radar-wallstreet-icon.png',
     coverImage: '/playstore/radar-wallstreet-banner.jpg',
     suggestedTopics: [
-      'Como acompanhar alertas técnicos em tempo real nas bolsas NYSE e NASDAQ pelo celular',
-      'Monitoramento rápido de ações do S&P 500 e Nasdaq 100 sem perder movimentos relevantes',
-      'Como organizar alertas de suporte, resistência e volume no mercado americano',
+      'Como configurar alertas de preço-teto, piso e volatilidade na NYSE e NASDAQ pelo celular',
+      'Boletim de fechamento de Wall Street em 1 toque no WhatsApp para sua carteira em dólar',
+      'Como acompanhar dividendos em dólar, REITs e a curva de US Treasuries no Radar Wall Street ScienceBit',
     ],
   },
   {

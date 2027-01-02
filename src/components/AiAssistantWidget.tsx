@@ -91,14 +91,14 @@ const APP_CARDS: Record<string, AssistantAppCard> = {
   },
   radarwallstreet: {
     id: 'radarwallstreet',
-    name: 'Radar Wall Street',
-    category: 'Pré-lançamento · EUA',
-    playUrl: 'https://play.google.com/store/apps/dev?id=7167093111467129927',
+    name: 'Radar Wall Street ScienceBit',
+    category: 'Disponível · Wall Street & WhatsApp',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet',
     iconUrl: '/playstore/radar-wallstreet-icon.png',
   },
   radarb3: {
     id: 'radarb3',
-    name: 'Radar B3',
+    name: 'RadarB3 ScienceBit',
     category: 'Disponível · B3 & WhatsApp',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
     iconUrl: '/playstore/radarb3-icon.png',

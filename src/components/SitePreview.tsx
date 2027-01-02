@@ -3,7 +3,6 @@ import { SiteContent } from '../types';
 import { ScienceBitLogo } from './ScienceBitLogo';
 import type { Article } from '../lib/articles';
 import {
-  COMING_SOON_STRINGS,
   SITE_STRINGS,
   SUPPORTED_LANGS,
   detectInitialLanguage,
@@ -316,6 +315,31 @@ const PLAY_STORE_APPS: PlayStoreAppDetail[] = [
     whatsappShareText:
       '📡 *RadarB3 grátis no Google Play!* Alertas de preço-alvo e oscilação da B3, boletim de encerramento no WhatsApp, agenda de dividendos e Tesouro Direto: https://play.google.com/store/apps/details?id=com.sciencebit.radarb3',
   },
+  {
+    id: 'radarwallstreet',
+    marketingId: 'radarwallstreet',
+    name: 'Radar Wall Street ScienceBit',
+    subtitle: 'Alertas de preço-alvo NYSE & NASDAQ, Dividendos em Dólar, US Treasuries e WhatsApp',
+    packageId: 'com.sciencebit.radarwallstreet',
+    category: 'Wall Street · Alertas WhatsApp',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet',
+    iconUrl: '/playstore/radar-wallstreet-icon.png',
+    screenshots: [
+      '/playstore/radar-wallstreet-screen-1.jpg',
+      '/playstore/radar-wallstreet-screen-2.jpg',
+      '/playstore/radar-wallstreet-screen-3.jpg',
+      '/playstore/radar-wallstreet-screen-4.jpg',
+    ],
+    description:
+      'Acompanhe sua carteira americana (ações NYSE e NASDAQ, ETFs, REITs e ADRs) com alertas de preço-teto, preço-piso, volatilidade intradiária (±1,0% a ±5,0%), dividendos em dólar, curva de juros US Treasuries e boletim de fechamento (16h ET) em 1 toque no WhatsApp. Comece grátis com até 5 ativos ou desbloqueie o PRO sem anúncios (US$ 2,99/mês ou US$ 9,99 vitalício).',
+    highlights: [
+      'Alertas de preço-teto, piso e volatilidade intradiária (±1,0% a ±5,0%) na NYSE e NASDAQ',
+      'Boletim de fechamento de Wall Street (16h ET) pronto em 1 toque no WhatsApp',
+      'Grátis até 5 ativos + Dividendos em US$ e US Treasuries (PRO US$ 2,99/mês ou US$ 9,99 vitalício)',
+    ],
+    whatsappShareText:
+      '🔔🇺🇸 *Radar Wall Street ScienceBit grátis no Google Play!* Alertas NYSE/NASDAQ, dividendos em dólar, US Treasuries e boletim de fechamento no WhatsApp: https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet',
+  },
 ];
 
 export const SitePreview: React.FC<SitePreviewProps> = ({
@@ -341,7 +365,7 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
     }
     return '';
   });
-  const [recommenderGoal, setRecommenderGoal] = useState<'us' | 'b3' | 'radarb3' | 'finance' | 'weather'>('us');
+  const [recommenderGoal, setRecommenderGoal] = useState<'us' | 'radarws' | 'b3' | 'radarb3' | 'finance' | 'weather'>('us');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [aiOpenSignal, setAiOpenSignal] = useState<number>(0);
   const [aiPrefill, setAiPrefill] = useState<string>('');
@@ -1134,94 +1158,11 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
             </div>
           </div>
 
-          {/* Upcoming Release: Radar Wall Street (Final Production) */}
-          <div className="bg-slate-950/90 rounded-2xl p-5 sm:p-6 border border-blue-500/30 shadow-xl space-y-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{COMING_SOON_STRINGS[lang].eyebrow}</span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-black text-white">
-                {COMING_SOON_STRINGS[lang].title}
-              </h3>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
-                {COMING_SOON_STRINGS[lang].subtitle}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4">
-              {[
-                {
-                  key: 'radarwallstreet',
-                  copy: COMING_SOON_STRINGS[lang].radarWallStreet,
-                  iconUrl: '/playstore/radar-wallstreet-icon.png',
-                },
-              ].map((item) => {
-                const notifyUrl = `https://wa.me/${cleanWhatsappNumber}?text=${encodeURIComponent(
-                  lang === 'pt'
-                    ? `Olá Wilton! Quero ser avisado no lançamento do aplicativo ${item.copy.name} na Google Play Store.`
-                    : `Hello Wilton! Please notify me when ${item.copy.name} launches on Google Play Store.`
-                )}`;
-                return (
-                  <div
-                    key={item.key}
-                    className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 transition-all flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start gap-3">
-                        <img
-                          src={item.iconUrl}
-                          alt={item.copy.name}
-                          referrerPolicy="no-referrer"
-                          className="w-14 h-14 rounded-2xl object-cover border border-slate-700 shadow-md shrink-0"
-                        />
-                        <div className="min-w-0 space-y-0.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[10px] font-bold">
-                            {item.copy.badge}
-                          </span>
-                          <h4 className="text-base font-black text-white">{item.copy.name}</h4>
-                          <p className="text-[11px] font-medium text-emerald-300">
-                            {item.copy.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        {item.copy.description}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
-                      <a
-                        href={notifyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 fill-current" />
-                        <span>{item.copy.ctaNotify}</span>
-                      </a>
-                      <a
-                        href="https://play.google.com/store/apps/dev?id=7167093111467129927"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <Play className="w-3 h-3 fill-current text-emerald-400" />
-                        <span>{item.copy.ctaDevPage}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Interactive 3-Click Smart App Recommender + AI Assistant CTA */}
           {(() => {
             const isPt = lang === 'pt';
             const goals: Array<{
-              id: 'us' | 'b3' | 'radarb3' | 'finance' | 'weather';
+              id: 'us' | 'radarws' | 'b3' | 'radarb3' | 'finance' | 'weather';
               label: string;
               appId: string;
               reason: string;
@@ -1229,14 +1170,25 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
             }> = [
               {
                 id: 'us',
-                label: isPt ? '📈 Ações EUA (NYSE / NASDAQ)' : '📈 US Stocks (NYSE / NASDAQ)',
+                label: isPt ? '📈 Scanner EUA (NYSE / NASDAQ)' : '📈 US Technical Scanner',
                 appId: 'wallstreetscanner',
                 reason: isPt
-                  ? 'Comece grátis com 50 ativos sem anúncios (RSI, Triple Screen de Elder, Minervini e Fibonacci 61,8%) ou acompanhe o pré-lançamento do Radar Wall Street.'
-                  : 'Start free with 50 ad-free US stocks (RSI, Elder Triple Screen, Minervini & Fibo 61.8%), or follow the upcoming Radar Wall Street release.',
+                  ? 'Comece grátis com 50 ativos sem anúncios (RSI, Triple Screen de Elder, Minervini e Fibonacci 61,8%) para estudar setups em Wall Street.'
+                  : 'Start free with 50 ad-free US stocks (RSI, Elder Triple Screen, Minervini & Fibo 61.8%) to scan Wall Street setups.',
                 aiQuestion: isPt
                   ? 'Como o Wall Street Scanner analisa ações dos EUA?'
                   : 'How does Wall Street Scanner scan US stocks?',
+              },
+              {
+                id: 'radarws',
+                label: isPt ? '🔔🇺🇸 Alertas Wall Street & WhatsApp' : '🔔🇺🇸 Wall Street Alerts & WhatsApp',
+                appId: 'radarwallstreet',
+                reason: isPt
+                  ? 'Alertas de preço-teto, piso e volatilidade na NYSE/NASDAQ, dividendos em dólar, US Treasuries e boletim diário em 1 toque no WhatsApp.'
+                  : 'NYSE & NASDAQ ceiling/floor price alerts, US dividends, Treasury yields and 1-tap WhatsApp closing bell bulletins.',
+                aiQuestion: isPt
+                  ? 'Qual a diferença entre Wall Street Scanner e Radar Wall Street ScienceBit?'
+                  : 'What is the difference between Wall Street Scanner and Radar Wall Street ScienceBit?',
               },
               {
                 id: 'b3',
@@ -2306,7 +2258,11 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   },
                   {
                     q: 'O Radar B3 já está disponível e qual a diferença para o Monitor B3?',
-                    a: 'Sim! O RadarB3 já está disponível gratuitamente na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3). Enquanto o Monitor B3 é um scanner técnico para estudos de Swing Trade, o RadarB3 é focado na sua carteira da B3 (Ações, FIIs, BDRs e ETFs) e em alertas e boletins no WhatsApp: preço-alvo (teto e piso), oscilação intradia (±1% a ±5%), agenda de dividendos e taxas do Tesouro Direto — grátis até 5 ativos, com PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90).',
+                    a: 'Sim! O RadarB3 ScienceBit já está disponível gratuitamente na Google Play Store (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3). Enquanto o Monitor B3 é um scanner técnico para estudos de Swing Trade, o RadarB3 é focado na sua carteira da B3 (Ações, FIIs, BDRs e ETFs) e em alertas e boletins no WhatsApp: preço-alvo (teto e piso), oscilação intradia (±1% a ±5%), agenda de dividendos e taxas do Tesouro Direto — grátis até 5 ativos, com PRO Mensal (R$ 9,90/mês) ou Vitalício (R$ 39,90).',
+                  },
+                  {
+                    q: 'Qual a diferença entre o Wall Street Scanner e o Radar Wall Street ScienceBit?',
+                    a: 'O Wall Street Scanner é um scanner técnico quantitativo para filtrar 250+ ações dos EUA com RSI, Triple Screen de Elder, Minervini e Fibonacci. Já o Radar Wall Street ScienceBit (https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet) é focado na sua carteira americana (ações NYSE/NASDAQ, ETFs, REITs e ADRs) com alertas de preço-teto, piso, volatilidade intradiária, dividendos em dólar, curva de US Treasuries e boletim diário de fechamento (16h ET) em 1 toque no WhatsApp — grátis até 5 ativos ou PRO sem anúncios (US$ 2,99/mês ou US$ 9,99 vitalício).',
                   },
                 ]
               : [
@@ -2328,7 +2284,11 @@ export const SitePreview: React.FC<SitePreviewProps> = ({
                   },
                   {
                     q: 'Is Radar B3 available, and how is it different from Monitor B3?',
-                    a: 'Yes! RadarB3 is available free on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3). While Monitor B3 is a technical Swing Trade scanner, RadarB3 is focused on your B3 portfolio (Stocks, FIIs, BDRs & ETFs) and WhatsApp alerts & closing bulletins — target price (ceiling/floor), intraday swings (±1% to ±5%), dividend calendar and Tesouro Direto rates (free up to 5 assets, plus PRO Monthly or Lifetime).',
+                    a: 'Yes! RadarB3 ScienceBit is available free on Google Play (https://play.google.com/store/apps/details?id=com.sciencebit.radarb3). While Monitor B3 is a technical Swing Trade scanner, RadarB3 is focused on your B3 portfolio (Stocks, FIIs, BDRs & ETFs) and WhatsApp alerts & closing bulletins — target price (ceiling/floor), intraday swings (±1% to ±5%), dividend calendar and Tesouro Direto rates (free up to 5 assets, plus PRO Monthly or Lifetime).',
+                  },
+                  {
+                    q: 'What is the difference between Wall Street Scanner and Radar Wall Street ScienceBit?',
+                    a: 'Wall Street Scanner is a quantitative technical screener for scanning 250+ US stocks (RSI, Elder Triple Screen, Minervini & Fibonacci). Radar Wall Street ScienceBit (https://play.google.com/store/apps/details?id=com.sciencebit.radarwallstreet) is focused on your US portfolio (NYSE & NASDAQ stocks, ETFs, REITs & ADRs) with ceiling/floor target-price alerts, intraday volatility triggers, US dividend calendar, 2Y–30Y Treasury yield curve, and 1-tap WhatsApp closing bell bulletins — free up to 5 US tickers, or PRO ad-free ($2.99/mo or $9.99 Lifetime).',
                   },
                 ]
             ).map((item, idx) => {

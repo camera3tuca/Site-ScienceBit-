@@ -272,6 +272,18 @@ const EN_APPS: Record<string, AppLocalization> = {
       'Free up to 5 B3 assets, dividends calendar & Tesouro Direto — PRO Monthly or Lifetime',
     ],
   },
+  radarwallstreet: {
+    name: 'Radar Wall Street ScienceBit',
+    subtitle: 'NYSE & NASDAQ Target-Price Alerts, US Dividends, Treasuries & 1-Tap WhatsApp Closing Bell',
+    category: 'Wall Street · WhatsApp Alerts',
+    description:
+      'Track your US stock portfolio (NYSE & NASDAQ stocks, ETFs, REITs & ADRs) with ceiling/floor target-price alerts, intraday volatility triggers (±1% to ±5%), US dividend calendar, 2Y–30Y Treasury yield curve, and 1-tap WhatsApp closing bell bulletins. Start free up to 5 US tickers or go PRO ($2.99/mo or $9.99 Lifetime, zero ads).',
+    highlights: [
+      'Ceiling, floor & intraday volatility alerts (±1.0% to ±5.0%) for US stocks, ETFs & REITs',
+      '1-tap Wall Street Closing Bell (16:00 ET) portfolio bulletin formatted for WhatsApp',
+      'Free up to 5 US tickers + Dividends & US Treasury Curve — PRO $2.99/mo or $9.99 Lifetime',
+    ],
+  },
 };
 
 const PT_APPS: Record<string, AppLocalization> = {
@@ -369,6 +381,18 @@ const PT_APPS: Record<string, AppLocalization> = {
       'Alertas de preço-alvo (teto e piso) e oscilação intradia (±1,0% a ±5,0%) na B3',
       'Boletim de encerramento da B3 e resumo do ativo prontos em 1 toque no WhatsApp',
       'Grátis até 5 ativos + Agenda de Proventos e Tesouro Direto (PRO Mensal R$ 9,90 ou Vitalício R$ 39,90)',
+    ],
+  },
+  radarwallstreet: {
+    name: 'Radar Wall Street ScienceBit',
+    subtitle: 'Alertas de Preço-Alvo NYSE & NASDAQ, Dividendos em Dólar, US Treasuries e WhatsApp',
+    category: 'Wall Street · Alertas WhatsApp',
+    description:
+      'Acompanhe sua carteira americana (ações NYSE e NASDAQ, ETFs, REITs e ADRs) com alertas de preço-teto, preço-piso, volatilidade intradiária (±1% a ±5%), agenda de dividendos em dólar, curva de juros US Treasuries (2Y a 30Y) e boletim de fechamento em 1 toque no WhatsApp. Grátis até 5 ativos ou PRO sem anúncios (US$ 2,99/mês ou US$ 9,99 vitalício).',
+    highlights: [
+      'Alertas de preço-teto, piso e volatilidade intradiária (±1,0% a ±5,0%) na NYSE e NASDAQ',
+      'Boletim de fechamento de Wall Street (16h ET) pronto em 1 toque no WhatsApp',
+      'Grátis até 5 ativos + Dividendos em US$ e US Treasuries (PRO US$ 2,99/mês ou US$ 9,99 vitalício)',
     ],
   },
 };
